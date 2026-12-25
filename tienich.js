@@ -141,7 +141,7 @@
   };
   for (const [p, san] of [['g', () => gSan], ['e', () => eSan]]) {
     const msg = t => $(p + 'Msg').textContent = t; $(p + 'Luu').onclick = () => App.gui(san(), 'luu', msg, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.'); $(p + 'In').onclick = () => App.gui(san(), 'inF', msg, `Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ ${san()?.giay || 'A4'}.`);
-    $(p + 'Cho').onclick = async () => { const s = san(); if (!s) return; $(p + 'Cho').disabled = true; try { await themCho(s.cho); msg(`Đã để vào hàng chờ. ${tomTat()}`); } catch { msg('Chưa lưu được. Kiểm tra dung lượng trống của điện thoại.') } $(p + 'Cho').disabled = false };
+    $(p + 'Cho').onclick = () => App.vaoCho(san()?.cho, $(p + 'Cho'), msg);
   }
 
   /* ================= hàng chờ in ================= */
@@ -150,6 +150,7 @@
   const urlH = x => { if (!hNho.has(x.id)) hNho.set(x.id, URL.createObjectURL(new Blob([x.nho], { type: 'image/jpeg' }))); return hNho.get(x.id) };
   async function themCho(l) { for (const q of l) { const x = { id: Kho.id(), khach: KH().id, ten: KH().ten || q.ten || KH().sdt || App.ten() || 'Khách', loai: q.loai, w: q.w, h: q.h, pw: q.x.w, ph: q.x.h, nho: q.nho, so: q.so, tao: Date.now() + H.length }; await Kho.themCho(x, await q.x.b.arrayBuffer()); H.push(x) } Kho.ben(); demH() }
   function demH() { const n = soCho(); $('choBia').hidden = !n; $('choBia').querySelector('span').textContent = `Hàng chờ in · ${n} tấm`; $('choDem').textContent = n ? `${n} tấm đang chờ` : 'Gom nhiều khách' }
+  App.vaoCho = async (l, b, msg) => { if (!l?.length) return; b.disabled = true; try { await themCho(l); msg(`Đã để vào hàng chờ. ${tomTat()}`) } catch { msg('Chưa lưu được. Kiểm tra dung lượng trống của điện thoại.') } b.disabled = false };
   App.veCho = async () => { try { H = await Kho.dsCho() } catch { H = [] } demH() }; App.demCho = id => H.filter(x => x.khach === id).length;
   function veH() {
     $('cTrong').hidden = H.length > 0; $('cCo').hidden = !H.length; $('cIn').parentElement.hidden = !H.length; demH(); if (!H.length) { hSan = null; $('cMsg').textContent = ''; return }
@@ -176,7 +177,7 @@
   };
 
   /* ================= lối vào ================= */
-  const MO = { ghep: moGhep, the: moThe, lich: App.moLich, thiep: App.moThiep, cho: moCho }; for (const b of document.querySelectorAll('[data-mo]')) b.onclick = () => MO[b.dataset.mo](); $('choBia').onclick = moCho;
+  const MO = { ghep: moGhep, the: moThe, lich: App.moLich, thiep: App.moThiep, cho: moCho }; for (const b of document.querySelectorAll('[data-mo]')) if (MO[b.dataset.mo]) b.onclick = () => MO[b.dataset.mo](); $('choBia').onclick = moCho;
   for (const [id, mo] of [['tepGhep', moGhep], ['tepThe', moThe]]) $(id).onchange = async e => { const l = [...e.target.files]; e.target.value = ''; if (!l.length) return; await App.nhan(l); if (DS().length) mo() };
   const veBu = () => { $('bu').textContent = chung.bu + '%' }; $('buBot').onclick = () => { chung.bu = Math.max(95, chung.bu - 1); App.nhoCai(); veBu() }; $('buThem').onclick = () => { chung.bu = Math.min(106, chung.bu + 1); App.nhoCai(); veBu() }; veBu(); App.veCho();
 }

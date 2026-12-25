@@ -113,7 +113,7 @@ const Thiep = (() => {
   const gMot = (n, s = .2, ...k) => (c, W, H, S) => { ht(c, n, S * s, S * s, S * s * .8, -.2, ...k); ht(c, n, W - S * s, H - S * s, S * s * .8, .2, ...k) };
   const may = k => (c, W, H) => Ve.N.may(c, W, H, 8, k), song = k => (c, W, H) => Ve.N.song(c, W, H, 9, k), cb = k => (c, W, H) => cham(c, W, H, k, 46, 3.5);
 
-  /* ---- 50 mẫu: [tên, kiểu, nền, chữ, phụ, nhấn, nhấn 2, phông tiêu đề, phông tên, thêm] ---- */
+  /* ---- mẫu gốc, thêm nhiều mẫu nữa ở thiepmoi.js: [tên, kiểu, nền, chữ, phụ, nhấn, nhấn 2, phông tiêu đề, phông tên, thêm] ---- */
   const TA = ['TP Thien An', 400], CH = ['Charm', 700], DA = ['Dancing Script', 700], PF = ['Playfair Display', 800], CG = ['Cormorant Garamond', 600], MO = ['Montserrat', 800], AN = ['Anton', 400], OS = ['Oswald', 600], JO = ['Josefin Sans', 600], LO = ['Lora', 700], BA = ['Baloo 2', 700], LB = ['Lobster', 400], GV = ['Great Vibes', 400], MN = ['Charmonman', 700], PT = ['Pattaya', 400];
   const DS = {
     tangia: [
@@ -183,14 +183,14 @@ const Thiep = (() => {
   /* khuôn: [tên, rộng, cao (đơn vị vẽ), các cỡ [số thiệp mỗi tờ A4, chữ]] */
   const KHUON = { ngang: ['Thiệp ngang', 1000, 707, [[2, 'A5 · 2 thiệp'], [4, 'A6 · 4 thiệp'], [8, 'A7 · 8 thiệp']]], dung: ['Thiệp đứng', 707, 1000, [[2, 'A5 · 2 thiệp'], [4, 'A6 · 4 thiệp'], [8, 'A7 · 8 thiệp']]], treo: ['Thẻ treo giỏ quà', 471, 1000, [[6, '6,5 × 14 cm · 6 thẻ']]], gap: ['Thiệp gấp đôi', 1414, 2000, [[1, 'A6 khi gấp · 1 thiệp']]] };
   const co = o => o.khuon === 'gap' && o.xem !== 2 ? [707, 1000] : KHUON[o.khuon].slice(1, 3);
-  const mot = (c, M, o, W, H, ph) => { R(c, M.nen, 0, 0, W, H); if (ph === 'trong') { const T = { ...M, ve: null, goc: null }; if (['nen', 'ruy'].includes(M.kieu)) R(c, M.giay || '#ffffff', 0, 0, W, H); khoi(c, T, o, 74, 90, W - 148, H - 230, 'center', 'trong'); chan(c, T, o, W / 2, H - 62, 'center', 0, 400) } else KIEU[M.kieu](c, M, ph === 'bia' ? { ...o, logo: false } : o, W, H, ph); lo(c, M, o, W) };
+  const mot = (c, M, o, W, H, ph) => { R(c, M.nen, 0, 0, W, H); if (ph === 'trong') { const T = { ...M, ve: null, goc: null }; if (M.giay || ['nen', 'ruy'].includes(M.kieu)) R(c, M.giay || '#ffffff', 0, 0, W, H); khoi(c, T, o, 74, 90, W - 148, H - 230, 'center', 'trong'); chan(c, T, o, W / 2, H - 62, 'center', 0, 400) } else KIEU[M.kieu](c, M, ph === 'bia' ? { ...o, logo: false } : o, W, H, ph); lo(c, M, o, W) };
   /* o: {khuon, xem (thiệp gấp: 0 bìa, 1 bên trong, 2 tờ in A4), mau, tieu, phude, mo, den, tu, chuc, font, logo} */
   function ve(cv, o) {
     const c = cv.getContext('2d'), [W, H] = co(o), k = cv.width / W, M = MAU.find(m => m.id === o.mau) || MAU[0]; c._k = k; c.setTransform(1, 0, 0, 1, 0, 0); c.scale(k, k * cv.height / cv.width * W / H);
     if (o.khuon !== 'gap') return mot(c, M, o, W, H, 'du'); if (o.xem !== 2) return mot(c, M, o, W, H, o.xem ? 'trong' : 'bia');
-    const o1 = (x, y, xoay, f) => { c.save(); c.translate(x, y); if (xoay) c.rotate(PI); c.beginPath(); c.rect(0, 0, 707, 1000); c.clip(); f(); c.restore() }, sang = ['nen', 'ruy'].includes(M.kieu) ? M.giay || '#ffffff' : M.nen;
+    const o1 = (x, y, xoay, f) => { c.save(); c.translate(x, y); if (xoay) c.rotate(PI); c.beginPath(); c.rect(0, 0, 707, 1000); c.clip(); f(); c.restore() }, sang = M.giay || (['nen', 'ruy'].includes(M.kieu) ? '#ffffff' : M.nen);
     o1(707, 1000, 0, () => mot(c, M, o, 707, 1000, 'bia')); o1(0, 1000, 0, () => { R(c, M.nen, 0, 0, 707, 1000); if (o.logo) logo(c, 353.5 - 63, 890, 36) }); // nửa dưới: mặt ngoài
     o1(707, 1000, 1, () => mot(c, M, o, 707, 1000, 'trong')); o1(1414, 1000, 1, () => { R(c, sang, 0, 0, 707, 1000); hinh(c, M, M.hinh || 'hoa', 0, 0, 707, 1000, .2) }); // nửa trên: mặt trong, in ngược đầu
   }
-  return { get coChu() { return khoi.co }, DIP, TIEU, PHUDE, NHAN, KHUON, MAU, cau, co, ve };
+  return { cong: { KIEU, R, G, net, hinh, kin, khoi, chan, gHoa, gCanh, ht, may, song, cb }, get coChu() { return khoi.co }, DIP, TIEU, PHUDE, NHAN, KHUON, MAU, cau, co, ve };
 })();

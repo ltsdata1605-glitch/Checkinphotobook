@@ -28,7 +28,13 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 ## Thiệp tặng quà
 
-`thiep.js` chứa lời chúc (`CHUC`, theo dịp và cách xưng hô), tiêu đề và 50 mẫu thiệp (`DS`). Thiệp gấp đôi in một mặt trên A4 rồi gấp hai lần.
+`thiep.js` chứa lời chúc (`CHUC`, theo dịp và cách xưng hô), tiêu đề và 50 mẫu thiệp đầu (`DS`). `thiepmoi.js` thêm 10 kiểu trình bày, mỗi dịp 40 mẫu, và chia nhóm kiểu (`Thiep.NHOM`). Thiệp gấp đôi in một mặt trên A4 rồi gấp hai lần.
+
+## Tranh thư pháp và liễn Tết
+
+`tranh.js` vẽ tất cả bằng canvas, không dùng ảnh có sẵn: 100 mẫu tranh (`MAU`, chia theo `NHOM`) và 13 hình liễn (`HINH`) nhân 12 chất liệu (`KIEU`). `tranhui.js` là màn hình làm và in. Tranh in từ A6 tới A2, liễn in 1, 2, 4 tấm mỗi tờ hoặc khổ lớn. Khổ lớn chia thành nhiều tờ A4 để cắt rồi dán ghép. Nạp phông thư pháp của cửa hàng trong Cài đặt thì mẫu tự dùng phông đó.
+
+`khomau.js` là hộp "Xem tất cả mẫu" dùng chung cho thiệp, lịch, tranh và liễn, chỉ vẽ mẫu đang hiện trên màn hình.
 
 ## Ghép ảnh, ảnh thẻ, hàng chờ in
 

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh Tết lấy liền</title>
+<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Người dùng chọn ảnh, chọn khung và hiệu ứng Tết, nhận câu chúc Claude viết theo nội dung ảnh, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ 10×15, 13×18 hoặc A4 300 dpi. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Imperial+Script&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#2a0b10);--ink:light-dark(#35090f,#ffeceb);--soft:light-dark(#7d4a4f,#e3b3b1);--field:light-dark(#fff0f0,#43161c);--line:light-dark(#efc9ca,#6d2c33);--red:#bf151b;--gold:#ffcf45;--on:light-dark(#bf151b,#ffcf45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr);min-height:100%}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;background:var(--red);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:20px 24px;gap:14px;overflow:hidden;color:#fff}
+#deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage>*:not(#deco){position:relative}
+h1{margin:0;font-size:clamp(24px,3vw,38px);line-height:1.05;font-weight:800}
+#wrap{min-height:0}
+#cv{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;background:#fff;box-shadow:0 0 0 1px #0001,0 14px 34px #4a000599;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+#note{margin:0;font-size:14px;text-align:center}
+#tools{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#tools label{display:flex;gap:8px;align-items:center;font-size:14px}
+#tools button{background:#fff;color:var(--red);border-color:#fff}
+#panel{padding:22px clamp(16px,2.6vw,36px) 0;display:flex;flex-direction:column}
+section{padding-bottom:26px}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px;font-weight:800}
+p{margin:0 0 10px}.s{font-size:14px;color:var(--soft)}
+button,.btn{font:600 15px/1.2 "Be Vietnam Pro",sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+:is(button,input,textarea,select):focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.row>.g{flex:1 1 130px}
+.pick button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#khung{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:18px}
+#khung button{flex-direction:column;padding:6px 4px 8px;font-size:13px;gap:6px;border-color:transparent;background:var(--field)}
+#khung canvas{height:120px;max-width:100%;object-fit:contain}
+#khung button[aria-pressed=true]{border-color:var(--on);box-shadow:0 0 0 2px var(--on)}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+input[type=text],textarea,select{display:block;width:100%;margin-top:5px;font:400 16px/1.45 "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:78px}
+input[type=range]{accent-color:var(--gold);height:44px;width:100%}#panel input[type=range]{accent-color:var(--on)}
+#tools input{width:120px}
+#goiy{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+#goiy button{width:100%;justify-content:flex-start;text-align:left;font-weight:400;font-size:16px;line-height:1.4;background:var(--field);border-color:transparent}
+#goiy button[aria-pressed=true]{border-color:var(--on)}
+#ai{background:var(--field);border-radius:12px;padding:12px 14px;margin-bottom:12px}#ai p:last-child{margin:0}
+#fontKy button{font-size:25px;font-weight:400;padding:4px 14px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#pad{width:100%;height:170px;background:#fff;border:1.5px dashed #c98a8d;border-radius:12px;touch-action:none;display:block;margin-bottom:8px;cursor:crosshair}
+.sw::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid #a88}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
+#bar{position:sticky;bottom:0;margin:auto calc(-1*clamp(16px,2.6vw,36px)) 0;padding:12px clamp(16px,2.6vw,36px);background:var(--bg);border-top:1.5px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+#bar button{flex:0 1 auto;padding-inline:12px}#bar .main{flex:1 1 110px;min-height:52px;font-size:17px}
+#msg{flex:1 0 100%;margin:0;font-size:14px}#msg:empty{display:none}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(92vw,560px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#2a0008cc}
+dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
+#print{display:none}
+@media(max-width:760px){html{scroll-padding-top:calc(50vh + 12px)}main{display:block}#stage{height:50vh;height:50dvh;min-height:300px;padding:10px 16px;gap:6px;z-index:2}h1{font-size:20px}#tools label{font-size:13px}#tools{gap:6px;flex-wrap:nowrap}#tools button{padding:8px 10px;font-size:14px}#tools input{width:80px}#note{font-size:13px}#khung{display:flex;overflow-x:auto;padding:3px;margin-inline:-3px}#khung button{flex:0 0 94px}}
+@media print{body,html{height:auto;background:#fff}main,dialog{display:none!important}#print{display:block;width:100%;height:auto}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage">
+  <canvas id="deco"></canvas>
+  <h1>Ảnh Tết lấy liền</h1>
+  <div id="wrap"><canvas id="cv" width="800" height="1200" aria-label="Ảnh xem trước. Kéo để dời ảnh trong khung."></canvas></div>
+  <div>
+    <div id="tools"><label>Phóng <input type="range" id="zoom" min="1" max="3" step=".01" value="1"></label><button id="xoay" type="button">Xoay ảnh</button><button id="giua" type="button">Canh lại</button></div>
+    <p id="note">Đang hiện ảnh mẫu. Chọn ảnh của khách để bắt đầu.</p>
+  </div>
+</div>
+<div id="panel">
+  <section>
+    <h2>Ảnh của khách</h2>
+    <div class="row"><label class="btn main g">Chọn ảnh<input type="file" id="chon" accept="image/*"></label><label class="btn g" id="chupL">Chụp ngay<input type="file" id="chup" accept="image/*" capture="environment"></label></div>
+    <p class="s">Có thể kéo thả hoặc dán ảnh vào trang. Kéo trên ảnh xem trước để canh vị trí.</p>
+    <div class="row pick" id="mauAnh" role="group" aria-label="Màu ảnh"></div>
+    <label class="f">Độ sáng<input type="range" id="sang" min="-30" max="30" step="2" value="0"></label>
+  </section>
+  <section>
+    <h2>Khung và hiệu ứng</h2>
+    <div id="khung" role="group" aria-label="Khung Tết"></div>
+    <div class="row pick" id="fx" role="group" aria-label="Hiệu ứng"></div>
+    <div class="row" id="fxRow"><label class="f g" style="margin:0">Nhiều hay ít<input type="range" id="fxN" min="1" max="6" step="1" value="3"></label><button type="button" id="rac" style="align-self:end">Rải lại</button></div>
+  </section>
+  <section>
+    <h2>Câu chúc</h2>
+    <div id="ai"><p id="aiMsg">Chọn ảnh của khách, Claude sẽ xem ảnh và viết câu chúc hợp với người trong ảnh.</p>
+      <div id="aiCtl"><label class="ck"><input type="checkbox" id="aiOn" checked>Gửi ảnh cho Claude để viết câu chúc</label>
+      <label class="f">Muốn nhắc tới điều gì? (không bắt buộc)<input type="text" id="nhac" maxlength="120" placeholder="Ví dụ: vừa cưới, mua điện thoại tặng mẹ" autocomplete="off"></label>
+      <button type="button" id="viet" disabled>Viết câu khác</button></div></div>
+    <div class="row pick" id="dip" role="group" aria-label="Ai trong ảnh"></div>
+    <ul id="goiy"></ul>
+    <label class="f">Câu chúc trên ảnh, sửa tùy ý<textarea id="chuc" maxlength="160"></textarea></label>
+    <label class="f">Kiểu chữ<select id="fontChuc"></select></label>
+    <label class="f">Dòng nhỏ cuối ảnh<input type="text" id="cuoi" maxlength="80"></label>
+  </section>
+  <section>
+    <h2>Chữ ký ở góc ảnh</h2>
+    <div class="row pick" id="kieu" role="group" aria-label="Cách ký"></div>
+    <div id="go"><label class="f">Tên khách<input type="text" id="ten" maxlength="40" placeholder="Nhập tên, ví dụ: Minh Anh" autocomplete="off"></label><div class="row pick" id="fontKy" role="group" aria-label="Kiểu chữ ký"></div></div>
+    <div id="tay" hidden><canvas id="pad" aria-label="Ô ký tay"></canvas><div class="row"><button type="button" id="lui">Bỏ nét cuối</button><button type="button" id="xoaKy">Ký lại</button></div></div>
+    <div class="row pick" id="goc" role="group" aria-label="Góc đặt chữ ký"></div>
+    <div class="row pick" id="mauKy" role="group" aria-label="Màu chữ ký"></div>
+    <label class="f">Cỡ chữ ký<input type="range" id="co" min=".6" max="1.6" step=".05" value="1"></label>
+  </section>
+  <section>
+    <h2>Khổ in</h2>
+    <div class="row pick" id="kho" role="group" aria-label="Khổ giấy"></div>
+    <div class="row pick" id="chieu" role="group" aria-label="Chiều ảnh"></div>
+    <p class="s" id="khoMsg"></p>
+  </section>
+  <div id="bar"><p id="msg" role="status"></p><button type="button" class="main" id="in" hidden>In ngay</button><button type="button" class="main" id="luu">Lưu ảnh để in</button><button type="button" id="moi">Khách mới</button></div>
+</div>
+</main>
+<dialog id="dlg"><img id="kq" alt="Ảnh hoàn chỉnh"><p>Nhấn giữ (hoặc bấm chuột phải) vào ảnh để lưu về máy, rồi in từ thư viện ảnh.</p><button type="button" id="dong">Đóng</button></dialog>
+<dialog id="hoi"><h2>Bắt đầu khách mới?</h2><p>Ảnh, câu chúc và chữ ký hiện tại sẽ bị xóa khỏi trang. Khung và khổ in được giữ lại.</p><div class="row"><button type="button" class="main" id="co1">Xóa và bắt đầu</button><button type="button" id="ko">Quay lại</button></div></dialog>
+<img id="print" alt="">
+<style id="page"></style>
+<script src="ve.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

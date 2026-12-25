@@ -126,7 +126,7 @@ const Ve = (() => {
   function thuPhap(c, t, x, y, px, w, mau) { // vẽ được cả khi hệ tọa độ đang phóng
     c.save(); c.translate(x, y); c.scale(px / 100, px / 100); const f = phong(OD); t = tx(f, t); setFont(c, f, 100); const k = Math.min(1, w * 100 / px / c.measureText(t).width); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = mau; c.fillText(t, 0, 30); c.restore();
   }
-  const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", "Be Vietnam Pro", sans-serif` };
+  const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", ${f.n.startsWith('TP ') ? '"Charm", ' : ''}"Be Vietnam Pro", sans-serif` };
   function wrap(c, text, w) {
     const out = [];
     for (const para of text.split('\n')) {
@@ -137,13 +137,17 @@ const Ve = (() => {
   }
   function fitText(c, text, f, b, color, o = {}) {
     text = text.trim(); if (!text) return; f = phong(f); text = tx(f, text); if (f.vni) b = { ...b, y: b.y - b.h * .04, h: b.h * .94 }; // chừa chỗ cho nét sổ dài
-    let px = b.max, lines; const lh = 1.28;
-    for (; px > b.max * .25; px *= .95) { setFont(c, f, px); lines = wrap(c, text, b.w); if (lines.length * px * lh <= b.h && lines.every(l => c.measureText(l).width <= b.w)) break }
+    const tp = f.n.startsWith('TP '), lh = tp ? f.n === 'TP Thien An' ? 1.36 : 1.2 : 1.28; if (tp) b = { ...b, h: b.h * .92 }; // chừa khoảng cách với tên cửa hàng
+    // thư pháp có nét bay cao thấp khác nhau: đo nét mực thật để vừa khung và canh giữa
+    const muc = () => { let a = 1e9, z = -1e9; c.textBaseline = 'middle'; lines.forEach((l, i) => { const m = c.measureText(l), y = (i - (lines.length - 1) / 2) * px * lh; a = Math.min(a, y - m.actualBoundingBoxAscent); z = Math.max(z, y + m.actualBoundingBoxDescent) }); return [a, z] };
+    let px = b.max * (tp ? 1.35 : 1), lines, dy = 0;
+    for (; px > b.max * .25; px *= .95) { setFont(c, f, px); lines = wrap(c, text, b.w); if ((tp ? (([a, z]) => z - a <= b.h * 1.04)(muc()) : lines.length * px * lh <= b.h) && lines.every(l => c.measureText(l).width <= b.w)) break }
     // cân độ dài các dòng
     if (lines.length > 1 && !text.includes('\n')) { let lo = b.w * .4, hi = b.w; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, t = wrap(c, text, m); if (t.length <= lines.length && t.every(l => c.measureText(l).width <= m)) hi = m; else lo = m } lines = wrap(c, text, hi) }
+    if (tp) { const [a, z] = muc(); dy = -(a + z) / 2 }
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color;
     if (o.shadow) { c.shadowColor = o.shadow; c.shadowBlur = px * .25; c.shadowOffsetY = px * .04 }
-    lines.forEach((l, i) => c.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + (i - (lines.length - 1) / 2) * px * lh)); c.restore();
+    lines.forEach((l, i) => c.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + dy + (i - (lines.length - 1) / 2) * px * lh)); c.restore();
   }
 
   /* ---- khung: bg vẽ dưới ảnh, over vẽ trên ảnh, lay trả về vị trí ---- */

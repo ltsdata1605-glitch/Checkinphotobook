@@ -2,8 +2,9 @@
   const $ = i => document.getElementById(i);
   const CUOI_CU = 'Điện máy XANH · Xuân Đinh Mùi 2027';
   const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\n(Đối diện siêu thị Co.opmart Sóc Trăng)';
-  const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại'], ['TMC Ong Do', 400, 'Thư pháp ông đồ', 1]];
-  const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700], ['TMC Ong Do', 400, , 1]];
+  const TP = [['TP Thien An', 400, 'Thiên An'], ['TP Cong Thuy 20', 400, 'Công Thủy 20'], ['TP Cong Thuy 21', 400, 'Công Thủy 21'], ['TP Cong Thuy 22', 400, 'Công Thủy 22'], ['TP Cong Thuy 29', 400, 'Công Thủy 29'], ['TP Cong Thuy 33', 400, 'Công Thủy 33'], ['TP Thanh Cong', 400, 'Thành Công'], ['TP Xuan', 400, 'Thư pháp Xuân']];
+  const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại'], ['TMC Ong Do', 400, 'Thư pháp ông đồ', 1], ...TP];
+  const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700], ['TMC Ong Do', 400, 'Ông đồ', 1], ...TP];
   const KHO = { '10x15': ['10 × 15 cm', 1200, 1800, 101.6, 152.4], '13x18': ['13 × 18 cm', 1500, 2100, 127, 177.8], A6: ['A6', 1240, 1748, 105, 148], A5: ['A5', 1748, 2480, 148, 210], A4: ['A4', 2480, 3508, 210, 297] };
   const CHUC = {
     giadinh: ['Gia đình', ['Tết sum vầy, nhà đầy tiếng cười, lộc về khắp lối', 'Cả nhà bên nhau là Tết. Chúc gia đình một năm an vui, mạnh khỏe', 'Xuân về trước ngõ, phúc lộc đầy nhà, trẻ già đều vui', 'Năm mới ấm êm, cơm lành canh ngọt, vạn sự hanh thông']],
@@ -35,7 +36,7 @@
     for (const b of document.querySelectorAll('#khung button:not([hidden])')) { const c = b.firstChild; c.width = w; c.height = h; Ve.draw(c, { ...s, vien: false, khung: b.dataset.v }); await new Promise(r => setTimeout(r)); if (me !== luotVe) return }
   }
   async function chu() { // chờ phông tiếng Việt tải xong rồi vẽ lại
-    const s = ptr(), t = [[s.fontChuc, st.chuc], [s.sign.font, st.ten], [{ n: 'Be Vietnam Pro', w: 600 }, st.cuoi], [{ n: 'Charm', w: 700 }, 'Lộc Cung Chúc Tân Xuân niên hạnh phúc nhật bình an']];
+    const s = ptr(), t = [[s.fontChuc, st.chuc], [s.sign.font, st.ten], [{ n: 'Be Vietnam Pro', w: 600 }, st.cuoi], [{ n: 'Charm', w: 700 }, st.chuc + st.ten + 'Lộc Cung Chúc Tân Xuân niên hạnh phúc nhật bình an']];
     await Promise.all(t.filter(([f]) => !f.vni).map(([f, x]) => document.fonts.load(`${f.w} 40px "${f.n}"`, x || 'a').catch(() => 0)));
     if (!Ve.od) Ve.od = await document.fonts.load('40px "TMC Ong Do"').then(r => r.length > 0, () => false);
   }
@@ -75,21 +76,23 @@
   for (const c of $('mauAnh').children) c.addEventListener('click', mauMoi);
   pick('dip', Object.entries(CHUC).map(([k, v]) => [k, v[0]]), 'dip');
   for (const b of $('dip').children) b.addEventListener('click', () => { const v = b.dataset.v, n = v === 'valentine' || v === 'ongba' ? v : 'do'; ds = CHUC[v][1]; doi({ chuc: ds[0] }); if (st.tuKhung && (n !== 'do' || dipCua(st.khung) !== 'tet')) { datKhung(ngau(n)); xemNhom(n) } veGoi() });
-  F_CHUC.forEach((f, i) => $('fontChuc').add(new Option(f[2], i)));
+  pick('fontChuc', F_CHUC.map((f, i) => [i, 'Chúc Xuân']), 'fontChuc', true);
+  [...$('fontChuc').children].forEach((b, i) => { const f = F_CHUC[i]; b.style.fontFamily = `"${f[0]}","Charm",cursive`; b.style.fontWeight = f[1]; b.title = f[2]; b.setAttribute('aria-label', f[2]) });
 
   function veGoi() { $('goiy').replaceChildren(...ds.map(t => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => doi({ chuc: t }); li.append(b); return li })); dongBo() }
   function dongBo() {
     Object.values(nhom).forEach(f => f());
-    for (const [id, v] of [['zoom', st.zoom], ['sang', st.sang], ['fxN', st.fxN], ['chuc', st.chuc], ['cuoi', st.cuoi], ['ten', st.ten], ['co', st.co], ['fontChuc', st.fontChuc]]) if ($(id).value !== String(v)) $(id).value = v;
+    for (const [id, v] of [['zoom', st.zoom], ['sang', st.sang], ['fxN', st.fxN], ['chuc', st.chuc], ['cuoi', st.cuoi], ['ten', st.ten], ['co', st.co]]) if ($(id).value !== String(v)) $(id).value = v;
     $('aiOn').checked = st.aiOn; $('vien').checked = st.vien; $('tuKhung').checked = st.tuKhung; $('viet').disabled = mau || !st.aiOn || !!ctl;
     $('go').hidden = st.kieu !== 'go'; $('tay').hidden = st.kieu !== 've';
+    for (const b of $('fontChuc').children) if (F_CHUC[+b.dataset.v][3] && Ve.od) b.textContent = Vni('Chúc Xuân');
     for (const b of $('fontKy').children) { const t = st.ten.trim().slice(0, 18) || 'Minh Anh'; b.textContent = F_KY[+b.dataset.v][3] && Ve.od ? Vni(t) : t; b.setAttribute('aria-label', t) }
     for (const b of $('goiy').querySelectorAll('button')) b.setAttribute('aria-pressed', b.textContent === st.chuc);
     const k = KHO[st.kho]; $('khoMsg').textContent = `Ảnh xuất ${size().join(' × ')} điểm, 300 dpi. Khi in chọn giấy ${k[0]}, tỉ lệ 100%, không viền.`;
     $('note').hidden = !mau;
   }
   const gan = (id, k, num, thumbs) => $(id).addEventListener('input', e => doi({ [k]: num ? +e.target.value : e.target.value }, thumbs));
-  gan('zoom', 'zoom', 1); gan('fxN', 'fxN', 1, true); gan('chuc', 'chuc'); gan('cuoi', 'cuoi'); gan('ten', 'ten'); gan('co', 'co', 1); gan('fontChuc', 'fontChuc', 1);
+  gan('zoom', 'zoom', 1); gan('fxN', 'fxN', 1, true); gan('chuc', 'chuc'); gan('cuoi', 'cuoi'); gan('ten', 'ten'); gan('co', 'co', 1);
   $('sang').addEventListener('change', e => { st.sang = +e.target.value; mauMoi() });
   $('rac').onclick = () => doi({ seed: st.seed + 1 });
   $('xoay').onclick = () => doi({ rot: (st.rot + 1) % 4, px: 0, py: 0 }, true);

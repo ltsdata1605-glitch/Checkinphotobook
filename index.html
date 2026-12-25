@@ -9,6 +9,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Imperial+Script&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap">
 <style>
 @font-face{font-family:"TMC Ong Do";src:url(ongdo.woff) format("woff");font-display:swap}
+/* unicode-range bỏ các ký hiệu mà phông gán hình khác (vd dấu phẩy thành chữ), những dấu đó lấy từ phông Charm */
+@font-face{font-family:"TP Thien An";src:url(tp-thien-an.woff) format("woff");ascent-override:95%;descent-override:45%;font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C}
+@font-face{font-family:"TP Cong Thuy 20";src:url(tp-cong-thuy-20.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
+@font-face{font-family:"TP Cong Thuy 21";src:url(tp-cong-thuy-21.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
+@font-face{font-family:"TP Cong Thuy 22";src:url(tp-cong-thuy-22.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
+@font-face{font-family:"TP Cong Thuy 29";src:url(tp-cong-thuy-29.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+30-39}
+@font-face{font-family:"TP Cong Thuy 33";src:url(tp-cong-thuy-33.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
+@font-face{font-family:"TP Thanh Cong";src:url(tp-thanh-cong.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+2C,U+30-39}
+@font-face{font-family:"TP Xuan";src:url(tp-xuan.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+30-39}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#2a0b10);--ink:light-dark(#35090f,#ffeceb);--soft:light-dark(#7d4a4f,#e3b3b1);--field:light-dark(#fff0f0,#43161c);--line:light-dark(#efc9ca,#6d2c33);--red:#bf151b;--gold:#ffcf45;--on:light-dark(#bf151b,#ffcf45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -49,7 +58,7 @@ input[type=range]{accent-color:var(--gold);height:44px;width:100%}#panel input[t
 #goiy button{width:100%;justify-content:flex-start;text-align:left;font-weight:400;font-size:16px;line-height:1.4;background:var(--field);border-color:transparent}
 #goiy button[aria-pressed=true]{border-color:var(--on)}
 #ai{background:var(--field);border-radius:12px;padding:12px 14px;margin-bottom:12px}#ai p:last-child{margin:0}
-#fontKy button{font-size:25px;font-weight:400;padding:4px 14px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#fontKy button,#fontChuc button{font-size:25px;font-weight:400;padding:4px 14px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 #pad{width:100%;height:170px;background:#fff;border:1.5px dashed #c98a8d;border-radius:12px;touch-action:none;display:block;margin-bottom:8px;cursor:crosshair}
 .sw::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid #a88}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
@@ -117,7 +126,8 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
     <div class="row pick" id="dip" role="group" aria-label="Ai trong ảnh"></div>
     <ul id="goiy"></ul>
     <label class="f">Câu chúc trên ảnh, sửa tùy ý<textarea id="chuc" maxlength="160"></textarea></label>
-    <label class="f">Kiểu chữ<select id="fontChuc"></select></label>
+    <p style="margin:12px 0 6px;font-weight:600;font-size:14px">Kiểu chữ</p>
+    <div class="row pick" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
     <label class="f">Tên cửa hàng cuối ảnh<textarea id="cuoi" maxlength="160" rows="2"></textarea></label>
   </section>
   <section>

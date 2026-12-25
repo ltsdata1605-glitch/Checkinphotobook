@@ -1,7 +1,9 @@
 /* Khổ giấy, xếp trang, tạo PDF, chia sẻ và in */
 const Xuat = (() => {
+  /* cạnh dài mỗi ảnh xuất ra: 8K = 7680 điểm ảnh */
+  const K8 = 7680, kho = (t, w, h) => [t, Math.round(K8 * w / h / 2) * 2, K8, w, h, Math.round(K8 / h * 25.4)];
   const KHO = { // tên, điểm ảnh cạnh ngắn và dài, mm, dpi
-    '10x15': ['10 × 15', 1600, 2400, 101.6, 152.4, 400], '13x18': ['13 × 18', 2000, 2800, 127, 177.8, 400], A6: ['A6', 1654, 2331, 105, 148, 400], A5: ['A5', 1748, 2480, 148, 210, 300], A4: ['A4', 2480, 3508, 210, 297, 300],
+    '10x15': kho('10 × 15', 101.6, 152.4), '13x18': kho('13 × 18', 127, 177.8), A6: kho('A6', 105, 148.5), A5: kho('A5', 148.5, 210), A4: kho('A4', 210, 297),
   };
   const A4 = [210, 297], LE = 5, HO = 3;
   const co = (kho, ngang) => { const k = KHO[kho]; return ngang ? [k[2], k[1]] : [k[1], k[2]] };
@@ -10,10 +12,12 @@ const Xuat = (() => {
   const roi = (ds, kho) => { const [, , , w, h] = KHO[kho]; return { giay: [w, h], trang: ds.map(x => [{ x, xoay: x.w > x.h, w, h, l: 0, t: 0 }]) } };
   function xepA4(ds, n) { // thử mọi cách chia lưới và xoay ảnh, lấy cách ảnh to nhất
     let tot = null; const W = A4[0] - 2 * LE, H = A4[1] - 2 * LE;
-    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = (W - HO * (c - 1)) / c, h = (H - HO * (r - 1)) / r, dt = ds.reduce((s, x) => { const v = vua(x, w, h); return s + v.w * v.h }, 0); if (!tot || dt > tot.dt + 1e-6) tot = { dt, c, w, h } }
-    const trang = []; ds.forEach((x, i) => { const j = i % n; if (!j) trang.push([]); const v = vua(x, tot.w, tot.h), cx = LE + (j % tot.c) * (tot.w + HO) + tot.w / 2, cy = LE + (j / tot.c | 0) * (tot.h + HO) + tot.h / 2; trang.at(-1).push({ x, ...v, l: cx - v.w / 2, t: cy - v.h / 2 }) });
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = (W - HO * (c - 1)) / c, h = (H - HO * (r - 1)) / r, dt = ds.reduce((s, x) => { if (!x) return s; const v = vua(x, w, h); return s + v.w * v.h }, 0); if (!tot || dt > tot.dt + 1e-6) tot = { dt, c, w, h } }
+    const trang = []; ds.forEach((x, i) => { const j = i % n; if (!j) trang.push([]); if (!x) return; const v = vua(x, tot.w, tot.h), cx = LE + (j % tot.c) * (tot.w + HO) + tot.w / 2, cy = LE + (j / tot.c | 0) * (tot.h + HO) + tot.h / 2; trang.at(-1).push({ x, ...v, l: cx - v.w / 2, t: cy - v.h / 2 }) });
     return { giay: A4, trang, vien: true };
   }
+  /* xếp để cắt cả chồng: cắt xong đặt các chồng nối nhau là đúng thứ tự trang */
+  const chong = (ds, n) => { const t = Math.ceil(ds.length / n), r = []; for (let s = 0; s < t; s++) for (let j = 0; j < n; j++) r.push(ds[j * t + s] || null); return r };
   /* PDF: mỗi ảnh nhúng một lần, giữ nguyên JPEG nên nét như ảnh gốc */
   async function pdf({ giay, trang, vien }) {
     const p = [], off = [0]; let dai = 0; const enc = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
@@ -30,9 +34,14 @@ const Xuat = (() => {
     const x = dai; ghi(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
     return new Blob(p, { type: 'application/pdf' });
   }
-  async function jpeg(c, dpi) { // ghi dpi vào ảnh để máy in ra đúng khổ
-    const b = await new Promise((ok, k) => c.toBlob(x => x ? ok(x) : k(Error('canvas')), 'image/jpeg', .96)), a = new Uint8Array(await b.arrayBuffer());
-    if (a[2] === 0xFF && a[3] === 0xE0) { a[13] = 1; a[14] = a[16] = dpi >> 8; a[15] = a[17] = dpi & 255 } return new Blob([a], { type: 'image/jpeg' });
+  /* dựng ảnh W x H theo từng dải rồi nén ở luồng riêng. ve(cv): hàm vẽ cả bức lên một canvas */
+  async function dung(W, H, dpi, ve, dung_ = () => false) {
+    const w = new Worker('nen.js'), hoi = (m, t) => new Promise((ok, k) => { w.onmessage = e => e.data.loi ? k(Error(e.data.loi)) : ok(e.data); w.onerror = () => k(Error('nen')); w.postMessage(m, t || []) });
+    try {
+      w.postMessage({ mo: 1, w: W, h: H, q: 95, dpi }); const D = Math.max(8, Math.floor(7.5e6 / W / 8) * 8); let cho = null;
+      for (let y = 0; y < H; y += D) { const h = Math.min(D, H - y), m = Ve.manh(W, H, y, h); ve(m); const p = m.getContext().getImageData(0, 0, W, h).data.buffer; m.cv.width = m.cv.height = 0; await cho; if (dung_()) return null; cho = hoi({ p, h }, [p]); await new Promise(r => setTimeout(r)) }
+      await cho; return { b: (await hoi({ xong: 1 })).b, w: W, h: H };
+    } finally { w.terminate() }
   }
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   const chiaDuoc = fs => { try { return !!navigator.canShare?.({ files: fs }) } catch { return false } };
@@ -45,5 +54,5 @@ const Xuat = (() => {
     await Promise.all([...o.querySelectorAll('img')].map(i => i.decode())); print(); setTimeout(() => u.forEach(v => URL.revokeObjectURL(v)), 12e4);
   }
   function oAnh(q, src, g) { const im = new Image(), w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; im.alt = ''; im.src = src; Object.assign(im.style, { left: (q.l + q.w / 2) / g[0] * 100 + '%', top: (q.t + q.h / 2) / g[1] * 100 + '%', width: w / g[0] * 100 + '%', height: h / g[1] * 100 + '%', transform: `translate(-50%,-50%)${q.xoay ? ' rotate(-90deg)' : ''}` }); return im }
-  return { KHO, co, roi, xepA4, pdf, jpeg, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
+  return { KHO, co, roi, xepA4, chong, pdf, dung, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
 })();

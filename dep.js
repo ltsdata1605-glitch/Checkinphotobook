@@ -124,11 +124,22 @@ const Dep = (() => {
     if (o.sang) { const g = o.sang / 100 * .34; for (let i = 0; i < n; i++) if (A[i] > .003) for (let k = 0; k < 3; k++) { const v = d[i * 4 + k] / 255; d[i * 4 + k] = 255 * (v + v * (1 - v) * g * A[i] * (k === 1 ? 1 : 1.04)) } }
     c.putImageData(im, x0, y0);
   }
+  /* mặt quá lớn: tính phần thay đổi ở cỡ vừa rồi cộng vào ảnh gốc, nên giữ trọn chi tiết và không cạn bộ nhớ */
+  function matTo(c, p, W, H, o) {
+    const fw = Math.hypot(p[16][0] - p[0][0], p[16][1] - p[0][1]), k = 900 / fw; if (k >= 1) return motMat(c, p, W, H, o);
+    const X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.max(0, Math.floor(Math.min(...X) - fw * .3)), y0 = Math.max(0, Math.floor(Math.min(...Y) - fw * .7)), w = Math.min(W, Math.ceil(Math.max(...X) + fw * .3)) - x0, h = Math.min(H, Math.ceil(Math.max(...Y) + fw * .3)) - y0, s = document.createElement('canvas'), a = s.width = Math.round(w * k), b = s.height = Math.round(h * k), t = s.getContext('2d', { willReadFrequently: true });
+    t.imageSmoothingQuality = 'high'; t.drawImage(c.canvas, x0, y0, w, h, 0, 0, a, b); const g = t.getImageData(0, 0, a, b).data; motMat(t, p.map(q => [(q[0] - x0) * a / w, (q[1] - y0) * b / h]), a, b, o); const e = t.getImageData(0, 0, a, b).data, D = new Int16Array(a * b * 3); for (let i = 0; i < a * b; i++) for (let q = 0; q < 3; q++) D[i * 3 + q] = e[i * 4 + q] - g[i * 4 + q]; s.width = s.height = 0;
+    for (let y = 0; y < h; y += 256) {
+      const n = Math.min(256, h - y), im = c.getImageData(x0, y0 + y, w, n), d = im.data;
+      for (let j = 0; j < n; j++) { const v = Math.min(b - 1.001, Math.max(0, (y + j + .5) * b / h - .5)), v0 = v | 0, fv = v - v0; for (let i = 0; i < w; i++) { const u = Math.min(a - 1.001, Math.max(0, (i + .5) * a / w - .5)), u0 = u | 0, fu = u - u0, q = (v0 * a + u0) * 3, r = q + a * 3, z = (j * w + i) * 4; for (let m = 0; m < 3; m++) { const f = (D[q + m] * (1 - fu) + D[q + 3 + m] * fu) * (1 - fv) + (D[r + m] * (1 - fu) + D[r + 3 + m] * fu) * fv; if (f) d[z + m] += f } } }
+      c.putImageData(im, x0, y0 + y);
+    }
+  }
   /* o: {min, sang, tham: 0..100, mun: danh sách chấm tự tìm, cham: chấm nhân viên bấm} */
   function lam(src, mat, o) {
     const W = src.width, H = src.height, r = document.createElement('canvas'); r.width = W; r.height = H; const c = r.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
     for (const q of [...(o.mun || []), ...(o.cham || [])]) xoa(c, W, H, q[0] * W, q[1] * H, q[2] * W);
-    if (o.min || o.sang || o.tham) for (const p of mat) motMat(c, p.map(q => [q[0] * W, q[1] * H]), W, H, o);
+    if (o.min || o.sang || o.tham) for (const p of mat) matTo(c, p.map(q => [q[0] * W, q[1] * H]), W, H, o);
     return r;
   }
   return { tim, timMun, lam, mo };

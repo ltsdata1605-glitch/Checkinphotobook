@@ -18,6 +18,18 @@ Khi thêm ảnh, Claude xem ảnh thu nhỏ rồi chọn mẫu, viết lời ch�
 
 Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và lời chúc có sẵn, tự làm đẹp trên máy.
 
+## Lịch
+
+`lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Thêm mẫu ở `MAU`.
+
+## Ảnh nét cao
+
+`xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.
+
+## Phông chữ
+
+Phông trong `fonts/` là phông mở (SIL OFL), trừ Thiên An (tác giả ghi miễn phí cho mọi người). Phông có bản quyền thì thêm trong app: Cài đặt > Phông chữ của cửa hàng. Đừng đưa vào kho công khai này.
+
 ## Dữ liệu
 
 - Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không. Máy chủ không lưu ảnh.

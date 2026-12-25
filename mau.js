@@ -174,6 +174,7 @@
       for (const [o, x, y0, s, xoay = 0, lat, ...ts] of tr) { const y = y0 < -28 && W > H ? y0 + 6 : y0; at(c, x === 'giua' ? W / 2 : x < 0 ? W + x * u : x * u, y < -3 ? H + y * u : y * u, xoay, () => { c.scale(s * u * (lat ? -1 : 1), s * u); O[o](c, ...ts) }) }
     },
   });
+  Ve.O = O; Ve.N = N;
   Ve.oTim = (c, x, y, r, a, k) => at(c, x, y, a, () => { c.scale(r, r); O.tim(c, k) });
   Ve.oHong = (c, x, y, r, a) => at(c, x, y, a, () => { c.scale(r, r); O.hong(c) });
 }

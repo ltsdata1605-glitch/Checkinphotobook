@@ -1,12 +1,12 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 {
-  const PHIEN = '1.1';
+  const PHIEN = '1.2';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
   /* phông lưu theo tên nên thêm bớt tùy ý */
-  const F_CHUC = [['TP Thien An', 400, 'Thiên An'], ['Charm', 700, 'Nét bút lông'], ['Dancing Script', 700, 'Thư pháp mềm'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại']];
-  const F_KY = [['Great Vibes', 400], ['TP Thien An', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700]];
+  const F_CHUC = [['TP Thien An', 400, 'Thiên An'], ['Charm', 700, 'Nét bút lông'], ['Dancing Script', 700, 'Thư pháp mềm'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại'], ['Charmonman', 700], ['Water Brush', 400], ['Splash', 400], ['Comforter Brush', 400], ['Kolker Brush', 400], ['Hurricane', 400], ['Praise', 400], ['Pattaya', 400], ['Sriracha', 400], ['Tapestry', 400], ['Lora', 700], ['Baloo 2', 700], ['Mali', 700], ['Grandstander', 700], ['Patrick Hand', 400]];
+  const F_KY = [['Great Vibes', 400], ['TP Thien An', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700], ['Charmonman', 700], ['Water Brush', 400], ['Splash', 400], ['Corinthia', 700], ['Ephesis', 400], ['Mea Culpa', 400], ['MonteCarlo', 400], ['Lavishly Yours', 400], ['Meow Script', 400], ['Qwigley', 400], ['WindSong', 500], ['Hurricane', 400], ['Kolker Brush', 400], ['Comforter Brush', 400], ['Praise', 400]];
   const NHOM = [['hop', 'Claude chọn'], ['do', 'Tết đỏ'], ['tet', 'Tết cổ truyền'], ['valentine', 'Valentine'], ['ongba', 'Chúc ông bà']];
   const nhomCua = id => Ve.KHUNG.find(k => k.id === id)?.nhom || 'do', dipCua = id => ({ valentine: 'valentine', ongba: 'ongba' })[nhomCua(id)] || 'tet';
   const ngau = l => l[Math.random() * l.length | 0];
@@ -14,9 +14,11 @@
   /* kiểu mặc định của nhân viên, nhớ cho lần sau */
   const DEP0 = { mun: true, min: 40, sang: 15, tham: 30 };
   const cai = { khung: 'mai', fx: 'theo', fxN: 3, fontChuc: 'TP Thien An', cuoi: CUOI, fKy: 'Great Vibes', goc: 'br', mauKy: 'trang', co: 1, vien: true, logo: true, logoO: 'a', logoCo: 1, mau: 'sang', dep: DEP0 };
-  const chung = { kho: '10x15', cach: 'roi', n: 4, claude: true, ma: '' };
+  const GOC = structuredClone(cai);
+  const chung = { kho: '10x15', cach: 'a4', n: 4, doi: 0, claude: true, ma: '' };
   try { const l = JSON.parse(localStorage.getItem('anhxuan') || '{}'); for (const k in cai) if (k in (l.cai || {})) cai[k] = l.cai[k]; for (const k in chung) if (k in (l.chung || {})) chung[k] = l.chung[k] } catch { }
   if (!Xuat.KHO[chung.kho]) chung.kho = '10x15'; if (!Ve.KHUNG.some(k => k.id === cai.khung)) cai.khung = 'mai';
+  if (!chung.doi) { chung.cach = 'a4'; chung.doi = 1 } // cửa hàng dùng giấy A4
   const nhoCai = () => { try { localStorage.setItem('anhxuan', JSON.stringify({ cai, chung })) } catch { } };
 
   let khach = null, ds = [], cur = -1; // khách đang làm, các ảnh, ảnh đang mở
@@ -40,13 +42,13 @@
   const ve2d = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c };
   const bo = c => { if (c) c.width = c.height = 0 }; // trả bộ nhớ ngay, iPhone giới hạn bộ nhớ canvas
   async function moAnh(b, dai) {
-    const u = URL.createObjectURL(b), im = new Image(); try { im.src = u; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, dai / Math.max(W, H)), c = ve2d(W * k, H * k), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c } finally { URL.revokeObjectURL(u) }
+    const u = URL.createObjectURL(b), im = new Image(); try { im.src = u; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, dai / Math.max(W, H), Math.sqrt(16.7e6 / W / H)), c = ve2d(Math.floor(W * k), Math.floor(H * k)), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); c.goc = [W, H]; return c } finally { URL.revokeObjectURL(u) }
   }
   const jpg = async (c, q) => (await new Promise((ok, k) => c.toBlob(b => b ? ok(b) : k(Error('canvas')), 'image/jpeg', q))).arrayBuffer();
   const uNho = new Map(); // địa chỉ ảnh nhỏ
   const urlNho = a => { const o = uNho.get(a.id); if (o?.n === a.nho) return o.u; if (o) URL.revokeObjectURL(o.u); const u = a.nho ? URL.createObjectURL(new Blob([a.nho], { type: 'image/jpeg' })) : ''; uNho.set(a.id, { n: a.nho, u }); return u };
 
-  const phongCua = (l, n) => { const f = l.find(f => f[0] === n) || l[0]; return { n: f[0], w: f[1] } };
+  const phongCua = (l, n) => { const f = l.find(f => f[0] === n) || l[0]; return { n: f[0], w: f[1], vni: f[3], nap: f[4] } };
   const ptr = (s, photo) => ({ ...s, photo, fontChuc: phongCua(F_CHUC, s.fontChuc), sign: { kieu: s.kieu, ten: s.ten, font: phongCua(F_KY, s.fKy), net: s.net, goc: s.goc, mau: s.mauKy, co: s.co } });
   const depOn = d => d.mun || d.min || d.sang || d.tham;
   const lamDep = (src, a) => { const d = a.st.dep, co = depOn(d) && a.mat?.length; return co || a.st.cham.length ? Dep.lam(src, a.mat || [], { ...(co ? d : {}), mun: co && d.mun ? a.mun : [], cham: a.st.cham }) : src };
@@ -56,8 +58,9 @@
   }
 
   /* tự canh để gương mặt nằm trong khung; nhân viên đã kéo tay thì giữ nguyên */
-  function canMat(a, L, im) {
-    const s = a.st; if (s.tayKeo || !a.mat?.length || s.zoom !== 1) return false; const q = s.rot, W = im.width, H = im.height, d = a.mat.flatMap(m => m.map(([x, y]) => { x = (x - .5) * W * L.k; y = (y - .5) * H * L.k; return q === 0 ? [x, y] : q === 1 ? [-y, x] : q === 2 ? [-x, -y] : [y, -x] }));
+  function canMat(a, L, im, s = a.st) {
+     if (s.tayKeo || !a.mat || s.zoom !== 1) return false; if (!a.mat.length) { const v = L.sy > .5 ? .55 : 0; if (s.py === v) return false; s.py = v; return true } // không thấy mặt: ưu tiên phần trên ảnh
+    const q = s.rot, W = im.width, H = im.height, d = a.mat.flatMap(m => m.map(([x, y]) => { x = (x - .5) * W * L.k; y = (y - .5) * H * L.k; return q === 0 ? [x, y] : q === 1 ? [-y, x] : q === 2 ? [-x, -y] : [y, -x] }));
     const X = d.map(p => p[0]), Y = d.map(p => p[1]), x = (Math.min(...X) + Math.max(...X)) / 2, y = (Math.min(...Y) + Math.max(...Y)) / 2, cao = (q % 2 ? W : H) * L.k - 2 * L.sy;
     const px = L.sx > .5 ? kep(-x / L.sx, -1, 1) : 0, py = L.sy > .5 ? kep((-cao * .08 - y) / L.sy, -1, 1) : 0; if (Math.abs(px - s.px) + Math.abs(py - s.py) < .02) return false; s.px = px; s.py = py; return true;
   }
@@ -66,7 +69,8 @@
   /* ---- vẽ xem trước ---- */
   let raf = 0, tLuu = 0, tKhung = 0, tChu = 0, tDep = 0;
   function ve() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!xuly) return; const s = S(), [W, H] = Xuat.co(chung.kho, s.ngang), k = 860 / Math.min(W, H), w = Math.round(W * k), h = Math.round(H * k), c = $('cv'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; xepCv() } slack = veDung(c, A(), xemGoc ? vua : xuly) }) }
-  function xepCv() { const c = $('cv'), r = $('san').getBoundingClientRect(), ti = c.width / c.height, h0 = Math.min((r.width - 28) / ti, r.height - 16), chat = (r.width - h0 * ti) / 2 < 62, h = chat ? Math.min((r.width - 76) / ti, r.height - 16) : h0, w = h * ti; if (h <= 0) return; c.style.cssText = `width:${w}px;height:${h}px;left:${chat ? Math.min((r.width - w) / 2, r.width - 62 - w) : (r.width - w) / 2}px;top:${(r.height - h) / 2}px` }
+  function xepCv() { // ảnh luôn nằm giữa
+    const c = $('cv'), r = $('san').getBoundingClientRect(), ti = c.width / c.height, h0 = Math.min((r.width - 28) / ti, r.height - 16), h = h0, w = h * ti; if (h <= 0) return; c.style.cssText = `width:${w}px;height:${h}px;left:${(r.width - w) / 2}px;top:${(r.height - h) / 2}px` }
   new ResizeObserver(xepCv).observe($('san'));
   /* o: thay đổi; khung: vẽ lại ảnh nhỏ của các mẫu */
   function doi(o, khung) {
@@ -104,7 +108,7 @@
   async function chon(i) {
     if (cur >= 0 && cur !== i) await luuNgay();
     const me = ++luot; cur = i; for (const c of new Set([vua, daLam, xuly])) bo(c); vua = daLam = xuly = null;
-    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('nutAnh').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) return;
+    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) return;
     const a = A(); xemNhom(a.st.hop?.includes(a.st.khung) ? 'hop' : nhomCua(a.st.khung), true); veDang(); dongBo(); veGoiY(); vePad();
     let b; try { b = await Kho.goc(a.id); if (me !== luot) return; const c = await moAnh(b, 1600); if (me !== luot) return bo(c); vua = c } catch { if (me === luot) bao('Không mở được ảnh này.'); return }
     $('cuon').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -171,8 +175,8 @@
     for (const [i, f] of fs.entries()) {
       if (fs.length > 1) dang(`Đang thêm ảnh ${i + 1}/${fs.length}`);
       try {
-        const c = await moAnh(f, 3200), b = await jpg(c, .94), k = 640 / Math.max(c.width, c.height), n = ve2d(c.width * k, c.height * k), a = { id: Kho.id(), khach: khach.id, tt: (ds.at(-1)?.tt || 0) + 1, w: c.width, h: c.height, mat: null, mun: null, st: kieuMoi(c.width, c.height) };
-        n.getContext('2d').drawImage(c, 0, 0, n.width, n.height); bo(c); await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), q = 450 / Math.max(W, H), v = ve2d(W * q, H * q), t = Ve.tone(n, a.st.mau, 0); Ve.draw(v, ptr(a.st, t)); a.nho = await jpg(v, .85); [n, t, v].forEach(bo); await Kho.themAnh(khach, a, b); ds.push(a);
+        const c = await moAnh(f, 1600), giu = /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) && f.size < 4e7, b = giu ? await f.arrayBuffer() : await jpg(await moAnh(f, 8192), .97), k = 640 / Math.max(c.width, c.height), n = ve2d(c.width * k, c.height * k), a = { id: Kho.id(), khach: khach.id, tt: (ds.at(-1)?.tt || 0) + 1, w: c.goc[0], h: c.goc[1], mat: null, mun: null, st: kieuMoi(c.width, c.height) };
+        n.getContext('2d').drawImage(c, 0, 0, n.width, n.height); bo(c); await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), q = 450 / Math.max(W, H), v = ve2d(W * q, H * q), t = Ve.tone(n, a.st.mau, 0); Ve.draw(v, ptr(a.st, t)); a.nho = await jpg(v, .85); [n, t, v].forEach(bo); await Kho.themAnh(khach, a, b, giu ? f.type : 'image/jpeg'); ds.push(a);
       } catch (e) { loi++; if (e?.name === 'QuotaExceededError') { bao('Điện thoại hết chỗ lưu. Xóa bớt khách cũ rồi thử lại.'); break } }
     }
     nhoMo(); if (ds.length > dau) { const moi = ds.slice(dau); tuDong(moi); await chon(dau) } else dang(''); if (loi) bao(`${loi} ảnh không mở được`);
@@ -214,7 +218,7 @@
   $('xoaAnh').onclick = async () => {
     const cuoi = ds.length === 1; if (!await hoi('Xóa ảnh này?', cuoi ? 'Đây là ảnh duy nhất nên khách này cũng được xóa khỏi máy.' : 'Ảnh sẽ mất hẳn khỏi máy này.', [['Xóa ảnh', 'do', true], ['Giữ lại', 'phu', false]])) return;
     if (cuoi) { await xoaKhachNay(); return khachTrong() }
-    const a = A(); clearTimeout(tLuu); a.ban = true; await Kho.xoaAnh(a.id); xuatCu.delete(a.id); const i = cur; ds.splice(i, 1); cur = -1; await chon(Math.min(i, ds.length - 1));
+    const a = A(); clearTimeout(tLuu); a.ban = true; await Kho.xoaAnh(a.id); for (const k of xuatCu.keys()) if (k.startsWith(a.id)) xuatCu.delete(k); const i = cur; ds.splice(i, 1); cur = -1; await chon(Math.min(i, ds.length - 1));
   };
 
   /* ---- kéo, chụm trên ảnh ---- */
@@ -232,13 +236,25 @@
 
   /* ---- nút chọn ---- */
   const nhom = [];
-  function pick(id, muc, lay, dat) { const el = $(id); for (const [v, t, c] of muc) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b._v = v; if (c) b.style.setProperty('--c', c); b.onclick = () => dat(v); el.append(b) } nhom.push(() => { for (const b of el.children) b.setAttribute('aria-pressed', b._v === lay()) }) }
+  function pick(id, muc, lay, dat) { const el = $(id); el.dat = m => el.replaceChildren(...m.map(([v, t, c]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b._v = v; if (c) b.style.setProperty('--c', c); b.onclick = () => dat(v); return b })); el.dat(muc); nhom.push(() => { for (const b of el.children) b.setAttribute('aria-pressed', b._v === lay()) }) }
   const pickS = (id, muc, k, khung) => pick(id, muc, () => S()?.[k], v => doi({ [k]: v }, khung));
   let nhomXem = 'do';
   pick('nhomMau', NHOM, () => nhomXem, v => xemNhom(v));
   pick('dip', Object.entries(LOICHUC).map(([k, v]) => [k, v[0]]), () => S()?.dip, v => { doi({ dip: v, dipTay: true, chucTay: false, chuc: cauMoi(v) }, true); veGoiY() });
-  pickS('fontChuc', F_CHUC.map(f => [f[0], 'Chúc Xuân']), 'fontChuc', true); pickS('fKy', F_KY.map(f => [f[0], '']), 'fKy');
-  for (const [id, l] of [['fontChuc', F_CHUC], ['fKy', F_KY]]) [...$(id).children].forEach((b, i) => { b.style.fontFamily = `"${l[i][0]}","Charm",cursive`; b.style.fontWeight = l[i][1]; if (l[i][2]) b.setAttribute('aria-label', l[i][2]) });
+  pickS('fontChuc', [], 'fontChuc', true); pickS('fKy', [], 'fKy');
+  const chuP = (f, t) => f[3] ? Vni(t) : t;
+  function dungPhong() { for (const [id, l] of [['fontChuc', F_CHUC], ['fKy', F_KY]]) { $(id).dat(l.map(f => [f[0], chuP(f, 'Chúc Xuân')])); [...$(id).children].forEach((b, i) => { b.style.fontFamily = `"${l[i][0]}","Charm",cursive`; b.style.fontWeight = l[i][1]; b.setAttribute('aria-label', l[i][2] || l[i][0]) }); const t = document.createElement('button'); t.type = 'button'; t.className = 'themP'; t.textContent = '+ Thêm phông'; t.onclick = () => $('tepPhong').click(); $(id).append(t) } dongBo() }
+  /* phông của cửa hàng, nạp từ điện thoại */
+  let pRieng = [];
+  const gan = f => { for (const l of [F_CHUC, F_KY]) { const i = l.findIndex(x => x[0] === f.n), m = [f.n, 400, f.ten, f.vni, 1]; i < 0 ? l.unshift(m) : l[i] = m } };
+  async function napPhong() { try { pRieng = await Kho.dsPhong() } catch { return } for (const f of pRieng) try { await PhongChu.mo(f); gan(f) } catch { } if (pRieng.length) dungPhong(); vePhong() }
+  function vePhong() { $('dsPhong').replaceChildren(...pRieng.map(f => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'); d.className = 'dong'; s.textContent = f.ten; b.type = 'button'; b.className = 'chu do'; b.textContent = 'Gỡ'; b.onclick = async () => { await Kho.xoaPhong(f.n); pRieng = pRieng.filter(x => x !== f); for (const l of [F_CHUC, F_KY]) { const i = l.findIndex(x => x[0] === f.n); if (i >= 0 && f.n !== 'TP Thien An') l.splice(i, 1) } dungPhong(); vePhong(); ve() }; d.append(s, b); return d })) }
+  $('tepPhong').onchange = async e => {
+    const fs = [...e.target.files]; e.target.value = ''; let n = 0, hong = 0, cuoi = null;
+    for (const t of fs) { let l = []; try { l = await PhongChu.doc(t) } catch { } if (!l.length) hong++; for (const f of l) try { await PhongChu.mo(f); await Kho.luuPhong(f); pRieng = [...pRieng.filter(x => x.n !== f.n), f]; gan(f); cuoi = f; n++ } catch { hong++ } }
+    if (n) { Kho.ben(); dungPhong(); vePhong(); for (const id of ['fontChuc', 'fKy']) $(id).scrollLeft = 0 } bao(n ? `Đã thêm ${n} phông${hong ? `, ${hong} file không đọc được` : ''}` : 'Không đọc được phông. Chọn file .ttf, .otf hoặc .zip.');
+  };
+  $('caiPhong').onclick = () => $('tepPhong').click();
   pick('mau', [['sang', 'Trắng sáng'], ['hong', 'Hồng xuân'], ['goc', 'Màu gốc'], ['phim', 'Phim cũ'], ['dentrang', 'Đen trắng']], () => S()?.mau, v => { doi({ mau: v, mauTay: true }); toMau() });
   pickS('kieu', [['go', 'Gõ tên'], ['ve', 'Ký bằng tay']], 'kieu'); pickS('goc', [['tl', 'Trên trái'], ['tr', 'Trên phải'], ['bl', 'Dưới trái'], ['br', 'Dưới phải']], 'goc');
   pickS('mauKy', [['trang', 'Trắng', '#fff'], ['vang', 'Vàng', '#ffd84d'], ['do', 'Đỏ', '#d3131b'], ['hong', 'Hồng', '#ff8fb3']], 'mauKy');
@@ -265,7 +281,7 @@
     for (const [id, v] of [['chuc', s.chuc], ['cuoi', s.cuoi], ['ten', s.ten], ['co', s.co], ['fxN', s.fxN], ['logoCo', s.logoCo], ['sangAnh', s.sangAnh], ['min', d.min], ['sang', d.sang], ['tham', d.tham]]) if ($(id).value !== String(v)) $(id).value = v;
     $('vien').checked = s.vien; $('logo').checked = s.logo; $('tuMun').checked = d.mun; $('logoThem').hidden = $('logoThem2').hidden = !s.logo;
     $('goTen').hidden = s.kieu !== 'go'; $('kyTay').hidden = s.kieu !== 've'; if (s.kieu === 've') vePad();
-    for (const b of $('fKy').children) b.textContent = s.ten.trim().slice(0, 18) || 'Minh Anh';
+    [...$('fKy').children].forEach((b, i) => { if (F_KY[i]) b.textContent = chuP(F_KY[i], s.ten.trim().slice(0, 18) || 'Minh Anh') });
     $('nhomMau').firstChild.hidden = !s.hop?.length; $('hoiClaude').hidden = !coClaude(); $('soCham').textContent = s.cham.length ? `${s.cham.length} chấm` : ''; $('tuDep').lastChild.textContent = depOn(d) ? 'Tắt làm đẹp' : 'Tự động làm đẹp';
     const m = A().mat; $('depMsg').textContent = !m ? 'Xử lý ngay trên máy. Mắt, môi, tóc và dáng mặt giữ nguyên.' : m.length ? `Thấy ${m.length} gương mặt${d.mun ? `, đã xóa ${A().mun.length} vết` : ''}. Nốt ruồi đậm được giữ, muốn xóa thì chấm bằng tay.` : 'Không thấy gương mặt rõ. Bạn vẫn có thể chấm xóa bằng tay.';
     for (const b of $('khung').children) b.setAttribute('aria-pressed', b.dataset.v === s.khung);
@@ -285,13 +301,32 @@
   let luotK = 0; const henKhung = () => { clearTimeout(tKhung); tKhung = setTimeout(veKhung, 260) };
   async function veKhung() {
     if (!xuly || the !== 'mau') return; const me = ++luotK, s = S(), [W, H] = Xuat.co(chung.kho, s.ngang), k = 282 / Math.max(W, H, 1), nho = ve2d(xuly.width * 420 / Math.max(xuly.width, xuly.height), xuly.height * 420 / Math.max(xuly.width, xuly.height)); nho.getContext('2d').drawImage(xuly, 0, 0, nho.width, nho.height);
-    const p = ptr({ ...s, vien: false, logo: false }, nho); for (const b of [...$('khung').children]) { const c = b.firstChild; c.width = W * k; c.height = H * k; Ve.draw(c, { ...p, khung: b.dataset.v }); await cho(0); if (me !== luotK) break } bo(nho);
+    const st = { ...s, vien: false, logo: false }; $('khung').classList.toggle('ngang', s.ngang); for (const b of [...$('khung').children]) { const c = b.firstChild; c.width = W * k; c.height = H * k; const t = { ...st, khung: b.dataset.v }, L = Ve.draw(c, ptr(t, nho)); if (canMat(A(), L, nho, t)) Ve.draw(c, ptr(t, nho)); await cho(0); if (me !== luotK) break } bo(nho);
   }
 
   /* ---- thẻ công cụ ---- */
+  /* đặt lại từng thẻ về mặc định, có thể hoàn tác ngay sau đó */
+  const TEN_THE = { mau: 'mẫu', chuc: 'lời chúc', dep: 'làm đẹp', ky: 'chữ ký', chinh: 'tùy chỉnh' }; let lui = null, tLui = 0;
+  const huyLui = () => { clearTimeout(tLui); if (!lui) return; lui = null; $('datLai').lastChild.textContent = 'Đặt lại ' + TEN_THE[the] };
+  const lay = (...k) => structuredClone(Object.fromEntries(k.map(x => [x, GOC[x]])));
+  async function datLai() {
+    const a = A(), s = a?.st; if (!s) return;
+    if (lui) { const l = lui; huyLui(); if (l.a !== a) return; a.st = l.st; Object.assign(cai, l.cai); nhoCai(); bao('Đã hoàn tác') }
+    else {
+      const giu = { a, st: structuredClone(s), cai: structuredClone(cai) };
+      if (the === 'mau') { const k = s.hop?.[0] || GOC.khung; Object.assign(s, { khungTay: false, tayKeo: false, zoom: 1, px: 0, py: 0 }); datKhung(k) }
+      if (the === 'chuc') { const d = dipCua(s.khung), n = a.mat?.length, dip = d !== 'tet' ? d : n === 1 ? 'motminh' : n > 2 ? 'giadinh' : 'chung'; doi({ ...lay('fontChuc'), dip, dipTay: false, chucTay: false, chuc: s.goiY?.[0] || cauMoi(dip) }) }
+      if (the === 'dep') doi({ ...lay('dep', 'mau'), sangAnh: 0, cham: [], depTay: false, mauTay: false });
+      if (the === 'ky') doi({ ...lay('fKy', 'goc', 'mauKy', 'co'), kieu: 'go', ten: '', net: [] });
+      if (the === 'chinh') { doi({ ...lay('fx', 'fxN', 'vien', 'logo', 'logoO', 'logoCo', 'cuoi'), seed: 1, ngang: a.w && a.h ? (s.rot % 2 ? a.h > a.w * 1.05 : a.w > a.h * 1.05) : s.ngang }); if (dipCua(s.khung) === 'valentine') doi({ cuoi: GOC.cuoi.replace(XUAN, VAL) }) }
+      lui = giu; $('datLai').lastChild.textContent = 'Hoàn tác'; clearTimeout(tLui); tLui = setTimeout(huyLui, 8000); bao('Đã đặt lại mặc định');
+    }
+    await chu(a.st); if (a !== A()) return; dongBo(); veGoiY(); vePad(); xemNhom(a.st.hop?.includes(a.st.khung) ? 'hop' : nhomCua(a.st.khung), true); if (the === 'dep') await tinhDep(); else { ve(); henKhung() } hen();
+  }
+  $('datLai').onclick = datLai;
   let the = 'mau'; const thu = v => { $('duoi').classList.toggle('thu', v); for (const b of $('the').children) b.setAttribute('aria-expanded', !v && b.dataset.t === the) };
-  function moThe(t) { the = t; for (const b of $('the').children) b.setAttribute('aria-selected', b.dataset.t === t); for (const p of document.querySelectorAll('#bang .trang')) p.hidden = p.dataset.t !== t; thu(false); if (t === 'mau') henKhung(); if (t === 'ky') vePad() }
-  for (const b of $('the').children) b.onclick = () => b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
+  function moThe(t) { the = t; for (const b of $('the').children) b.setAttribute('aria-selected', b.dataset.t === t); for (const p of document.querySelectorAll('#bang .trang')) p.hidden = p.dataset.t !== t; $('datLai').lastChild.textContent = 'Đặt lại ' + TEN_THE[t]; huyLui(); thu(false); if (t === 'mau') henKhung(); if (t === 'ky') vePad() }
+  for (const b of $('the').children) b.onclick = () => b.dataset.t === 'lich' ? moLich() : b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
 
   /* ---- ký tay ---- */
   { const pad = $('pad'); let ky = false; const diem = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width] };
@@ -322,9 +357,21 @@
   }
 
   /* ---- xuất bản in ---- */
-  async function dungAnh(a, ngan, dai) { // vẽ ảnh hoàn chỉnh từ ảnh gốc, cạnh ngắn = ngan
+  async function anhSach(a, dai) { // ảnh đã làm đẹp và chỉnh màu, chưa ghép khung
     const g = await moAnh(await Kho.goc(a.id), dai); if (!a.mat) { const v = ve2d(g.width * Math.min(1, 1600 / Math.max(g.width, g.height)), g.height * Math.min(1, 1600 / Math.max(g.width, g.height))); v.getContext('2d', { willReadFrequently: true }).drawImage(g, 0, 0, v.width, v.height); await timMat(a, v); bo(v); if (ds.includes(a)) await Kho.luuAnh(sach(a)) }
-    const d = lamDep(g, a); if (d !== g) bo(g); const t = Ve.tone(d, a.st.mau, a.st.sangAnh); if (t !== d) bo(d); await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), k = ngan / Math.min(W, H), c = ve2d(W * k, H * k); veDung(c, a, t); bo(t); return c;
+    const d = lamDep(g, a); if (d !== g) bo(g); const t = Ve.tone(d, a.st.mau, a.st.sangAnh); if (t !== d) bo(d); return t;
+  }
+  async function dungAnh(a, ngan, dai) { // bản nhỏ, cạnh ngắn = ngan
+    const t = await anhSach(a, dai); await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), k = ngan / Math.min(W, H), c = ve2d(W * k, H * k); veDung(c, a, t); bo(t); return c;
+  }
+  /* bản nét cao: ghép từng dải nên không vướng giới hạn canvas của iPhone. Máy yếu thì tự hạ xuống 4K */
+  async function anhNet(a, dai, thoi) {
+    for (const [goc, D] of [[8192, dai], [3000, Math.min(dai, 3840)]]) {
+      let t = null; try {
+        t = Ve.net(await anhSach(a, goc), .7); await chu(a.st); const [, w, h, , cao] = Xuat.KHO[chung.kho], k = D / h, W = Math.round((a.st.ngang ? h : w) * k), H = Math.round((a.st.ngang ? w : h) * k), m = ve2d(W / 8, H / 8), v = ve2d(t.width / 8, t.height / 8); v.getContext('2d', { willReadFrequently: true }).drawImage(t, 0, 0, v.width, v.height); veDung(m, a, v); bo(m); bo(v);
+        const p = ptr(structuredClone(a.st), t); return await Xuat.dung(W, H, Math.round(D / cao * 25.4), c => Ve.draw(c, p), thoi);
+      } catch (e) { if (D <= 3840 && goc === 3000) throw e } finally { bo(t) }
+    }
   }
   const xuatCu = new Map(), khoaX = a => chung.kho + JSON.stringify(a.st); // giữ bản in đã dựng, chỉ dựng lại khi có thay đổi
   const dem = new Map(); let luotX = 0, sanSang = null;
@@ -344,13 +391,12 @@
   async function chuanBi() {
     const me = ++luotX, l = ds.filter(a => dem.get(a.id) > 0); sanSang = null; $('xIn').disabled = $('xLuu').disabled = true; if (!l.length) return xMsg('Chọn ít nhất một ảnh.');
     try {
-      for (const [i, a] of l.entries()) {
-        const k = khoaX(a); if (xuatCu.get(a.id)?.k === k) continue; xMsg(`Đang dựng ảnh nét ${i + 1}/${l.length}`); await cho(20); if (me !== luotX) return;
-        const c = await dungAnh(a, Xuat.KHO[chung.kho][1], 3200), b = await Xuat.jpeg(c, Xuat.KHO[chung.kho][5]); xuatCu.set(a.id, { k: khoaX(a), b, w: c.width, h: c.height }); bo(c); if (me !== luotX) return;
-      }
-      const o = new Map(l.map(a => [a.id, xuatCu.get(a.id)])), day = l.flatMap(a => Array(dem.get(a.id)).fill(o.get(a.id))), trang = chung.cach === 'a4' ? Xuat.xepA4(day, chung.n) : Xuat.roi(day, chung.kho);
-      const luu = l.map((a, i) => new File([o.get(a.id).b], tenTep(i), { type: 'image/jpeg' })), inF = chung.cach === 'a4' ? [new File([await Xuat.pdf(trang)], 'anh-xuan-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (me !== luotX) return;
-      sanSang = { luu, inF, trang }; $('xIn').disabled = $('xLuu').disabled = false; xMsg(`Sẵn sàng: ${chung.cach === 'a4' ? `${trang.trang.length} tờ A4, ` : ''}${day.length} bản ${Xuat.KHO[chung.kho][0]}${/^\d/.test(chung.kho) ? ' cm' : ''}.`);
+      const thoi = () => me !== luotX, cat = Xuat.KHO[chung.kho][0] + (/^\d/.test(chung.kho) ? ' cm' : ''), a4 = chung.cach === 'a4', nho = a4 && chung.n > 1, daiIn = nho ? Math.round(Xuat.K8 / Math.sqrt(chung.n)) : Xuat.K8; sanSang = {};
+      const dungHet = async (dai, ten) => { const r = new Map(); for (const [i, a] of l.entries()) { const k = khoaX(a) + dai, c = `${a.id}|${dai}`; if (xuatCu.get(c)?.k !== k) { xMsg(`${ten} ${i + 1}/${l.length}...`); await cho(20); if (thoi()) return null; const x = await anhNet(a, dai, thoi); if (!x || thoi()) return null; xuatCu.set(c, { ...x, k: khoaX(a) + dai }) } r.set(a.id, xuatCu.get(c)) } return r };
+      const o = await dungHet(daiIn, nho ? 'Đang dựng bản in' : 'Đang dựng ảnh 8K'); if (!o) return; const day = l.flatMap(a => Array(dem.get(a.id)).fill(o.get(a.id))), trang = a4 ? Xuat.xepA4(day, chung.n) : Xuat.roi(day, chung.kho);
+      const inF = a4 ? [new File([await Xuat.pdf(trang)], 'anh-xuan-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang }); $('xIn').disabled = false;
+      const o8 = nho ? await dungHet(Xuat.K8, 'In được rồi. Đang dựng ảnh 8K để lưu') : o; if (!o8 || thoi()) return; sanSang.luu = l.map((a, i) => new File([o8.get(a.id).b], tenTep(i), { type: 'image/jpeg' })); $('xLuu').disabled = false; const x = o8.get(l[0].id);
+      xMsg(`Sẵn sàng: ${a4 ? `${trang.trang.length} tờ A4, ` : ''}${day.length} bản ${cat}. Ảnh lưu ${x.w} × ${x.h}.`);
     } catch { if (me === luotX) xMsg('Chưa dựng được ảnh. Đóng bớt app khác rồi thử lại.') }
   }
   const nhomX = []; { const p = (id, m, k, moi) => { const l = nhom.length; pick(id, m, () => chung[k], v => { chung[k] = v; nhoCai(); veX(); if (moi) { ve(); henKhung(); hen() } chuanBi() }); nhomX.push(nhom.splice(l, 1)[0]) };
@@ -364,6 +410,66 @@
     else { xMsg('Trong hộp thoại in, chọn đúng khổ giấy và tỉ lệ 100%.'); try { await Xuat.inTrang(s.trang) } catch { xMsg('Chưa in được. Bấm lại lần nữa.') } }
   };
 
+  /* ---- lịch ---- */
+  const LICH0 = { loai: 'bo', nam: 2027, mau: 'tetdo', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 2, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
+  let lTr = 0, lHinh = new Map(), luotL = 0, lSan = null, lRaf = 0;
+  const LL = () => khach.lich ||= structuredClone(LICH0), lichTrang = () => LL().loai === 'nam' ? ['nam'] : Array.from({ length: 13 }, (_, i) => i);
+  const anhTrang = i => { const L = LL(), c = ds.find(a => a.id === L.anh[i]), n = ds.length; if (c) return c; return i === 'nam' || i === 0 ? ds[0] : ds[(n >= 13 ? i : i - 1) % n] };
+  const fontLich = () => { const f = phongCua(F_CHUC, cai.fontChuc); return ['Be Vietnam Pro', 'Baloo 2', 'Lora', 'Mali', 'Grandstander'].includes(f.n) ? { n: 'TP Thien An', w: 400 } : f };
+  const oLich = (i, im) => { const L = LL(), a = anhTrang(i); return { loai: i === 'nam' ? 'nam' : i ? 'thang' : 'bia', thang: +i || 0, nam: L.nam, mau: L.mau, bo: L.bo, ten: L.ten, chuc: L.chuc, chan: CHAN, logo: L.logo, rieng: Lich.docRieng(L.rieng), font: fontLich(), anh: a && { im, rot: a.st.rot, mat: a.mat, keo: L.keo[i] } } };
+  async function hinhNho(a) { const k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat]); let o = lHinh.get(a.id); if (o?.k === k) return o.p; o = { k, p: anhSach(a, 1100) }; o.k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, true]); lHinh.set(a.id, o); return o.p }
+  const phongLich = () => Promise.all([[fontLich(), LL().ten + 'Chúc mừng năm mới'], ...['Playfair Display:800', 'Lora:700', 'Baloo 2:700', 'Be Vietnam Pro:600', 'Be Vietnam Pro:800', 'Charm:700'].map(x => { const [n, w] = x.split(':'); return [{ n, w }, 'Tháng Giêng Chạp ợửữ 0123♥'] })].map(([f, t]) => document.fonts.load(`${f.w} 40px "${f.n}"`, t).catch(() => 0)));
+  let lOut = null; async function veLich() {
+    if (!$('dLich').open) return; const me = ++luotL, i = lichTrang()[lTr] ?? lichTrang()[lTr = 0], a = anhTrang(i); if (a && !lHinh.has(a.id)) $('lMsg').textContent = 'Đang chuẩn bị ảnh'; let im; try { [im] = await Promise.all([a && hinhNho(a), phongLich()]) } catch { return } if (me !== luotL) return;
+    const o = oLich(i, im), [W, H] = Lich.co(o), r = $('lSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('lCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Lich.ve(c, o); lOut = o; if (!lSan) ttLich();
+  }
+  const henLich = () => { cancelAnimationFrame(lRaf); lRaf = requestAnimationFrame(veLich) };
+  async function veMauLich() { const me = luotL, i = lichTrang()[lTr], a = anhTrang(i); let im; try { im = a && await hinhNho(a) } catch { return } await phongLich(); for (const b of $('lMau').children) { if (!$('dLich').open || me > luotL) return; const c = b.firstChild, o = { ...oLich(i, im), mau: b._v }, [W, H] = Lich.co(o); c.width = W * .3; c.height = H * .3; Lich.ve(c, o); await cho(0) } }
+  const nGiay = () => ({ 1: 'A4', 2: 'A5', 4: 'A6', 8: 'A7' })[LL().n];
+  function ttLich() {
+    const L = LL(), n = ds.length, t = L.pham === 'nay' || L.loai === 'nam' ? 1 : 13, to = Math.ceil(t * L.so / L.n);
+    $('lMsg').textContent = `${t * L.so} trang ${nGiay()}, in trên ${to} tờ A4.${L.loai === 'bo' && L.pham === 'bo' ? n >= 12 ? ' Mỗi tháng một ảnh.' : ` Có ${n}/12 ảnh nên một số tháng dùng lại ảnh.` : ''}`; $('lTao').hidden = false; $('lXong').hidden = true;
+  }
+  const nhomL = []; function pickL(id, muc, k, sau) { const l = nhom.length; pick(id, muc, () => khach?.lich?.[k], v => { LL()[k] = v; doiLich(); sau?.() }); nhomL.push(nhom.splice(l, 1)[0]) }
+  function doiLich() { lSan = null; luotX++; dongLich(); henLich(); clearTimeout(tLuu); tLuu = setTimeout(() => { Kho.luuKhach(khach).catch(() => 0); luuNgay() }, 700) }
+  function dongLich() {
+    const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; $('lSo').textContent = L.so; $('lPhamO').hidden = L.loai === 'nam'; $('lTrang').hidden = tr.length < 2;
+    [...$('lTrang').children].forEach((b, i) => b.setAttribute('aria-pressed', i === lTr)); const dung = anhTrang(tr[lTr])?.id; $('lAnhT').textContent = tr[lTr] === 'nam' ? 'Ảnh trên lịch' : tr[lTr] ? `Ảnh tháng ${tr[lTr]}` : 'Ảnh bìa';
+    [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lDem').textContent = `${ds.length} ảnh`;
+  }
+  function dungLich() {
+    $('lTrang').replaceChildren(...Array.from({ length: 13 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i ? `T${i}` : 'Bìa'; b.setAttribute('aria-label', i ? `Tháng ${i}` : 'Bìa'); b.onclick = () => { lTr = i; dongLich(); henLich() }; return b }));
+    const them = document.createElement('label'), f = document.createElement('input'); them.className = 'them'; them.textContent = '+'; f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.setAttribute('aria-label', 'Thêm ảnh cho lịch'); f.onchange = async () => { const l = [...f.files]; f.value = ''; $('lMsg').textContent = `Đang thêm ${l.length} ảnh`; await nhan(l); if ($('dLich').open) { lSan = null; dungLich(); henLich() } }; them.append(f);
+    $('lAnh').replaceChildren(...ds.map((a, i) => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; b.dataset.v = a.id; b.setAttribute('aria-label', `Dùng ảnh ${i + 1}`); im.alt = ''; im.src = urlNho(a); b.append(im); b.onclick = () => { const t = lichTrang()[lTr]; LL().anh[t] = a.id; delete LL().keo[t]; doiLich() }; return b }), them); dongLich();
+  }
+  $('lMau').replaceChildren(...Lich.MAU.map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; c.width = 300; c.height = 212; b.append(c, m.ten); b.onclick = () => { LL().mau = m.id; doiLich() }; return b }));
+  pickL('lLoai', [['bo', 'Bìa và 12 tháng'], ['nam', 'Cả năm một tờ']], 'loai', () => { lTr = 0; dongLich(); setTimeout(veMauLich, 300) }); pickL('lBo', Lich.BO, 'bo', () => setTimeout(veMauLich, 300)); pickL('lNam', [[2027, '2027'], [2028, '2028']], 'nam'); pickL('lPham', [['bo', 'Cả bộ'], ['nay', 'Trang đang xem']], 'pham'); pickL('lKho', [[1, 'A4 · 1 trang'], [2, 'A5 · 2 trang'], [4, 'A6 · 4 trang'], [8, 'A7 · 8 trang']], 'n');
+  for (const [id, k] of [['lTenL', 'ten'], ['lChuc', 'chuc'], ['lRieng', 'rieng']]) $(id).oninput = e => { LL()[k] = e.target.value; doiLich() }; $('lLogo').onchange = e => { LL().logo = e.target.checked; doiLich() };
+  $('lBot').onclick = () => { LL().so = Math.max(1, LL().so - 1); doiLich() }; $('lThem').onclick = () => { LL().so = Math.min(30, LL().so + 1); doiLich() };
+  $('lDatLai').onclick = async () => { if (!await hoi('Đặt lại lịch?', 'Mẫu, chữ, ngày riêng và cách xếp ảnh của lịch trở về mặc định. Ảnh của khách vẫn còn.', [['Đặt lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; khach.lich = null; lTr = 0; LL().ten = tenLich(); doiLich(); veMauLich() };
+  { const cv = $('lCv'); let o = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); o = [e.clientX, e.clientY] }; // kéo để dời ảnh trong ô
+    cv.onpointermove = e => { const l = lOut?.anh?.lech; if (!o || !l) return; const [W] = Lich.co(lOut), k = W / cv.getBoundingClientRect().width, t = lichTrang()[lTr]; l.px += (e.clientX - o[0]) * k; l.py += (e.clientY - o[1]) * k; o = [e.clientX, e.clientY]; const K = [l.sx > .5 ? kep(l.px / l.sx, -1, 1) : 0, l.sy > .5 ? kep(l.py / l.sy, -1, 1) : 0]; LL().keo[t] = K; lOut.anh.keo = K; Lich.ve(cv, lOut) };
+    cv.onpointerup = cv.onpointercancel = () => { if (o && LL().keo[lichTrang()[lTr]]) doiLich(); o = null } }
+  new ResizeObserver(() => henLich()).observe($('lSan'));
+  const tenLich = () => khach.ten || S()?.ten || '';
+  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); $('dLich').showModal(); document.activeElement?.blur(); await veLich(); veMauLich() }
+  $('dLich').onclose = async () => { luotL++; luotX++; lSan = null; for (const o of lHinh.values()) o.p.then(bo, () => 0); lHinh.clear(); await Kho.luuKhach(khach).catch(() => 0) };
+  $('lTao').onclick = async () => {
+    const L = LL(), me = ++luotX, thoi = () => me !== luotX, tr = L.pham === 'nay' && L.loai !== 'nam' ? [lichTrang()[lTr]] : lichTrang(), dai = Math.round(Xuat.K8 / Math.sqrt(L.n)), dpi = Math.round(Xuat.K8 / 297 * 25.4), r = []; $('lTao').hidden = true;
+    try {
+      await phongLich(); let nho = null, giu = null;
+      try { for (const [i, t] of tr.entries()) { // ảnh giống trang trước thì dùng lại
+        $('lMsg').textContent = `Đang dựng trang ${i + 1}/${tr.length}...`; await cho(20); const a = anhTrang(t); if (giu !== a) { bo(nho); nho = null; nho = Ve.net(await anhSach(a, 8192), .7); giu = a } if (thoi()) return;
+        const o = oLich(t, nho), [w, h] = Lich.co(o), k = dai / 1000, x = await Xuat.dung(Math.round(w * k), Math.round(h * k), dpi, c => Lich.ve(c, o), thoi); if (!x || thoi()) return; r.push(x) } } finally { bo(nho) }
+      const day = Array.from({ length: L.so }, () => r).flat(), trang = Xuat.xepA4(Xuat.chong(day, L.n), L.n), ten = (t, i) => `lich-${L.nam}-${t === 'nam' ? 'ca-nam' : t ? 'thang-' + String(t).padStart(2, '0') : '00-bia'}.jpg`;
+      lSan = { luu: r.map((x, i) => new File([x.b], ten(tr[i]), { type: 'image/jpeg' })), inF: [new File([await Xuat.pdf(trang)], `lich-${L.nam}-A4.pdf`, { type: 'application/pdf' })], trang }; if (thoi()) return lSan = null;
+      $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false;
+    } catch { if (!thoi()) { ttLich(); $('lMsg').textContent = 'Chưa dựng được. Đóng bớt app khác hoặc chọn khổ nhỏ hơn rồi thử lại.' } }
+  };
+  async function gui(s, k, msg, nhac) { if (!s?.[k]) return; if (Xuat.iOS && Xuat.chiaDuoc(s[k])) { msg(nhac); try { if (await Xuat.chia(s[k])) msg(k === 'luu' ? 'Xong.' : 'Đã gửi. Kiểm tra máy in.') } catch { msg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.') } } else if (k === 'luu') { Xuat.tai(s.luu); msg('Đã lưu vào thư mục Tải xuống.') } else { msg('Trong hộp thoại in, chọn khổ A4 và tỉ lệ 100%.'); try { await Xuat.inTrang(s.trang) } catch { msg('Chưa in được. Bấm lại lần nữa.') } } }
+  $('lIn').onclick = () => gui(lSan, 'inF', t => $('lMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('lLuu').onclick = () => gui(lSan, 'luu', t => $('lMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh.');
+  $('tepLich').onchange = async e => { const l = [...e.target.files]; e.target.value = ''; await nhan(l); if (ds.length) moLich() };
+
   /* ---- cài đặt ---- */
   async function moCai(den) { const [k, dung] = [(await Kho.dsKhach()).length, await Kho.dung()]; $('soLuu').textContent = `${k} khách · ${(dung / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} MB`; $('dCai').showModal(); if (den) $(den).scrollIntoView({ block: 'start' }); else document.activeElement?.blur() }
   $('kClaude').hidden = !CAU_HINH.mayChu; $('claude').checked = chung.claude; $('ma').value = chung.ma; $('claude').onchange = e => { chung.claude = e.target.checked; nhoCai(); dongBo(); ttClaude() }; $('ma').onchange = e => { chung.ma = e.target.value.trim(); nhoCai(); dongBo(); thuNoi() };
@@ -376,7 +482,7 @@
 
   /* ---- khởi động ---- */
   (async () => {
-    moThe('mau'); const roi = matchMedia('(display-mode:standalone)').matches || navigator.standalone; $('nhacCai').hidden = !Xuat.iOS || !!roi; khach = taoKhach();
+    dungPhong(); moThe('mau'); napPhong(); const roi = matchMedia('(display-mode:standalone)').matches || navigator.standalone; $('nhacCai').hidden = !Xuat.iOS || !!roi; khach = taoKhach();
     try { await Kho.dsKhach() } catch { bao('Máy đang chặn lưu dữ liệu. Tắt chế độ duyệt riêng tư rồi mở lại.') }
     let k = null; try { const id = localStorage.getItem('anhxuan-mo'); if (id) k = (await Kho.dsKhach()).find(x => x.id === id) } catch { } await moKhach(k || khach); // mở lại đúng khách đang làm dở
     if (!ds.length) { const m = Ve.mau(), s = { ...cai, khung: 'mai', zoom: 1, px: 0, py: 0, rot: 0, seed: 3, chuc: LOICHUC.giadinh[1][0], kieu: 'go', ten: 'Gia đình Minh Anh', net: [], ngang: false }; await chu(s); Ve.draw($('biaMau'), ptr(s, m)); bo(m) }

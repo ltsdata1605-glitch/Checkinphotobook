@@ -48,17 +48,17 @@ const Lich = (() => {
       ve(c, W, H) { branch(c, W + 8, -8, 2.45, 200, 'dao', 21); branch(c, -8, H + 4, -.75, 180, 'dao', 33); for (let i = 0, R = rng(4); i < 26; i++) Ve.cong.petal(c, R() * W, R() * H, 5 + R() * 7, 'dao', R() * TAU, .5) } },
     { id: 'maivang', ten: 'Mai vàng', nen: ['#fffaf0', '#ffe9b8'], khung: '#ffffffee', chu: '#4d2f12', phu: '#8c6b43', nhan: '#c0391b', tren: '#a3370f', vien: '#eeb73c', f: ['Playfair Display', 800],
       ve(c, W, H) { branch(c, W + 8, -8, 2.45, 200, 'mai', 12); branch(c, -8, H + 4, -.75, 180, 'mai', 5) } },
-    { id: 'dexuan', ten: 'Dê Đinh Mùi', nen: ['#ffcf3a', '#ffae2b'], khung: '#fffdf6', chu: '#5b2a0c', phu: '#94683d', nhan: '#c4161c', tren: '#a5121a', vien: '#e6871a', f: ['Baloo 2', 700], tron: 26,
+    { id: 'dexuan', ten: 'Dê Đinh Mùi', nen: ['#ffcf3a', '#ffae2b'], khung: '#fffdf6', chu: '#5b2a0c', phu: '#94683d', nhan: '#c4161c', tren: '#a5121a', vien: '#e6871a', f: ['Baloo 2', 700],
       ve(c, W, H) { Ve.N.song(c, W, H, 9, '#ffffff50'); coin(c, W - 34, 40, 26, .2); lixi(c, W - 88, 34, 44, -.2); lixi(c, 36, 40, 50, .2) }, sau(c, W, H, o) { if (o.loai !== 'nam') goat(c, (o.gx || 0) + 62, H - 60, 60) } },
     { id: 'senthanh', ten: 'Sen thanh', nen: ['#eef5ee', '#cfe3d5'], khung: '#ffffffee', chu: '#1f4038', phu: '#5f7f75', nhan: '#b83250', tren: '#1d5a4a', vien: '#8fbca6', f: ['Lora', 700],
       ve(c, W, H) { Ve.N.may(c, W, H, 8, '#ffffff8c'); ht(c, 'sen', 66, H - 44, 52); ht(c, 'sen', 146, H - 24, 30); ht(c, 'sen', W - 60, 50, 38, .1) } },
-    { id: 'beyeu', ten: 'Bé yêu', nen: ['#dff3ff', '#bfe3fb'], khung: '#ffffff', chu: '#244a66', phu: '#6c8ca3', nhan: '#f0567c', tren: '#1c6ea4', vien: '#ffffff', f: ['Baloo 2', 700], tron: 34,
+    { id: 'beyeu', ten: 'Bé yêu', nen: ['#dff3ff', '#bfe3fb'], khung: '#ffffff', chu: '#244a66', phu: '#6c8ca3', nhan: '#f0567c', tren: '#1c6ea4', vien: '#ffffff', f: ['Baloo 2', 700],
       ve(c, W, H) { cham(c, W, H, '#ffffff90', 58, 5); ht(c, 'may', 90, 46, 32, 0, '#ffffff'); ht(c, 'may', W - 110, 44, 36, 0, '#ffffff'); ht(c, 'bong', W - 34, H - 120, 26, .1, '#ff7f9f'); ht(c, 'bong', W - 74, H - 80, 22, -.1, '#ffc94a') }, sau(c, W, H, o) { if (o.loai !== 'nam') goat(c, (o.gx || 0) + 58, H - 56, 54) } },
-    { id: 'tinhyeu', ten: 'Tình yêu', nen: ['#ffe3ea', '#ffbccb'], khung: '#fffafb', chu: '#5e1530', phu: '#a06078', nhan: '#d3143f', tren: '#b80f38', vien: '#ff8fa9', f: ['Playfair Display', 800], tron: 22,
+    { id: 'tinhyeu', ten: 'Tình yêu', nen: ['#ffe3ea', '#ffbccb'], khung: '#fffafb', chu: '#5e1530', phu: '#a06078', nhan: '#d3143f', tren: '#b80f38', vien: '#ff8fa9', f: ['Playfair Display', 800],
       ve(c, W, H) { Ve.N.tim(c, W, H, 8, '#ffffff66'); ht(c, 'hong', 46, H - 40, 38); ht(c, 'hong', 112, H - 26, 25, .8); ht(c, 'hong', W - 44, 42, 36, 2); ht(c, 'hong', W - 106, 28, 23, 1); ht(c, 'tim', 44, 40, 24, -.25); ht(c, 'tim', 92, 28, 13, .2, '#ff6d8c') } },
     { id: 'phucloc', ten: 'Gấm vàng', nen: ['#7a0c18', '#4d0610'], khung: '#fdf5e2', chu: '#4b1a10', phu: '#8f6a4a', nhan: '#a90f1c', tren: '#ffdc8c', vien: '#e4b04a', f: ['Playfair Display', 800],
       ve(c, W, H) { Ve.N.gam(c, W, H, 8, '#ffcf5a20'); c.strokeStyle = '#e4b04a'; goc4(W, H, (x, y, a, b) => { c.save(); c.translate(x + a * 14, y + b * 14); c.scale(a, b); c.lineWidth = 3; c.beginPath(); [[0, 92], [0, 0], [92, 0], [92, 16], [40, 16], [40, 40], [16, 40], [16, 92], [0, 92]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.stroke(); c.restore() }) } },
-    { id: 'bonmua', ten: 'Mỗi tháng một màu', nen: null, khung: '#ffffffee', chu: '#33302e', phu: '#75706c', nhan: '#c8243f', tren: '#33302e', vien: '#ffffff', f: ['Playfair Display', 800], tron: 16,
+    { id: 'bonmua', ten: 'Mỗi tháng một màu', nen: null, khung: '#ffffffee', chu: '#33302e', phu: '#75706c', nhan: '#c8243f', tren: '#33302e', vien: '#ffffff', f: ['Playfair Display', 800],
       ve(c, W, H, o) { const k = T4[(o.thang || 1) - 1][3], ve = (x, y, s, a) => k === 'mai' || k === 'dao' ? flower(c, x, y, s, k, a) : k === 'hoa' ? flower(c, x, y, s, 'dao', a) : ht(c, k, x, y, s, a); for (const [x, y, s, a] of [[48, H - 44, 42, .1], [118, H - 28, 24, .5], [W - 46, 46, 38, .3], [W - 110, 32, 21, -.2]]) ve(x, y, s, a) } },
     { id: 'toigian', ten: 'Tối giản', nen: ['#ffffff', '#ffffff'], khung: '#ffffff', chu: '#1b1b1d', phu: '#77777c', nhan: '#cf1f1f', tren: '#1b1b1d', vien: '#1b1b1d00', f: ['Be Vietnam Pro', 800], phang: 1, ve() { } },
   ];
@@ -73,13 +73,15 @@ const Lich = (() => {
     }
   }
   /* đặt ảnh kín ô, canh theo gương mặt. a: {im, rot, mat, keo:[x,y]} */
-  function anh(c, a, x, y, w, h, r) {
+  function anh(c, a, x, y, w, h, r, rp = 0) { // rp: phần bên phải bị che, không để gương mặt nằm vào
     c.save(); box(c, x, y, w, h, r); c.clip(); if (!a?.im) { c.fillStyle = '#0001'; c.fill(); c.restore(); return }
-    const { im, rot = 0 } = a, q = rot % 2, iw = q ? im.height : im.width, ih = q ? im.width : im.height, k = Math.max(w / iw, h / ih), sx = (iw * k - w) / 2, sy = (ih * k - h) / 2; let px = 0, py = 0;
-    if (a.mat?.length) { const P = a.mat.flat().map(([u, v]) => { u -= .5; v -= .5; return rot === 0 ? [u, v] : rot === 1 ? [-v, u] : rot === 2 ? [-u, -v] : [v, -u] }), X = P.map(p => p[0]), Y = P.map(p => p[1]), g = (a, b) => Math.min(b, Math.max(-b, a)); px = g(-(Math.min(...X) + Math.max(...X)) / 2 * iw * k, sx); py = g(-(Math.min(...Y) + Math.max(...Y)) / 2 * ih * k - h * .06, sy)
+    const { im, rot = 0 } = a, q = rot % 2, iw = q ? im.height : im.width, ih = q ? im.width : im.height, k0 = Math.max(w / iw, h / ih); let k = k0; if (a.mat?.length) { const U = a.mat.flat().map(([u, v]) => [u, 1 - v, 1 - u, v][rot]), r = (Math.max(...U) - Math.min(...U)) * iw; if (r * k > (w - rp) * .97) k = Math.max((w - rp) / iw, (w - rp) * .86 / r) }
+    const sx = Math.max(0, iw * k - w) / 2, sy = Math.max(0, ih * k - h) / 2; let px = 0, py = 0;
+    if (a.mat?.length) { const P = a.mat.flat().map(([u, v]) => { u -= .5; v -= .5; return rot === 0 ? [u, v] : rot === 1 ? [-v, u] : rot === 2 ? [-u, -v] : [v, -u] }), X = P.map(p => p[0]), Y = P.map(p => p[1]), g = (a, b) => Math.min(b, Math.max(-b, a)); px = g(-(Math.min(...X) + Math.max(...X)) / 2 * iw * k - rp / 2, sx); if (iw * k < w) px = (iw * k - w) / 2; py = g(-(Math.min(...Y) + Math.max(...Y)) / 2 * ih * k - h * .06, sy)
     }
     else py = sy * .5;
-    if (a.keo) { px = a.keo[0] * sx; py = a.keo[1] * sy } a.lech = { sx, sy, px, py };
+    if (a.keo) { px = a.keo[0] * sx; py = a.keo[1] * sy } if (ih * k < h) py = 0; a.lech = { sx, sy, px, py };
+    if (ih * k < h - 1 || iw * k < w - 1) { c.fillStyle = a.nen || '#eeeeee'; c.fillRect(x, y, w, h) } // ảnh nhóm quá ngang: chừa màu phẳng, không cắt mất người
     c.translate(x + w / 2 + px, y + h / 2 + py); c.rotate(rot * PI / 2); c.imageSmoothingQuality = 'high'; c.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); c.restore();
   }
   function logo(c, x, y, h) { const w = h * 3.5, k = h / 150 * .7; c.save(); c.fillStyle = '#fff'; box(c, x, y, w, h, h * .24); c.fill(); c.fillStyle = LOGO.nen; box(c, x + h * .05, y + h * .05, w - h * .1, h * .9, h * .2); c.fill(); c.translate(x + w / 2, y + h / 2); c.scale(k, k); c.translate(-386, -116); c.fillStyle = '#fff200'; c.fill(new Path2D(LOGO.vang), 'evenodd'); c.fillStyle = '#000'; c.fill(new Path2D(LOGO.den)); c.restore() }
@@ -102,18 +104,19 @@ const Lich = (() => {
     if (le.length) khoi(c, le.flatMap(q => [...q.rieng.map(t => [`♥ ${q.d}/${o.thang} ${t}`, '#b80f38', 800]), ...(q.le.length ? [[`${q.d}/${o.thang} ${q.le.join(', ')}`, q.nghi ? '#c2131b' : M.phu, q.nghi ? 800 : 600]] : [])]), x + 2, y + h - hL + 4, w - 4, hL - 4, 15.5, 10.5, 1.28);
   }
   const nenVe = (c, M, W, H, o) => { const n = M.nen || T4[(o.thang || 1) - 1]; c.fillStyle = lin(c, 0, 0, 0, H, n[0], n[1]); c.fillRect(0, 0, W, H); if (n !== M.nen) M = { ...M, nhan: n[2], tren: n[2] }; c.save(); M.ve(c, W, H, o); c.restore(); return M };
-  const the = (c, M, x, y, w, h) => { if (M.phang) return; c.save(); c.shadowColor = '#3a08081f'; c.shadowBlur = 14 * c._k; c.shadowOffsetY = 3 * c._k; c.fillStyle = M.khung.slice(0, 7); box(c, x, y, w, h, M.tron || 12); c.fill(); c.restore(); if (M.vien) { c.strokeStyle = M.vien; c.lineWidth = 2.4; box(c, x, y, w, h, M.tron || 12); c.stroke() } };
-  const vienAnh = (c, M, x, y, w, h, r) => { if (M.phang) return; c.strokeStyle = M.vien; c.lineWidth = 5; box(c, x, y, w, h, r); c.stroke() };
+  const the = (c, M, x, y, w, h) => { if (M.phang) return; c.save(); c.shadowColor = '#3a08081f'; c.shadowBlur = 14 * c._k; c.shadowOffsetY = 3 * c._k; c.fillStyle = M.khung.slice(0, 7); box(c, x, y, w, h, 6); c.fill(); c.restore(); if (M.vien) { c.strokeStyle = M.vien; c.lineWidth = 1.2; box(c, x, y, w, h, 6); c.stroke() } };
+  const vienAnh = (c, M, x, y, w, h, r) => { if (M.phang) return; c.strokeStyle = M.vien; c.lineWidth = 1.5; box(c, x, y, w, h, r); c.stroke() };
   const ten = (c, t, f, x, y, w, px, k, a = 'center') => { if (!t.trim()) return; f = Ve.phong(f); const s = Ve.tx(f, t.trim()); c.font = `${f.w} ${px}px "${f.n}","Charm",cursive`; const l = c.measureText(s).width; if (l > w) c.font = `${f.w} ${px * w / l}px "${f.n}","Charm",cursive`; c.fillStyle = k; c.textAlign = a; c.textBaseline = 'alphabetic'; c.fillText(s, x, y) };
 
+  const pha = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   /* o: {loai:'bia'|'thang'|'nam', thang, nam, mau, bo, anh, ten, chuc, chan, logo, rieng, font:{n,w,vni}} */
   const co = o => o.loai === 'nam' ? [707, 1000] : [1000, 707];
   function ve(cv, o) {
     const c = cv.getContext('2d'), [W, H] = co(o), k = cv.width / W; c._k = k; c.setTransform(1, 0, 0, 1, 0, 0); c.scale(k, k * cv.height / cv.width * W / H);
-    let M = MAU.find(m => m.id === o.mau) || MAU[0]; M = nenVe(c, M, W, H, o); const r = M.phang ? 0 : M.tron || 14, lo = (x, y, h) => o.logo && logo(c, x, y, h);
+    let M = MAU.find(m => m.id === o.mau) || MAU.find(m => m.id === 'tetdo'); if (o.anh) o.anh.nen = M.kieu === 'polaroid' ? '#ffffff' : M.kieu === 'mo' || M.kieu === 'trien' ? M.nen : M.kieu ? pha(M.nen, M.nhan, M.toi ? .12 : .1) : M.khung.slice(0, 7); if (M.kieu) return Lich.veMoi(c, M, o); M = nenVe(c, M, W, H, o); const r = 0, lo = (x, y, h) => o.logo && logo(c, x, y, h);
     if (o.loai === 'thang') {
       const T = 46, D = H - 48, h = D - T; let ax, aw, gx, gw;
-      if (o.bo === 'tran') { anh(c, o.anh, 0, 0, 600, H, 0); gx = 512; gw = 460; c.save(); M.vien = null; const m2 = { ...M, vien: null }; if (M.phang) { c.fillStyle = '#fff'; c.fillRect(gx, T, gw, h) } else the(c, m2, gx, T, gw, h); c.restore(); if (o.ten.trim()) { c.save(); c.shadowColor = '#000a'; c.shadowBlur = 10 * k; ten(c, o.ten, o.font, 40, H - 40, 440, 46, '#fff', 'left'); c.restore() } lo(30, 24, 30) }
+      if (o.bo === 'tran') { anh(c, o.anh, 0, 0, 600, H, 0); gx = 512; gw = 460; c.save(); const m2 = { ...M, vien: null }; if (M.phang) { c.fillStyle = '#fff'; c.fillRect(gx, T, gw, h) } else the(c, m2, gx, T, gw, h); c.restore(); if (o.ten.trim()) { c.save(); c.shadowColor = '#000a'; c.shadowBlur = 10 * k; ten(c, o.ten, o.font, 40, H - 40, 440, 46, '#fff', 'left'); c.restore() } lo(30, 24, 30) }
       else {
         const to = o.bo === 'lon'; aw = to ? 548 : 440; gw = W - 72 - aw - 22; ax = o.bo === 'phai' ? W - 36 - aw : 36; gx = o.bo === 'phai' ? 36 : ax + aw + 22;
         anh(c, o.anh, ax, T, aw, h, r); vienAnh(c, M, ax, T, aw, h, r); the(c, M, gx, T, gw, h);
@@ -121,7 +124,7 @@ const Lich = (() => {
       }
       const g = M.phang && o.bo !== 'tran' ? 6 : 20; luoi(c, M, o, gx + g, T + 14, gw - 2 * g, h - 26);
     } else if (o.loai === 'bia') {
-      const phai = o.bo !== 'phai', aw = 520, ax = phai ? W - 36 - aw : 36, tr = o.bo === 'tran', x = phai ? tr ? 20 : 36 : ax + aw + 14, w = tr ? 330 : W - aw - 86, X = x + w / 2, T = 46, h = H - 46 - 40, vom = M.phang ? 0 : [aw * .36, aw * .36, r, r], F = { f: M.f[0], w: M.f[1] };
+      const phai = o.bo !== 'phai', aw = 520, ax = phai ? W - 36 - aw : 36, tr = o.bo === 'tran', x = phai ? tr ? 20 : 36 : ax + aw + 14, w = tr ? 330 : W - aw - 86, X = x + w / 2, T = 46, h = H - 46 - 40, vom = 0, F = { f: M.f[0], w: M.f[1] };
       if (o.bo === 'tran') { anh(c, o.anh, 340, 0, W - 340, H, 0); const g = c.createLinearGradient(330, 0, 520, 0), n = M.phang ? '#111114' : (M.nen || T4[0])[1]; g.addColorStop(0, n); g.addColorStop(.08, n); g.addColorStop(1, n + '00'); c.fillStyle = g; c.fillRect(0, 0, 520, H); if (M.phang) M = { ...M, tren: '#fff', nhan: '#fff' } } else { anh(c, o.anh, ax, T, aw, h, vom); vienAnh(c, M, ax, T, aw, h, vom) }
       const vang = M.id === 'tetdo' || M.id === 'phucloc', so = vang ? '#ffd36b' : M.nhan; at(c, X, 250, 0, () => { ten(c, 'Chúc mừng năm mới', o.font, 0, -74, w, 50, M.tren); chu(c, String(o.nam), 0, 58, 150, so, { ...F, r: w }) });
       c.fillStyle = so; box(c, X - 104, 334, 208, 40, M.phang ? 0 : 20); c.fill(); chu(c, `Xuân ${canChi(o.nam)}`, X, 361.5, 22, vang ? '#8f0b15' : M.phang && o.bo === 'tran' ? '#111' : '#fff', { w: 800, r: 190 });
@@ -140,5 +143,5 @@ const Lich = (() => {
       khoi(c, lon, 36, y0 + ch * 4 + 6, W - 72, 46, 11, 7.5, 1.26, 1);
     }
   }
-  return { am, thang, canChi, docRieng, MAU, BO, co, ve };
+  return { am, thang, canChi, docRieng, MAU, BO, co, ve, cong: { chu, khoi, anh, logo, ten, ht, PHU, TEN_AM, cham } };
 })();

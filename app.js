@@ -1,6 +1,6 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 {
-  const PHIEN = '1.2';
+  const PHIEN = '1.3';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -411,20 +411,20 @@
   };
 
   /* ---- lịch ---- */
-  const LICH0 = { loai: 'bo', nam: 2027, mau: 'tetdo', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 2, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
+  const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 2, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
   let lTr = 0, lHinh = new Map(), luotL = 0, lSan = null, lRaf = 0;
   const LL = () => khach.lich ||= structuredClone(LICH0), lichTrang = () => LL().loai === 'nam' ? ['nam'] : Array.from({ length: 13 }, (_, i) => i);
   const anhTrang = i => { const L = LL(), c = ds.find(a => a.id === L.anh[i]), n = ds.length; if (c) return c; return i === 'nam' || i === 0 ? ds[0] : ds[(n >= 13 ? i : i - 1) % n] };
   const fontLich = () => { const f = phongCua(F_CHUC, cai.fontChuc); return ['Be Vietnam Pro', 'Baloo 2', 'Lora', 'Mali', 'Grandstander'].includes(f.n) ? { n: 'TP Thien An', w: 400 } : f };
   const oLich = (i, im) => { const L = LL(), a = anhTrang(i); return { loai: i === 'nam' ? 'nam' : i ? 'thang' : 'bia', thang: +i || 0, nam: L.nam, mau: L.mau, bo: L.bo, ten: L.ten, chuc: L.chuc, chan: CHAN, logo: L.logo, rieng: Lich.docRieng(L.rieng), font: fontLich(), anh: a && { im, rot: a.st.rot, mat: a.mat, keo: L.keo[i] } } };
   async function hinhNho(a) { const k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat]); let o = lHinh.get(a.id); if (o?.k === k) return o.p; o = { k, p: anhSach(a, 1100) }; o.k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, true]); lHinh.set(a.id, o); return o.p }
-  const phongLich = () => Promise.all([[fontLich(), LL().ten + 'Chúc mừng năm mới'], ...['Playfair Display:800', 'Lora:700', 'Baloo 2:700', 'Be Vietnam Pro:600', 'Be Vietnam Pro:800', 'Charm:700'].map(x => { const [n, w] = x.split(':'); return [{ n, w }, 'Tháng Giêng Chạp ợửữ 0123♥'] })].map(([f, t]) => document.fonts.load(`${f.w} 40px "${f.n}"`, t).catch(() => 0)));
+  const phongLich = () => Promise.all([[fontLich(), LL().ten + 'Chúc mừng năm mới'], ...['Playfair Display:800', 'Lora:700', 'Baloo 2:700', 'Be Vietnam Pro:600', 'Be Vietnam Pro:800', 'Charm:700', ...new Set(Lich.MAU.flatMap(m => [m.f, m.fs].filter(Boolean).map(f => f.join(':'))))].map(x => { const [n, w] = x.split(':'); return [{ n, w }, 'Tháng Giêng Chạp ợửữ 0123♥'] })].map(([f, t]) => document.fonts.load(`${f.w} 40px "${f.n}"`, t).catch(() => 0)));
   let lOut = null; async function veLich() {
     if (!$('dLich').open) return; const me = ++luotL, i = lichTrang()[lTr] ?? lichTrang()[lTr = 0], a = anhTrang(i); if (a && !lHinh.has(a.id)) $('lMsg').textContent = 'Đang chuẩn bị ảnh'; let im; try { [im] = await Promise.all([a && hinhNho(a), phongLich()]) } catch { return } if (me !== luotL) return;
     const o = oLich(i, im), [W, H] = Lich.co(o), r = $('lSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('lCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Lich.ve(c, o); lOut = o; if (!lSan) ttLich();
   }
   const henLich = () => { cancelAnimationFrame(lRaf); lRaf = requestAnimationFrame(veLich) };
-  async function veMauLich() { const me = luotL, i = lichTrang()[lTr], a = anhTrang(i); let im; try { im = a && await hinhNho(a) } catch { return } await phongLich(); for (const b of $('lMau').children) { if (!$('dLich').open || me > luotL) return; const c = b.firstChild, o = { ...oLich(i, im), mau: b._v }, [W, H] = Lich.co(o); c.width = W * .3; c.height = H * .3; Lich.ve(c, o); await cho(0) } }
+  let lVe = 0; async function veMauLich() { const me = ++lVe, i = lichTrang()[lTr], a = anhTrang(i); let im; try { im = a && await hinhNho(a) } catch { return } await phongLich(); for (const b of $('lMau').children) { if (!$('dLich').open || me !== lVe) return; const c = b.firstChild, o = { ...oLich(i, im), mau: b._v }, [W, H] = Lich.co(o); c.width = W * .3; c.height = H * .3; Lich.ve(c, o); await cho(0) } }
   const nGiay = () => ({ 1: 'A4', 2: 'A5', 4: 'A6', 8: 'A7' })[LL().n];
   function ttLich() {
     const L = LL(), n = ds.length, t = L.pham === 'nay' || L.loai === 'nam' ? 1 : 13, to = Math.ceil(t * L.so / L.n);
@@ -435,24 +435,27 @@
   function dongLich() {
     const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; $('lSo').textContent = L.so; $('lPhamO').hidden = L.loai === 'nam'; $('lTrang').hidden = tr.length < 2;
     [...$('lTrang').children].forEach((b, i) => b.setAttribute('aria-pressed', i === lTr)); const dung = anhTrang(tr[lTr])?.id; $('lAnhT').textContent = tr[lTr] === 'nam' ? 'Ảnh trên lịch' : tr[lTr] ? `Ảnh tháng ${tr[lTr]}` : 'Ảnh bìa';
-    [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lDem').textContent = `${ds.length} ảnh`;
+    [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lBo').hidden = !!mauL().kieu; $('lDem').textContent = `${ds.length} ảnh`;
   }
   function dungLich() {
     $('lTrang').replaceChildren(...Array.from({ length: 13 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i ? `T${i}` : 'Bìa'; b.setAttribute('aria-label', i ? `Tháng ${i}` : 'Bìa'); b.onclick = () => { lTr = i; dongLich(); henLich() }; return b }));
     const them = document.createElement('label'), f = document.createElement('input'); them.className = 'them'; them.textContent = '+'; f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.setAttribute('aria-label', 'Thêm ảnh cho lịch'); f.onchange = async () => { const l = [...f.files]; f.value = ''; $('lMsg').textContent = `Đang thêm ${l.length} ảnh`; await nhan(l); if ($('dLich').open) { lSan = null; dungLich(); henLich() } }; them.append(f);
     $('lAnh').replaceChildren(...ds.map((a, i) => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; b.dataset.v = a.id; b.setAttribute('aria-label', `Dùng ảnh ${i + 1}`); im.alt = ''; im.src = urlNho(a); b.append(im); b.onclick = () => { const t = lichTrang()[lTr]; LL().anh[t] = a.id; delete LL().keo[t]; doiLich() }; return b }), them); dongLich();
   }
-  $('lMau').replaceChildren(...Lich.MAU.map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; c.width = 300; c.height = 212; b.append(c, m.ten); b.onclick = () => { LL().mau = m.id; doiLich() }; return b }));
+  let lNh = ''; const mauL = () => Lich.MAU.find(m => m.id === LL().mau) || Lich.MAU[0];
+  $('lNhom').replaceChildren(...Lich.NHOM.map(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b._n = n; b.onclick = () => { nhomLich(n); veMauLich() }; return b }));
+  function nhomLich(n) { // chỉ dựng hình của thể loại đang xem
+    lNh = n; for (const b of $('lNhom').children) b.setAttribute('aria-pressed', b._n === n); $('lMau').replaceChildren(...Lich.MAU.filter(m => m.nhom === n).map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; [c.width, c.height] = LL().loai === 'nam' ? [212, 300] : [300, 212]; b.append(c, m.ten); b.setAttribute('aria-pressed', m.id === LL().mau); b.onclick = () => { LL().mau = m.id; doiLich() }; return b })); $('lMau').scrollLeft = 0 }
   pickL('lLoai', [['bo', 'Bìa và 12 tháng'], ['nam', 'Cả năm một tờ']], 'loai', () => { lTr = 0; dongLich(); setTimeout(veMauLich, 300) }); pickL('lBo', Lich.BO, 'bo', () => setTimeout(veMauLich, 300)); pickL('lNam', [[2027, '2027'], [2028, '2028']], 'nam'); pickL('lPham', [['bo', 'Cả bộ'], ['nay', 'Trang đang xem']], 'pham'); pickL('lKho', [[1, 'A4 · 1 trang'], [2, 'A5 · 2 trang'], [4, 'A6 · 4 trang'], [8, 'A7 · 8 trang']], 'n');
   for (const [id, k] of [['lTenL', 'ten'], ['lChuc', 'chuc'], ['lRieng', 'rieng']]) $(id).oninput = e => { LL()[k] = e.target.value; doiLich() }; $('lLogo').onchange = e => { LL().logo = e.target.checked; doiLich() };
   $('lBot').onclick = () => { LL().so = Math.max(1, LL().so - 1); doiLich() }; $('lThem').onclick = () => { LL().so = Math.min(30, LL().so + 1); doiLich() };
-  $('lDatLai').onclick = async () => { if (!await hoi('Đặt lại lịch?', 'Mẫu, chữ, ngày riêng và cách xếp ảnh của lịch trở về mặc định. Ảnh của khách vẫn còn.', [['Đặt lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; khach.lich = null; lTr = 0; LL().ten = tenLich(); doiLich(); veMauLich() };
+  $('lDatLai').onclick = async () => { if (!await hoi('Đặt lại lịch?', 'Mẫu, chữ, ngày riêng và cách xếp ảnh của lịch trở về mặc định. Ảnh của khách vẫn còn.', [['Đặt lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; khach.lich = null; lTr = 0; LL().ten = tenLich(); nhomLich(mauL().nhom); doiLich(); veMauLich() };
   { const cv = $('lCv'); let o = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); o = [e.clientX, e.clientY] }; // kéo để dời ảnh trong ô
     cv.onpointermove = e => { const l = lOut?.anh?.lech; if (!o || !l) return; const [W] = Lich.co(lOut), k = W / cv.getBoundingClientRect().width, t = lichTrang()[lTr]; l.px += (e.clientX - o[0]) * k; l.py += (e.clientY - o[1]) * k; o = [e.clientX, e.clientY]; const K = [l.sx > .5 ? kep(l.px / l.sx, -1, 1) : 0, l.sy > .5 ? kep(l.py / l.sy, -1, 1) : 0]; LL().keo[t] = K; lOut.anh.keo = K; Lich.ve(cv, lOut) };
     cv.onpointerup = cv.onpointercancel = () => { if (o && LL().keo[lichTrang()[lTr]]) doiLich(); o = null } }
   new ResizeObserver(() => henLich()).observe($('lSan'));
   const tenLich = () => khach.ten || S()?.ten || '';
-  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); $('dLich').showModal(); document.activeElement?.blur(); await veLich(); veMauLich() }
+  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); nhomLich(mauL().nhom); $('dLich').showModal(); document.activeElement?.blur(); await veLich(); veMauLich() }
   $('dLich').onclose = async () => { luotL++; luotX++; lSan = null; for (const o of lHinh.values()) o.p.then(bo, () => 0); lHinh.clear(); await Kho.luuKhach(khach).catch(() => 0) };
   $('lTao').onclick = async () => {
     const L = LL(), me = ++luotX, thoi = () => me !== luotX, tr = L.pham === 'nay' && L.loai !== 'nam' ? [lichTrang()[lTr]] : lichTrang(), dai = Math.round(Xuat.K8 / Math.sqrt(L.n)), dpi = Math.round(Xuat.K8 / 297 * 25.4), r = []; $('lTao').hidden = true;

@@ -20,7 +20,7 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 ## Lịch
 
-`lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Thêm mẫu ở `MAU`.
+`lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Mẫu cổ truyền ở `MAU`, 50 mẫu hiện đại ở `lichmoi.js` (mỗi mẫu một dòng trong `DS`).
 
 ## Ảnh nét cao
 

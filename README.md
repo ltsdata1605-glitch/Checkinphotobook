@@ -1,11 +1,37 @@
-# Ảnh Tết lấy liền
+# Ảnh Xuân Điện Máy Xanh
 
-Ứng dụng ghép khung Tết cho ảnh check-in của khách rồi in tại quầy.
+Web app ghép khung Tết, Valentine lên ảnh khách chụp tại cửa hàng rồi in ngay. Thiết kế cho iPhone, thêm được ra màn hình chính, dùng được khi mất mạng.
 
-- `index.html`: giao diện. `ve.js`: vẽ khung, hoa, hiệu ứng, chữ ký. `app.js`: nhận ảnh, câu chúc, xuất và in. `mau.js`: 60 mẫu Tết đỏ, Valentine, chúc ông bà (dạng bảng). `mat.js` và `mat-model.js`: làm mịn da mặt ngay trên máy (face-api 1.7.15 và trọng số, giấy phép MIT). `vni.js`: đổi chữ Unicode sang mã VNI cho phông ông đồ. `kho.js`: kho ảnh, xếp nhiều ảnh lên A4, tạo PDF.
-- Mở `index.html` bằng Chrome hoặc Edge là chạy, không cần cài đặt (cần mạng để tải phông chữ). Bản này có nút **In ngay** nhưng dùng câu chúc có sẵn.
-- Khi chạy dưới dạng Claude artifact (khai báo `sample: {images: true}`, `downloads`, `assets`, `db`), Claude xem ảnh, chọn mẫu và viết câu chúc; ảnh được lưu về máy rồi in.
-- Kho ảnh: trong Claude, ảnh nằm ở `assets`, danh sách ở `db` (`anh`), chỉ chủ app và người có quyền chỉnh sửa đọc được (quy tắc `read/write: admin` ở gốc, đừng nới vì app công khai). Bản chạy riêng lưu trong trình duyệt của máy.
-- Ảnh gốc của khách chỉ nằm trong trang đang mở; ảnh ghép chỉ vào kho khi bấm **Lưu ảnh**. Khi bật "Gửi ảnh cho Claude", một bản thu nhỏ được gửi đi để chọn mẫu và viết câu chúc.
-- Phông thư pháp "TMC Ong Do" (`ongdo.woff`) và 6 phông `tp-*.woff` là của tác giả khác nên không nằm trong kho mã này; đặt file cạnh `index.html` để dùng, thiếu thì app tự dùng phông Charm. Dòng `unicode-range` trong `index.html` bỏ các dấu câu và chữ số mà phông gán hình trang trí khác.
-- Thêm khung: thêm một dòng vào bảng `M` trong `mau.js`. Thêm câu chúc có sẵn: sửa `CHUC` trong `app.js`.
+## Đưa lên GitHub Pages
+
+Settings > Pages > Source: "Deploy from a branch" > chọn nhánh mặc định, thư mục `/ (root)` > Save. Không cần build.
+
+Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân viên vẫn dùng bản cũ.
+
+## Quyền riêng tư
+
+- Ảnh, tên, số điện thoại chỉ nằm trong IndexedDB của máy đang dùng. Không có máy chủ, không thống kê, không thư viện tải từ ngoài.
+- `Content-Security-Policy` trong `index.html` chặn mọi kết nối tới tên miền khác. Đừng nới dòng này.
+- Nhận diện gương mặt và làm đẹp chạy trên máy (face-api trong `vendor/`).
+- Kho mã này công khai: không đưa ảnh khách vào đây.
+
+## Các file
+
+| File | Việc |
+|---|---|
+| `app.js` | Luồng khách, ảnh, chỉnh sửa, in và lưu |
+| `ve.js`, `mau.js` | Vẽ khung, hiệu ứng, chữ, logo. Thêm mẫu: thêm một dòng vào bảng `M` trong `mau.js` |
+| `dep.js` | Xóa khuyết điểm, mịn da, sáng da, giảm quầng thâm |
+| `kho.js` | Lưu khách và ảnh trên máy |
+| `xuat.js` | Khổ giấy, ghép A4, PDF, chia sẻ, in |
+| `loichuc.js` | Câu chúc |
+| `logo.js` | Logo dạng nét vector |
+| `sw.js`, `manifest.webmanifest` | Chạy ngoại tuyến, cài ra màn hình chính |
+
+## In
+
+iPhone: app mở bảng Chia sẻ của iOS với file ảnh (hoặc PDF khi ghép A4), chọn "In" để in qua AirPrint. Máy tính và Android: mở hộp thoại in của trình duyệt.
+
+## Bản quyền phông và thư viện
+
+Phông Google Fonts theo SIL OFL 1.1. UTM Thiên An: tác giả ghi miễn phí cho mọi người. face-api: MIT. Các phông thư pháp chưa rõ giấy phép không đưa vào đây.

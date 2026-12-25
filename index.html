@@ -2,182 +2,177 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Ảnh Tết lấy liền</title>
-<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Có 70 mẫu Tết, Valentine và chúc ông bà; Claude xem ảnh để chọn mẫu và viết câu chúc. Người dùng có thể làm mịn da mặt, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ từ A6 đến A4, 300 dpi. Có kho ảnh xem trên nhiều thiết bị và ghép nhiều ảnh lên trang A4 thành PDF. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Imperial+Script&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap">
-<style>
-@font-face{font-family:"TMC Ong Do";src:url(ongdo.woff) format("woff");font-display:swap}
-/* unicode-range bỏ các ký hiệu mà phông gán hình khác (vd dấu phẩy thành chữ), những dấu đó lấy từ phông Charm */
-@font-face{font-family:"TP Thien An";src:url(tp-thien-an.woff) format("woff");ascent-override:95%;descent-override:45%;font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C}
-@font-face{font-family:"TP Cong Thuy 21";src:url(tp-cong-thuy-21.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
-@font-face{font-family:"TP Cong Thuy 22";src:url(tp-cong-thuy-22.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
-@font-face{font-family:"TP Cong Thuy 33";src:url(tp-cong-thuy-33.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+2C,U+30-39}
-@font-face{font-family:"TP Thanh Cong";src:url(tp-thanh-cong.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+2C,U+30-39}
-@font-face{font-family:"TP Xuan";src:url(tp-xuan.woff) format("woff");font-display:swap;unicode-range:U+20,U+2E,U+3F,U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-1EF9,U+2026,U+21,U+30-39}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#2a0b10);--ink:light-dark(#35090f,#ffeceb);--soft:light-dark(#7d4a4f,#e3b3b1);--field:light-dark(#fff0f0,#43161c);--line:light-dark(#efc9ca,#6d2c33);--red:#bf151b;--gold:#ffcf45;--on:light-dark(#bf151b,#ffcf45)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}html{scroll-padding-bottom:110px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr);min-height:100%}
-#stage{position:sticky;top:0;height:100vh;height:100dvh;background:var(--red);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:20px 24px;gap:14px;overflow:hidden;color:#fff}
-#deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#stage>*:not(#deco){position:relative}
-h1{margin:0;font-size:clamp(24px,3vw,38px);line-height:1.05;font-weight:800}
-#wrap{min-height:0}
-#cv{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;background:#fff;box-shadow:0 0 0 1px #0001,0 14px 34px #4a000599;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
-#note{margin:0;font-size:14px;text-align:center}
-#tools{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
-#tools label{display:flex;gap:8px;align-items:center;font-size:14px}
-#tools button{background:#fff;color:var(--red);border-color:#fff}
-#panel{padding:22px clamp(16px,2.6vw,36px) 0;display:flex;flex-direction:column}
-section{padding-bottom:26px}
-h2{font-size:20px;line-height:1.2;margin:0 0 12px;font-weight:800}
-p{margin:0 0 10px}.s{font-size:14px;color:var(--soft)}
-button,.btn{font:600 15px/1.2 "Be Vietnam Pro",sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
-.btn input{position:absolute;opacity:0;width:1px;height:1px}
-.main{background:var(--red);border-color:var(--red);color:#fff}
-:is(button,input,textarea,select):focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.55;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.row>.g{flex:1 1 130px}
-.pick button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-#khung{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:18px}
-#khung button{flex-direction:column;padding:6px 4px 8px;font-size:13px;gap:6px;border-color:transparent;background:var(--field)}
-#khung canvas{height:120px;max-width:100%;object-fit:contain}
-#khung button[aria-pressed=true]{border-color:var(--on);box-shadow:0 0 0 2px var(--on)}
-label.f{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
-input[type=text],textarea,select{display:block;width:100%;margin-top:5px;font:400 16px/1.45 "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-textarea{resize:vertical;min-height:78px}
-input[type=range]{accent-color:var(--gold);height:44px;width:100%}#panel input[type=range]{accent-color:var(--on)}
-#tools input{width:120px}
-#goiy{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
-#goiy button{width:100%;justify-content:flex-start;text-align:left;font-weight:400;font-size:16px;line-height:1.4;background:var(--field);border-color:transparent}
-#goiy button[aria-pressed=true]{border-color:var(--on)}
-#ai{background:var(--field);border-radius:12px;padding:12px 14px;margin-bottom:12px}#ai p:last-child{margin:0}
-#fontKy button,#fontChuc button{font-size:25px;font-weight:400;padding:4px 14px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
-#pad{width:100%;height:170px;background:#fff;border:1.5px dashed #c98a8d;border-radius:12px;touch-action:none;display:block;margin-bottom:8px;cursor:crosshair}
-.sw::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid #a88}
-.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
-#bar{position:sticky;bottom:0;margin:auto calc(-1*clamp(16px,2.6vw,36px)) 0;padding:12px clamp(16px,2.6vw,36px);background:var(--bg);border-top:1.5px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
-#bar button{flex:0 1 auto;padding-inline:12px}#bar .main{flex:1 1 110px;min-height:52px;font-size:17px}
-#msg{flex:1 0 100%;margin:0;font-size:14px}#msg:empty{display:none}
-dialog{border:0;border-radius:16px;padding:18px;max-width:min(92vw,560px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#2a0008cc}
-dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
-#print{display:none}#print .mot{display:block}
-#dau,#tv header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#dau button,#tv header button{background:#fff;color:var(--red);border-color:#fff}
-#tv header{background:var(--red);color:#fff;padding:14px max(16px,3vw)}
-#tvThan{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:clamp(20px,3vw,44px);padding:22px max(16px,3vw)}
-#tv ul{list-style:none;margin:0 0 14px;padding:0}
-#tvLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px}
-.anh{width:100%;flex-direction:column;gap:2px;padding:8px;background:var(--field);border-color:transparent}.anh img{height:170px;max-width:100%;object-fit:contain;margin-bottom:6px}.anh strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anh .s{font-weight:400;font-size:13px}
-.anh[aria-pressed=true]{border-color:var(--on);box-shadow:0 0 0 2px var(--on)}
-.duoi{display:flex;gap:6px;margin-top:6px}.duoi button{flex:1;padding:8px;font-size:14px}
-#inSo button{min-width:46px;padding:10px}
-#inChon li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}#inChon .ten{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#inChon b{min-width:28px;text-align:center}#inChon button{width:44px;padding:0;font-size:20px}
-#trang{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.a4{position:relative;aspect-ratio:210/297;background:#fff;box-shadow:0 0 0 1px #0002,0 4px 14px #4a000033}.a4 img{position:absolute;outline:1px solid #ccc}
-@media(max-width:760px){#tvThan{grid-template-columns:minmax(0,1fr)}#dau button{min-height:40px;padding:6px 12px}#tvLuoi{grid-template-columns:repeat(2,minmax(0,1fr))}#bar button{font-size:14px}#bar .main{font-size:16px}html{scroll-padding-top:calc(50vh + 12px)}main{display:block}#stage{height:50vh;height:50dvh;min-height:300px;padding:10px 16px;gap:6px;z-index:2}h1{font-size:20px}#tools label{font-size:13px}#tools{gap:6px;flex-wrap:nowrap}#tools button{padding:8px 10px;font-size:14px}#tools input{width:80px}#note{font-size:13px}#khung{display:flex;overflow-x:auto;padding:3px;margin-inline:-3px}#khung button{flex:0 0 94px}}
-@media print{body,html{height:auto;background:#fff}main,#tv,dialog{display:none!important}#print{display:block}#print .a4{box-shadow:none;break-after:page;overflow:hidden}#print .a4:last-child{break-after:auto}}
-</style>
+<title>Ảnh Xuân Điện Máy Xanh</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Chặn mọi kết nối ra ngoài: ảnh và số điện thoại của khách không thể rời máy này qua app -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="App ghép khung ảnh Tết, Valentine và in tại quầy cho khách.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ảnh Xuân ĐMX">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="phong.css">
+<link rel="stylesheet" href="giaodien.css">
 </head>
 <body>
-<main id="chinh">
-<div id="stage">
-  <canvas id="deco"></canvas>
-  <div id="dau"><h1>Ảnh Tết lấy liền</h1><button type="button" id="moKho">Kho ảnh <span id="tvSo"></span></button></div>
-  <div id="wrap"><canvas id="cv" width="800" height="1200" aria-label="Ảnh xem trước. Kéo để dời ảnh trong khung."></canvas></div>
-  <div>
-    <div id="tools"><label>Phóng <input type="range" id="zoom" min="1" max="3" step=".01" value="1"></label><button id="xoay" type="button">Xoay ảnh</button><button id="giua" type="button">Canh lại</button></div>
-    <p id="note">Đang hiện ảnh mẫu. Chọn ảnh của khách để bắt đầu.</p>
+<svg hidden><defs>
+<symbol id="i-khach" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 19.5c.4-3.7 3-5.8 6.5-5.8s6.1 2.1 6.5 5.8M16 5a3.3 3.3 0 0 1 0 6.3M18 14.3c2 .8 3.3 2.6 3.5 5.2"/></symbol>
+<symbol id="i-moi" viewBox="0 0 24 24"><path d="M20 12v6.2a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3V6.3A2.3 2.3 0 0 1 5.8 4H12M10 14l.6-3L18.3 3.300a1.5 1.5 0 0 1 2.3 2.300L13 13.400z"/></symbol>
+<symbol id="i-mau" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="i-chuc" viewBox="0 0 24 24"><path d="M12 4c5 0 8.8 3.1 8.8 7.200S17 18.5 12 18.500c-1 0-2-.1-2.9-.4L4.5 20.500l1-3.900C4 15.2 3.2 13.3 3.2 11.2 3.2 7.1 7 4 12 4zM8 10h8M8 13.300h5"/></symbol>
+<symbol id="i-dep" viewBox="0 0 24 24"><path d="M10 4l1.7 4.800L16.5 10.500l-4.8 1.700L10 17l-1.7-4.800L3.5 10.500l4.8-1.700zM18 14l.9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9zM18.5 3l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></symbol>
+<symbol id="i-ky" viewBox="0 0 24 24"><path d="M3 17c3.5-1 6-10.5 8.5-10.5 2.3 0-2.2 9.8.2 9.8 1.7 0 2.3-3.8 3.9-3.8 1.3 0 .7 3 2.2 3 .9 0 1.7-.6 3.2-1.500M3 20.500h18"/></symbol>
+<symbol id="i-chinh" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></symbol>
+<symbol id="i-chup" viewBox="0 0 24 24"><path d="M4.8 7.500h2.700L9 5h6l1.5 2.500h2.700A1.8 1.8 0 0 1 21 9.300v8.400a1.8 1.8 0 0 1-1.8 1.800H4.800A1.8 1.8 0 0 1 3 17.700V9.300a1.8 1.8 0 0 1 1.8-1.800z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+<symbol id="i-xoay" viewBox="0 0 24 24"><path d="M19 6v4.500h-4.500M18.6 10.200A7.3 7.3 0 1 0 19.3 14"/></symbol>
+<symbol id="i-xoa" viewBox="0 0 24 24"><path d="M4.5 6.500h15M9.5 6V4h5v2M6.5 6.500l.9 13h9.200l.9-13M10 10v6M14 10v6"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M7 8.500V4h10v4.500M7 17H4.800A1.8 1.8 0 0 1 3 15.200v-4.900a1.8 1.8 0 0 1 1.8-1.800h14.400a1.8 1.8 0 0 1 1.8 1.800v4.900a1.8 1.8 0 0 1-1.8 1.800H17M7 14h10v6H7z"/></symbol>
+<symbol id="i-luu" viewBox="0 0 24 24"><path d="M12 3.500v11M7.8 10.500L12 14.700l4.2-4.200M4 16.500v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-dat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.800v.2"/></symbol>
+<symbol id="i-dau" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
+<symbol id="i-dong" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<div id="app">
+  <header>
+    <button type="button" class="tron" id="moKhach" aria-label="Khách đã lưu"><svg><use href="#i-khach"/></svg></button>
+    <button type="button" id="tieuDe"><strong id="tenKhach">Khách mới</strong><span id="phuDe"></span></button>
+    <button type="button" class="tron" id="moCaiDat" aria-label="Cài đặt và hướng dẫn"><svg><use href="#i-dat"/></svg></button>
+    <button type="button" class="tron" id="khachMoi" aria-label="Khách mới"><svg><use href="#i-moi"/></svg></button>
+  </header>
+
+  <main id="san">
+    <div id="trong">
+      <canvas id="biaMau" width="600" height="900" aria-hidden="true"></canvas>
+      <h1>Ảnh Xuân cho khách</h1>
+      <p>Chọn một hoặc nhiều ảnh. Ảnh chỉ nằm trên máy này.</p>
+      <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
+      <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
+      <button type="button" class="chu" id="nhacCai" hidden>Thêm app vào màn hình chính</button>
+    </div>
+    <canvas id="cv" hidden aria-label="Ảnh xem trước. Kéo để dời ảnh, chụm hai ngón để phóng."></canvas>
+    <div id="nutAnh" hidden><button type="button" class="tron mo" id="xoay" aria-label="Xoay ảnh"><svg><use href="#i-xoay"/></svg></button><button type="button" class="tron mo" id="xoaAnh" aria-label="Xóa ảnh này"><svg><use href="#i-xoa"/></svg></button></div>
+    <p id="dangLam" role="status" hidden></p>
+  </main>
+
+  <div id="duoi" hidden>
+    <div id="phim"><div id="cuon" role="group" aria-label="Các ảnh của khách"></div><button type="button" class="nut chinh" id="moXuat"><svg><use href="#i-in"/></svg>In · Lưu</button></div>
+    <section id="bang">
+      <div class="trang" data-t="mau">
+        <div class="hang cuon" id="nhomMau" role="group" aria-label="Nhóm mẫu"></div>
+        <div class="cuon" id="khung" role="group" aria-label="Mẫu khung"></div>
+      </div>
+      <div class="trang" data-t="chuc" hidden>
+        <div class="hang cuon" id="dip" role="group" aria-label="Ai trong ảnh"></div>
+        <div class="o"><textarea id="chuc" maxlength="160" rows="2" aria-label="Câu chúc trên ảnh"></textarea><button type="button" class="nut phu nho" id="doiCau">Đổi câu</button></div>
+        <div class="hang cuon" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
+        <h3>Câu gợi ý</h3><ul id="goiY" class="nhomO"></ul>
+      </div>
+      <div class="trang" data-t="dep" hidden>
+        <div class="hang"><button type="button" class="nut chinh nho" id="tuDep"><svg><use href="#i-dep"/></svg>Tự động làm đẹp</button><button type="button" class="nut phu nho" id="soSanh">Giữ để xem gốc</button></div>
+        <p class="nhe" id="depMsg" role="status"></p>
+        <div class="nhomO">
+          <label class="dong"><span>Xóa mụn, vết thâm</span><input type="checkbox" role="switch" id="tuMun"></label>
+          <button type="button" class="dong" id="moCham"><span>Chấm xóa khuyết điểm bằng tay</span><em id="soCham"></em><svg><use href="#i-dau"/></svg></button>
+          <label class="dong"><span>Mịn da</span><input type="range" id="min" min="0" max="100" step="5"></label>
+          <label class="dong"><span>Sáng da</span><input type="range" id="sang" min="0" max="100" step="5"></label>
+          <label class="dong"><span>Giảm quầng thâm</span><input type="range" id="tham" min="0" max="100" step="5"></label>
+        </div>
+        <h3>Màu ảnh</h3>
+        <div class="hang cuon" id="mau" role="group" aria-label="Màu ảnh"></div>
+        <div class="nhomO"><label class="dong"><span>Độ sáng ảnh</span><input type="range" id="sangAnh" min="-30" max="30" step="2"></label></div>
+      </div>
+      <div class="trang" data-t="ky" hidden>
+        <div class="hang doan" id="kieu" role="group" aria-label="Cách ký"></div>
+        <div id="goTen"><input type="text" id="ten" maxlength="40" placeholder="Tên khách, ví dụ: Minh Anh" autocomplete="off" aria-label="Tên ký trên ảnh"><div class="hang cuon" id="fKy" role="group" aria-label="Kiểu chữ ký"></div></div>
+        <div id="kyTay"><canvas id="pad" aria-label="Ô ký tay"></canvas><div class="hang"><button type="button" class="nut phu nho" id="lui">Bỏ nét cuối</button><button type="button" class="nut phu nho" id="xoaKy">Ký lại</button></div></div>
+        <div id="kyThem">
+          <div class="hang doan" id="goc" role="group" aria-label="Góc đặt chữ ký"></div>
+          <div class="hang" id="mauKy" role="group" aria-label="Màu chữ ký"></div>
+          <div class="nhomO"><label class="dong"><span>Cỡ chữ ký</span><input type="range" id="co" min=".6" max="1.6" step=".05"></label></div>
+        </div>
+      </div>
+      <div class="trang" data-t="chinh" hidden>
+        <div class="nhomO">
+          <label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="logo"></label>
+          <div class="dong" id="logoThem"><span>Vị trí logo</span><div class="doan" id="logoO" role="group" aria-label="Vị trí logo"></div></div>
+          <label class="dong" id="logoThem2"><span>Cỡ logo</span><input type="range" id="logoCo" min=".8" max="1.8" step=".1"></label>
+        </div>
+        <div class="nhomO">
+          <label class="dong"><span>Viền đỏ hoa đào, hoa mai</span><input type="checkbox" role="switch" id="vien"></label>
+          <div class="dong"><span>Chiều ảnh</span><div class="doan" id="ngang" role="group" aria-label="Chiều ảnh"></div></div>
+        </div>
+        <h3>Hiệu ứng</h3>
+        <div class="hang cuon" id="fx" role="group" aria-label="Hiệu ứng"></div>
+        <div class="nhomO"><label class="dong"><span>Nhiều hay ít</span><input type="range" id="fxN" min="1" max="6" step="1"></label><button type="button" class="dong" id="rac"><span>Rải hiệu ứng kiểu khác</span></button></div>
+        <h3>Chân ảnh</h3>
+        <textarea id="cuoi" maxlength="160" rows="2" aria-label="Chữ ở chân ảnh"></textarea>
+        <button type="button" class="nut phu" id="dungChung">Dùng kiểu này cho mọi ảnh của khách</button>
+      </div>
+    </section>
+    <nav id="the" role="tablist" aria-label="Công cụ">
+      <button type="button" role="tab" data-t="mau"><svg><use href="#i-mau"/></svg>Mẫu</button>
+      <button type="button" role="tab" data-t="chuc"><svg><use href="#i-chuc"/></svg>Lời chúc</button>
+      <button type="button" role="tab" data-t="dep"><svg><use href="#i-dep"/></svg>Làm đẹp</button>
+      <button type="button" role="tab" data-t="ky"><svg><use href="#i-ky"/></svg>Chữ ký</button>
+      <button type="button" role="tab" data-t="chinh"><svg><use href="#i-chinh"/></svg>Tùy chỉnh</button>
+    </nav>
   </div>
 </div>
-<div id="panel">
-  <section>
-    <h2>Ảnh của khách</h2>
-    <div class="row"><label class="btn main g">Chọn ảnh<input type="file" id="chon" accept="image/*"></label><label class="btn g" id="chupL">Chụp ngay<input type="file" id="chup" accept="image/*" capture="environment"></label></div>
-    <p class="s">Có thể kéo thả hoặc dán ảnh vào trang. Kéo trên ảnh xem trước để canh vị trí.</p>
-    <div class="row pick" id="mauAnh" role="group" aria-label="Màu ảnh"></div>
-    <p style="margin-bottom:6px;font-weight:600;font-size:14px">Mịn da mặt</p>
-    <div class="row pick" id="da" role="group" aria-label="Mức mịn da mặt"></div>
-    <p class="s" id="daMsg" role="status"></p>
-    <label class="f">Độ sáng<input type="range" id="sang" min="-30" max="30" step="2" value="0"></label>
-  </section>
-  <section>
-    <h2>Khung và hiệu ứng</h2>
-    <label class="ck"><input type="checkbox" id="tuKhung">Claude tự chọn mẫu hợp với ảnh</label>
-    <div class="row pick" id="nhom" role="group" aria-label="Nhóm mẫu"></div>
-    <div id="khung" role="group" aria-label="Mẫu khung"></div>
-    <label class="ck"><input type="checkbox" id="vien">Viền đỏ cành đào, cành mai bọc ngoài ảnh</label>
-    <p class="s" style="margin:6px 0">Hiệu ứng</p>
-    <div class="row pick" id="fx" role="group" aria-label="Hiệu ứng"></div>
-    <div class="row" id="fxRow"><label class="f g" style="margin:0">Nhiều hay ít<input type="range" id="fxN" min="1" max="6" step="1" value="3"></label><button type="button" id="rac" style="align-self:end">Rải lại</button></div>
-  </section>
-  <section>
-    <h2>Câu chúc</h2>
-    <div id="ai"><p id="aiMsg">Chọn ảnh của khách, Claude sẽ xem ảnh, chọn mẫu và viết câu chúc phù hợp.</p>
-      <div id="aiCtl"><label class="ck"><input type="checkbox" id="aiOn" checked>Gửi ảnh cho Claude để chọn mẫu và viết câu chúc</label>
-      <label class="f">Muốn nhắc tới điều gì? (không bắt buộc)<input type="text" id="nhac" maxlength="120" placeholder="Ví dụ: vừa cưới, mua điện thoại tặng mẹ" autocomplete="off"></label>
-      <button type="button" id="viet" disabled>Viết câu khác</button></div></div>
-    <div class="row pick" id="dip" role="group" aria-label="Ai trong ảnh"></div>
-    <ul id="goiy"></ul>
-    <label class="f">Câu chúc trên ảnh, sửa tùy ý<textarea id="chuc" maxlength="160"></textarea></label>
-    <p style="margin:12px 0 6px;font-weight:600;font-size:14px">Kiểu chữ</p>
-    <div class="row pick" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
-    <label class="f">Tên cửa hàng cuối ảnh<textarea id="cuoi" maxlength="160" rows="2"></textarea></label>
-  </section>
-  <section>
-    <h2>Chữ ký ở góc ảnh</h2>
-    <div class="row pick" id="kieu" role="group" aria-label="Cách ký"></div>
-    <div id="go"><label class="f">Tên khách<input type="text" id="ten" maxlength="40" placeholder="Nhập tên, ví dụ: Minh Anh" autocomplete="off"></label><div class="row pick" id="fontKy" role="group" aria-label="Kiểu chữ ký"></div></div>
-    <div id="tay" hidden><canvas id="pad" aria-label="Ô ký tay"></canvas><div class="row"><button type="button" id="lui">Bỏ nét cuối</button><button type="button" id="xoaKy">Ký lại</button></div></div>
-    <div class="row pick" id="goc" role="group" aria-label="Góc đặt chữ ký"></div>
-    <div class="row pick" id="mauKy" role="group" aria-label="Màu chữ ký"></div>
-    <label class="f">Cỡ chữ ký<input type="range" id="co" min=".6" max="1.6" step=".05" value="1"></label>
-  </section>
-  <section>
-    <h2>Khổ in</h2>
-    <div class="row pick" id="kho" role="group" aria-label="Khổ giấy"></div>
-    <div class="row pick" id="chieu" role="group" aria-label="Chiều ảnh"></div>
-    <p class="s" id="khoMsg"></p>
-  </section>
-  <div id="bar"><p id="msg" role="status"></p><button type="button" class="main" id="luuKho">Lưu ảnh</button><button type="button" id="in" hidden>In ngay</button><button type="button" id="luu">Tải về</button><button type="button" id="moi">Khách mới</button></div>
-</div>
-</main>
-<div id="tv" hidden>
-  <header><h1>Kho ảnh</h1><button type="button" id="dongKho">Ghép ảnh mới</button></header>
-  <div id="tvThan">
-    <section>
-      <p class="s" id="tvGhi"></p>
-      <label class="f">Tìm theo tên khách hoặc ngày<input type="text" id="tvTim" placeholder="Minh Anh, 25/12" autocomplete="off"></label>
-      <p id="tvTrong"></p><ul id="tvLuoi"></ul>
-      <button type="button" id="tvThem" hidden>Xem thêm ảnh</button><p class="s" id="tvDung"></p>
-    </section>
-    <section id="inKhu">
-      <h2>In nhiều ảnh trên giấy A4</h2>
-      <p class="s" style="margin-bottom:6px">Số ảnh trên mỗi trang</p>
-      <div class="row pick" id="inSo" role="group" aria-label="Số ảnh trên mỗi trang"></div>
-      <ul id="inChon"></ul>
-      <p id="inTong"></p>
-      <div class="row"><button type="button" id="lap" hidden>Lấp đầy trang cuối</button><button type="button" id="bo" hidden>Bỏ chọn</button><button type="button" id="xoaChon" hidden>Xóa ảnh đã chọn</button></div>
-      <div class="row"><button type="button" class="main g" id="inA4" hidden>In tất cả</button><button type="button" class="main g" id="pdf" disabled>Tải PDF để in</button></div>
-      <p id="tvMsg" role="status"></p>
-      <div id="trang"></div><p class="s" id="conTrang"></p>
-    </section>
+
+<dialog id="dXuat" class="to"><div class="dau"><h2>In và lưu</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
+  <div class="than">
+    <div class="cuon" id="xAnh"></div>
+    <h3>Khổ giấy (cm)</h3><div class="doan" id="xKho" role="group" aria-label="Khổ giấy"></div>
+    <h3>Cách in</h3><div class="doan" id="xKieu" role="group" aria-label="Cách in"></div>
+    <div id="xGhep"><div class="hang cuon" id="xSo" role="group" aria-label="Số ảnh mỗi tờ A4"></div><div id="xTrang" class="cuon"></div></div>
+    <button type="button" class="chu" id="moHd">Cách in với HP Smart Tank 580</button>
   </div>
-</div>
-<dialog id="dlgXoa"><h2>Xóa ảnh khỏi kho?</h2><p id="xoaTxt"></p><div class="row"><button type="button" class="main" id="xoaOk">Xóa ảnh</button><button type="button" id="xoaKo">Giữ lại</button></div></dialog>
-<dialog id="dlg"><img id="kq" alt="Ảnh hoàn chỉnh"><p>Nhấn giữ (hoặc bấm chuột phải) vào ảnh để lưu về máy, rồi in từ thư viện ảnh.</p><button type="button" id="dong">Đóng</button></dialog>
-<dialog id="hoi"><h2>Bắt đầu khách mới?</h2><p>Ảnh, câu chúc và chữ ký hiện tại sẽ bị xóa khỏi trang. Khung và khổ in được giữ lại.</p><div class="row"><button type="button" class="main" id="co1">Xóa và bắt đầu</button><button type="button" id="ko">Quay lại</button></div></dialog>
-<div id="print"></div>
-<style id="page"></style>
+  <div class="chan"><p id="xMsg" role="status"></p><div class="doi"><button type="button" class="nut phu" id="xLuu"><svg><use href="#i-luu"/></svg>Lưu về máy</button><button type="button" class="nut chinh" id="xIn"><svg><use href="#i-in"/></svg>In</button></div></div>
+</dialog>
+
+<dialog id="dKhach" class="to"><div class="dau"><h2>Khách đã lưu</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
+  <div class="than"><input type="search" id="timKhach" placeholder="Tìm tên hoặc số điện thoại" autocomplete="off" aria-label="Tìm khách"><p id="khongCo" class="nhe"></p><ul id="dsKhach" class="nhomO"></ul></div>
+</dialog>
+
+<dialog id="dLuu"><form method="dialog" novalidate><h2 id="lTieu"></h2><p id="lMo" class="nhe"></p>
+  <input type="text" id="lTen" maxlength="60" placeholder="Tên khách" autocomplete="off" autocapitalize="words" aria-label="Tên khách"><input type="tel" id="lSdt" maxlength="16" placeholder="Số điện thoại" autocomplete="off" inputmode="tel" aria-label="Số điện thoại">
+  <p id="lLoi" role="alert"></p>
+  <button type="submit" class="nut chinh" id="lOk">Lưu khách</button><button type="button" class="nut do" id="lXoa">Xóa hẳn, không lưu</button><button type="button" class="nut phu" id="lHuy">Quay lại</button></form></dialog>
+
+<dialog id="dHoi"><h2 id="hTieu"></h2><p id="hMo" class="nhe"></p><div id="hNut"></div></dialog>
+
+<dialog id="dCham" class="day"><div class="dau"><button type="button" class="chu" id="cLui">Hoàn tác</button><h2>Chấm vào khuyết điểm</h2><button type="button" class="chu" id="cXong"><b>Xong</b></button></div>
+  <div id="cSan"><canvas id="cCv" aria-label="Ảnh khách. Chạm vào mụn hoặc vết cần xóa."></canvas></div>
+  <div class="chan"><label class="dong"><span>Cỡ chấm</span><input type="range" id="cCo" min="6" max="30" value="13"></label><p class="nhe">Chụm hai ngón để phóng to. Cỡ chấm nên vừa trùm vết cần xóa.</p></div></dialog>
+
+<dialog id="dCai" class="to"><div class="dau"><h2>Cài đặt và hướng dẫn</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
+  <div class="than">
+    <h3>Đưa app ra màn hình chính iPhone</h3><ol class="nhomO buoc"><li>Mở trang này bằng Safari.</li><li>Bấm nút Chia sẻ, chọn "Thêm vào MH chính".</li><li>Từ đó luôn mở app bằng biểu tượng trên màn hình chính. Khách lưu trong Safari và khách lưu trong app là hai nơi riêng.</li></ol>
+    <h3 id="hdIn">In với HP Smart Tank 580</h3><ol class="nhomO buoc"><li>iPhone và máy in dùng chung một mạng Wi-Fi của cửa hàng. Lần đầu, cài máy in vào Wi-Fi bằng app HP trên một điện thoại.</li><li>Đặt giấy ảnh vào khay, đúng khổ đang chọn trong app.</li><li>Bấm "In · Lưu", rồi bấm "In". Trong bảng Chia sẻ, chọn "In".</li><li>Chọn máy HP Smart Tank 580, kiểm tra khổ giấy và loại giấy ảnh, rồi bấm In.</li><li>Nếu ảnh ra bị viền trắng: bấm "Lưu về máy", mở app HP, chọn ảnh, chọn khổ 10 × 15 không viền và chất lượng cao nhất.</li></ol>
+    <h3>Nơi lưu ảnh của khách</h3><div class="nhomO"><p class="dong doc">Ảnh, tên và số điện thoại chỉ nằm trên điện thoại này. App không có máy chủ và bị chặn kết nối tới mọi trang khác, nên không gửi ảnh cho bên nào. Ảnh chỉ ra ngoài khi nhân viên bấm In hoặc Lưu. Xóa app hoặc mất máy là mất dữ liệu.</p><p class="dong"><span>Đang lưu</span><em id="soLuu"></em></p><button type="button" class="dong do" id="xoaCu"><span>Xóa khách quá 90 ngày</span></button><button type="button" class="dong do" id="xoaHet"><span>Xóa toàn bộ khách trên máy này</span></button></div>
+    <p class="nhe" id="phienBan"></p>
+  </div>
+</dialog>
+
+<div id="bao" role="status" popover="manual"></div>
+<div id="print"></div><style id="trangIn"></style>
+<script src="logo.js"></script>
 <script src="vni.js"></script>
 <script src="ve.js"></script>
 <script src="mau.js"></script>
-<script src="mat.js"></script>
-<script src="app.js"></script>
+<script src="dep.js"></script>
+<script src="loichuc.js"></script>
 <script src="kho.js"></script>
+<script src="xuat.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

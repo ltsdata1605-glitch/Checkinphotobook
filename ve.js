@@ -120,11 +120,11 @@ const Ve = (() => {
   }
 
   /* ---- chữ ---- */
-  /* phông Ông Đồ dùng mã VNI; thiếu file phông thì dùng Charm */
-  const phong = f => f.vni ? (V.od ? f : { n: 'Charm', w: 700 }) : f, tx = (f, t) => phong(f).vni ? Vni(t) : t;
+  /* phông Ông Đồ dùng mã VNI; thiếu file phông thì dùng Thiên An */
+  const phong = f => f.vni ? (V.od ? f : { n: 'TP Thien An', w: 400 }) : f, tx = (f, t) => phong(f).vni ? Vni(t) : t;
   const OD = { n: 'TMC Ong Do', w: 400, vni: 1 };
   function thuPhap(c, t, x, y, px, w, mau) { // vẽ được cả khi hệ tọa độ đang phóng
-    c.save(); c.translate(x, y); c.scale(px / 100, px / 100); const f = phong(OD); t = tx(f, t); setFont(c, f, 100); const k = Math.min(1, w * 100 / px / c.measureText(t).width); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = mau; c.fillText(t, 0, 30); c.restore();
+    c.save(); c.translate(x, y); c.scale(px / 100, px / 100); const f = phong(OD); t = tx(f, t); setFont(c, f, 100); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const m = c.measureText(t), cao = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(1.15, w * 100 / px / m.width, 105 / cao); c.scale(k, k); c.fillStyle = mau; c.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
   }
   const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", ${f.n.startsWith('TP ') ? '"Charm", ' : ''}"Be Vietnam Pro", sans-serif` };
   function wrap(c, text, w) {
@@ -228,7 +228,7 @@ const Ve = (() => {
     const k = Math.max(p.w / iw, p.h / ih) * s.zoom, dx = (iw * k - p.w) / 2 * s.px, dy = (ih * k - p.h) / 2 * s.py;
     c.save(); p.tim ? V.timPath(c, p) : box(c, p.x, p.y, p.w, p.h, p.r || 0); c.clip(); c.translate(p.x + p.w / 2 + dx, p.y + p.h / 2 + dy); c.rotate(s.rot * Math.PI / 2);
     c.imageSmoothingQuality = 'high'; c.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); c.restore();
-    return { sx: (iw * k - p.w) / 2, sy: (ih * k - p.h) / 2 };
+    return { sx: (iw * k - p.w) / 2, sy: (ih * k - p.h) / 2, k, cx: p.x + p.w / 2 + dx, cy: p.y + p.h / 2 + dy, m: 0 };
   }
 
   function sign(c, s, L, W, H, u) {
@@ -252,10 +252,19 @@ const Ve = (() => {
   }
 
   /* viền đỏ cành đào mai bọc ngoài cả khung */
+  function logo(c, W, H, u, s) { // nhãn logo cửa hàng, đặt ở dải viền nên không che mặt
+    const h = 5.8 * u * (s.logoCo || 1), w = h * 3.5, x = s.logoO === 'a' ? 2.6 * u : W - 2.6 * u - w, y = s.logoO === 'a' || !s.vien ? 2.6 * u : H - 2.6 * u - h, k = h / 150;
+    c.save(); c.shadowColor = '#0005'; c.shadowBlur = u; c.fillStyle = '#fff'; box(c, x, y, w, h, h * .24); c.fill(); c.shadowColor = 'transparent';
+    c.fillStyle = LOGO.nen; box(c, x + .3 * u, y + .3 * u, w - .6 * u, h - .6 * u, h * .2); c.fill();
+    c.translate(x + w / 2, y + h / 2); c.scale(k * .7, k * .7); c.translate(-386, -116); c.fillStyle = '#fff200'; c.fill(new Path2D(LOGO.vang), 'evenodd'); c.fillStyle = '#000'; c.fill(new Path2D(LOGO.den)); c.restore();
+  }
   function draw(cv, s) {
+    const r = veKhungNgoai(cv, s); if (s.logo) logo(cv.getContext('2d'), cv.width, cv.height, Math.min(cv.width, cv.height) / 100, s); return r;
+  }
+  function veKhungNgoai(cv, s) {
     if (!s.vien) return veTrong(cv, s);
     const W = cv.width, H = cv.height, u = Math.min(W, H) / 100, m = 7.5 * u, o = document.createElement('canvas'); o.width = Math.round(W - 2 * m); o.height = Math.round(H - 2 * m);
-    const slack = veTrong(o, s), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); fill(c, W, H, lin(c, 0, 0, 0, H, '#c8171c', '#b01118'));
+    const slack = veTrong(o, s), c = cv.getContext('2d'); slack.m = m; c.setTransform(1, 0, 0, 1, 0, 0); fill(c, W, H, lin(c, 0, 0, 0, H, '#c8171c', '#b01118'));
     branch(c, W + u, -u, 2.35, 62 * u, 'dao', 21); branch(c, -u, H - 3 * u, -.75, 56 * u, 'mai', 12);
     c.save(); c.shadowColor = '#4a0005aa'; c.shadowBlur = 3 * u; c.shadowOffsetY = u; c.drawImage(o, m, m); c.restore();
     for (const [x, y, r, k, a] of [[W - 6 * u, 7 * u, 5.4, 'dao', .2], [W - 14.5 * u, 5 * u, 3.8, 'dao', .9], [W - 5 * u, 16 * u, 3.6, 'dao', .5], [W - 21 * u, 4.4 * u, 2.4, 'dao', .1], [6 * u, H - 7 * u, 5.4, 'mai', .3], [14.5 * u, H - 5 * u, 3.8, 'mai', .7], [5 * u, H - 16 * u, 3.6, 'mai', 0], [21 * u, H - 4.4 * u, 2.4, 'mai', .5]]) flower(c, x, y, r * u, k, a);

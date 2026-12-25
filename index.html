@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Ảnh Xuân Điện Máy Xanh</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Chặn mọi kết nối ra ngoài: ảnh và số điện thoại của khách không thể rời máy này qua app -->
+<!-- connect-src: chỉ nối tới máy chủ Claude của cửa hàng. Đổi địa chỉ thì đổi cả ở cauhinh.js -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -53,7 +53,7 @@
     <div id="trong">
       <canvas id="biaMau" width="600" height="900" aria-hidden="true"></canvas>
       <h1>Ảnh Xuân cho khách</h1>
-      <p>Chọn một hoặc nhiều ảnh. Ảnh chỉ nằm trên máy này.</p>
+      <p>Chọn một hoặc nhiều ảnh. App tự chọn mẫu, viết lời chúc và làm đẹp.</p>
       <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
       <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
       <button type="button" class="chu" id="nhacCai" hidden>Thêm app vào màn hình chính</button>
@@ -74,6 +74,7 @@
         <div class="hang cuon" id="dip" role="group" aria-label="Ai trong ảnh"></div>
         <div class="o"><textarea id="chuc" maxlength="160" rows="2" aria-label="Câu chúc trên ảnh"></textarea><button type="button" class="nut phu nho" id="doiCau">Đổi câu</button></div>
         <div class="hang cuon" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
+        <div id="hoiClaude"><h3>Nhờ Claude viết lại</h3><div class="o"><input type="text" id="nhac" maxlength="120" placeholder="Muốn nhắc tới: vừa cưới, sinh nhật mẹ..." autocomplete="off" aria-label="Điều muốn nhắc tới trong lời chúc"><button type="button" class="nut phu nho" id="vietLai">Viết lại</button></div></div>
         <h3>Câu gợi ý</h3><ul id="goiY" class="nhomO"></ul>
       </div>
       <div class="trang" data-t="dep" hidden>
@@ -156,15 +157,17 @@
 
 <dialog id="dCai" class="to"><div class="dau"><h2>Cài đặt và hướng dẫn</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
   <div class="than">
+    <div id="kClaude"><h3>Claude tự động</h3><div class="nhomO"><label class="dong"><span>Claude xem ảnh khi thêm vào</span><input type="checkbox" role="switch" id="claude"></label><label class="dong"><span>Mã nhân viên</span><input type="password" id="ma" maxlength="40" autocomplete="off" placeholder="Nhập mã"></label></div><p class="nhe" id="ttClaude" role="status"></p><p class="nhe">Claude chọn mẫu, viết lời chúc, chỉnh màu và mức làm đẹp. Ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không.</p></div>
     <h3>Đưa app ra màn hình chính iPhone</h3><ol class="nhomO buoc"><li>Mở trang này bằng Safari.</li><li>Bấm nút Chia sẻ, chọn "Thêm vào MH chính".</li><li>Từ đó luôn mở app bằng biểu tượng trên màn hình chính. Khách lưu trong Safari và khách lưu trong app là hai nơi riêng.</li></ol>
     <h3 id="hdIn">In với HP Smart Tank 580</h3><ol class="nhomO buoc"><li>iPhone và máy in dùng chung một mạng Wi-Fi của cửa hàng. Lần đầu, cài máy in vào Wi-Fi bằng app HP trên một điện thoại.</li><li>Đặt giấy ảnh vào khay, đúng khổ đang chọn trong app.</li><li>Bấm "In · Lưu", rồi bấm "In". Trong bảng Chia sẻ, chọn "In".</li><li>Chọn máy HP Smart Tank 580, kiểm tra khổ giấy và loại giấy ảnh, rồi bấm In.</li><li>Nếu ảnh ra bị viền trắng: bấm "Lưu về máy", mở app HP, chọn ảnh, chọn khổ 10 × 15 không viền và chất lượng cao nhất.</li></ol>
-    <h3>Nơi lưu ảnh của khách</h3><div class="nhomO"><p class="dong doc">Ảnh, tên và số điện thoại chỉ nằm trên điện thoại này. App không có máy chủ và bị chặn kết nối tới mọi trang khác, nên không gửi ảnh cho bên nào. Ảnh chỉ ra ngoài khi nhân viên bấm In hoặc Lưu. Xóa app hoặc mất máy là mất dữ liệu.</p><p class="dong"><span>Đang lưu</span><em id="soLuu"></em></p><button type="button" class="dong do" id="xoaCu"><span>Xóa khách quá 90 ngày</span></button><button type="button" class="dong do" id="xoaHet"><span>Xóa toàn bộ khách trên máy này</span></button></div>
+    <h3>Nơi lưu ảnh của khách</h3><div class="nhomO"><p class="dong doc">Ảnh, tên và số điện thoại lưu trên điện thoại này. Xóa app hoặc mất máy là mất dữ liệu.</p><p class="dong"><span>Đang lưu</span><em id="soLuu"></em></p><button type="button" class="dong do" id="xoaCu"><span>Xóa khách quá 90 ngày</span></button><button type="button" class="dong do" id="xoaHet"><span>Xóa toàn bộ khách trên máy này</span></button></div>
     <p class="nhe" id="phienBan"></p>
   </div>
 </dialog>
 
 <div id="bao" role="status" popover="manual"></div>
 <div id="print"></div><style id="trangIn"></style>
+<script src="cauhinh.js"></script>
 <script src="logo.js"></script>
 <script src="vni.js"></script>
 <script src="ve.js"></script>

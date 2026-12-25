@@ -1,2 +1,4 @@
 ongdo.woff
 tp-*.woff
+node_modules/
+.wrangler/

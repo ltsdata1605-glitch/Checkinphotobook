@@ -8,12 +8,20 @@ Settings > Pages > Source: "Deploy from a branch" > chọn nhánh mặc định,
 
 Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân viên vẫn dùng bản cũ.
 
-## Quyền riêng tư
+## Claude tự động
 
-- Ảnh, tên, số điện thoại chỉ nằm trong IndexedDB của máy đang dùng. Không có máy chủ, không thống kê, không thư viện tải từ ngoài.
-- `Content-Security-Policy` trong `index.html` chặn mọi kết nối tới tên miền khác. Đừng nới dòng này.
-- Nhận diện gương mặt và làm đẹp chạy trên máy (face-api trong `vendor/`).
-- Kho mã này công khai: không đưa ảnh khách vào đây.
+Khi thêm ảnh, Claude xem ảnh thu nhỏ rồi chọn mẫu, viết lời chúc, chỉnh màu và mức làm đẹp. Trang tĩnh không giữ được khóa API nên cần máy chủ nhỏ trong `may-chu/` (Cloudflare Worker).
+
+1. `cd may-chu && npm install && npx wrangler deploy`
+2. Trên Cloudflare, mở Worker `anh-xuan` > Settings > Variables and Secrets, thêm hai Secret: `ANTHROPIC_API_KEY` và `MA_NHAN_VIEN` (mã nhân viên nhập trong app, nên dài từ 10 ký tự).
+3. Ghi địa chỉ Worker vào `cauhinh.js` và thêm vào `connect-src` trong `index.html`.
+
+Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và lời chúc có sẵn, tự làm đẹp trên máy.
+
+## Dữ liệu
+
+- Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không. Máy chủ không lưu ảnh.
+- Kho mã này công khai: không đưa ảnh khách, khóa API hay mã nhân viên vào đây.
 
 ## Các file
 
@@ -24,7 +32,8 @@ Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân 
 | `dep.js` | Xóa khuyết điểm, mịn da, sáng da, giảm quầng thâm |
 | `kho.js` | Lưu khách và ảnh trên máy |
 | `xuat.js` | Khổ giấy, ghép A4, PDF, chia sẻ, in |
-| `loichuc.js` | Câu chúc |
+| `loichuc.js` | Câu chúc có sẵn |
+| `cauhinh.js`, `may-chu/` | Nối với Claude |
 | `logo.js` | Logo dạng nét vector |
 | `sw.js`, `manifest.webmanifest` | Chạy ngoại tuyến, cài ra màn hình chính |
 

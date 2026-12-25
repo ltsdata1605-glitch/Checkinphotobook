@@ -9,6 +9,7 @@ const Ve = (() => {
 
   const HOA = {
     mai: { a: '#ffe45c', b: '#f7a400', tim: '#c8420c', nhuy: '#8d2b08', la: '#7fae2f', go: '#4a2a1c' },
+    hong: { a: '#ff5a72', b: '#b50f2b', tim: '#7d0a1c', nhuy: '#7d0a1c', la: '#3f7a36', go: '#4b2a2a' },
     dao: { a: '#ffe3ea', b: '#f2739a', tim: '#d42a5f', nhuy: '#a3153f', la: '#8fb04a', go: '#4b2a2a' },
   };
   function flower(c, x, y, r, kind, rot = 0) {
@@ -119,6 +120,12 @@ const Ve = (() => {
   }
 
   /* ---- chữ ---- */
+  /* phông Ông Đồ dùng mã VNI; thiếu file phông thì dùng Charm */
+  const phong = f => f.vni ? (V.od ? f : { n: 'Charm', w: 700 }) : f, tx = (f, t) => phong(f).vni ? Vni(t) : t;
+  const OD = { n: 'TMC Ong Do', w: 400, vni: 1 };
+  function thuPhap(c, t, x, y, px, w, mau) { // vẽ được cả khi hệ tọa độ đang phóng
+    c.save(); c.translate(x, y); c.scale(px / 100, px / 100); const f = phong(OD); t = tx(f, t); setFont(c, f, 100); const k = Math.min(1, w * 100 / px / c.measureText(t).width); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = mau; c.fillText(t, 0, 30); c.restore();
+  }
   const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", "Be Vietnam Pro", sans-serif` };
   function wrap(c, text, w) {
     const out = [];
@@ -129,7 +136,7 @@ const Ve = (() => {
     return out;
   }
   function fitText(c, text, f, b, color, o = {}) {
-    text = text.trim(); if (!text) return;
+    text = text.trim(); if (!text) return; f = phong(f); text = tx(f, text); if (f.vni) b = { ...b, y: b.y - b.h * .04, h: b.h * .94 }; // chừa chỗ cho nét sổ dài
     let px = b.max, lines; const lh = 1.28;
     for (; px > b.max * .25; px *= .95) { setFont(c, f, px); lines = wrap(c, text, b.w); if (lines.length * px * lh <= b.h && lines.every(l => c.measureText(l).width <= b.w)) break }
     // cân độ dài các dòng
@@ -164,7 +171,7 @@ const Ve = (() => {
     { id: 'lixi', ten: 'Bao lì xì', chu: '#ffe08a', phu: '#ffc4a3', fx: 'loc',
       lay(W, H, u) { const k = W > H ? 33 : 40; return { p: { x: 9 * u, y: 6 * u, w: W - 18 * u, h: H - (k - 7) * u - 6 * u, r: 2 * u }, t: { x: 10 * u, y: H - (k - 13) * u, w: W - 20 * u, h: (k - 21) * u, max: 9.5 * u }, f: { x: W / 2, y: H - 4.6 * u }, k, safe: 10 * u } },
       bg(c, W, H, u) { fill(c, W, H, lin(c, 0, 0, 0, H, '#fff0d8', '#ffd2b8')); waves(c, W, H, 6 * u, '#e3412b26') },
-      over(c, W, H, u, L) { const y = H - L.k * u; c.save(); c.shadowColor = '#5a000055'; c.shadowBlur = 2.5 * u; c.fillStyle = lin(c, 0, y, 0, H, '#df2320', '#b81018'); c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(W / 2, y + 15 * u, W, y); c.lineTo(W, H); c.lineTo(0, H); c.fill(); c.restore(); c.strokeStyle = '#ffcf5a'; c.lineWidth = .6 * u; c.beginPath(); c.moveTo(0, y + 2 * u); c.quadraticCurveTo(W / 2, y + 17 * u, W, y + 2 * u); c.stroke(); dot(c, W / 2, y + 7.6 * u, 5.4 * u, '#e0961c'); dot(c, W / 2, y + 7.4 * u, 4.9 * u, '#ffd457'); c.fillStyle = '#b81018'; c.textAlign = 'center'; c.textBaseline = 'middle'; setFont(c, { n: 'Charm', w: 700 }, 4.8 * u); c.fillText('Lộc', W / 2, y + 7.4 * u); coin(c, 7 * u, y + 13 * u, 4 * u, .3); coin(c, W - 8 * u, y + 14 * u, 4.6 * u, -.4) } },
+      over(c, W, H, u, L) { const y = H - L.k * u; c.save(); c.shadowColor = '#5a000055'; c.shadowBlur = 2.5 * u; c.fillStyle = lin(c, 0, y, 0, H, '#df2320', '#b81018'); c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(W / 2, y + 15 * u, W, y); c.lineTo(W, H); c.lineTo(0, H); c.fill(); c.restore(); c.strokeStyle = '#ffcf5a'; c.lineWidth = .6 * u; c.beginPath(); c.moveTo(0, y + 2 * u); c.quadraticCurveTo(W / 2, y + 17 * u, W, y + 2 * u); c.stroke(); dot(c, W / 2, y + 7.6 * u, 5.4 * u, '#e0961c'); dot(c, W / 2, y + 7.4 * u, 4.9 * u, '#ffd457'); c.fillStyle = '#b81018'; c.textAlign = 'center'; c.textBaseline = 'middle'; thuPhap(c, 'Lộc', W / 2, y + 7.6 * u, 5.4 * u, 7.6 * u, '#b81018'); coin(c, 7 * u, y + 13 * u, 4 * u, .3); coin(c, W - 8 * u, y + 14 * u, 4.6 * u, -.4) } },
     { id: 'caudoi', ten: 'Câu đối đỏ', chu: '#c01318', phu: '#9c4a3c', fx: 'dao',
       lay(W, H, u) { const k = cap(W, H) - 4; return { p: { x: 19 * u, y: 17 * u, w: W - 38 * u, h: H - (17 + k) * u, r: 0 }, t: { x: 19 * u, y: H - (k - 2) * u, w: W - 38 * u, h: (k - 9) * u, max: 9 * u }, f: { x: W / 2, y: H - 4.6 * u }, kin: 1 } },
       bg(c, W, H, u) { fill(c, W, H, '#fff5f0'); waves(c, W, H, 6 * u, '#d8302418') },
@@ -172,8 +179,8 @@ const Ve = (() => {
         goldLine(c, L.p, u, '#e0a02c');
         const banner = (x, y, w, h) => { c.fillStyle = '#c5161a'; box(c, x, y, w, h, u); c.fill(); c.strokeStyle = '#ffcf5a'; c.lineWidth = .45 * u; box(c, x + u, y + u, w - 2 * u, h - 2 * u, .5 * u); c.stroke() };
         c.textAlign = 'center'; c.textBaseline = 'middle';
-        banner(19 * u, 4 * u, W - 38 * u, 10 * u); c.fillStyle = '#ffe08a'; setFont(c, { n: 'Charm', w: 700 }, 6 * u); c.fillText('Cung Chúc Tân Xuân', W / 2, 9 * u);
-        const h = H - 14 * u, v = (x, s) => { banner(x, 7 * u, 12 * u, h); s.split(' ').forEach((t, i) => { let px = 4.8 * u; setFont(c, { n: 'Charm', w: 700 }, px); px *= Math.min(1, 8.4 * u / c.measureText(t).width); setFont(c, { n: 'Charm', w: 700 }, px); c.fillStyle = '#ffe08a'; c.fillText(t, x + 6 * u, 7 * u + h * (i + .5) / 4) }); for (let i = 1; i < 4; i++) flower(c, x + 6 * u, 7 * u + h * i / 4, 1.9 * u, 'mai', i) };
+        banner(19 * u, 4 * u, W - 38 * u, 10 * u); thuPhap(c, 'Cung Chúc Tân Xuân', W / 2, 9.4 * u, 7.4 * u, W - 46 * u, '#ffe08a');
+        const h = H - 14 * u, v = (x, s) => { banner(x, 7 * u, 12 * u, h); s.split(' ').forEach((t, i) => { thuPhap(c, t, x + 6 * u, 7 * u + h * (i + .5) / 4, 6 * u, 9 * u, '#ffe08a') }); for (let i = 1; i < 4; i++) flower(c, x + 6 * u, 7 * u + h * i / 4, 1.9 * u, 'mai', i) };
         v(3.5 * u, 'Tân niên hạnh phúc'); v(W - 15.5 * u, 'Xuân nhật bình an') } },
     { id: 'banhchung', ten: 'Bánh chưng', chu: '#fff3cf', phu: '#d9ecb0', fx: 'khong',
       lay(W, H, u) { const L = base(W, H, u, 9, cap(W, H) + 1); L.t.h -= 3 * u; L.f.y -= 2.1 * u; return L },
@@ -196,15 +203,17 @@ const Ve = (() => {
       bg(c, W, H) { fill(c, W, H, '#ffffff') },
       over(c, W, H, u, L) { c.strokeStyle = '#00000018'; c.lineWidth = .2 * u; c.strokeRect(L.p.x, L.p.y, L.p.w, L.p.h); flower(c, L.p.x + u, L.p.y + L.p.h - u, 6 * u, 'mai', .3); flower(c, L.p.x + 9 * u, L.p.y + L.p.h + 1.5 * u, 4 * u, 'dao', .8); flower(c, L.p.x + 1 * u, L.p.y + L.p.h - 9 * u, 3.4 * u, 'dao', .1) } },
   ];
-  const FX = [['khong', 'Không'], ['dao', 'Cánh đào rơi'], ['mai', 'Cánh mai rơi'], ['phaohoa', 'Pháo hoa'], ['loc', 'Mưa lộc'], ['lapanh', 'Lấp lánh']];
+  for (const k of KHUNG) k.nhom = 'tet';
+  const FX = [['khong', 'Không'], ['dao', 'Cánh đào rơi'], ['mai', 'Cánh mai rơi'], ['phaohoa', 'Pháo hoa'], ['loc', 'Mưa lộc'], ['tim', 'Tim bay'], ['hong', 'Cánh hồng rơi'], ['lapanh', 'Lấp lánh']];
 
   /* Hiệu ứng dồn ra mép để không che mặt người */
   function effect(c, W, H, u, L, id, n, seed) {
     if (id === 'khong' || !n) return;
     const R = rng(seed * 97 + 5);
-    const tranh = (x, y) => L.kin && (x < L.p.x + 2 * u || x > L.p.x + L.p.w - 2 * u || y < L.p.y + 2 * u) || y > L.t.y - 3 * u && x > L.t.x - 3 * u && x < L.t.x + L.t.w + 3 * u || L.safeL && x < 36 * u && y > H - 40 * u;
+    const tranh = (x, y) => L.kin && (x < L.p.x + 2 * u || x > L.p.x + L.p.w - 2 * u || y < L.p.y + 2 * u) || (y > L.t.y - 3 * u && y < L.t.y + L.t.h + 3 * u || y > L.f.y - 6 * u) && x > L.t.x - 3 * u && x < L.t.x + L.t.w + 3 * u || L.safeL && x < 36 * u && y > H - 40 * u;
     const spot = lo => { for (let i = 0; i < 30; i++) { const x = R() * W, y = R() * H, d = Math.hypot((x / W - .5) * 2, (y / H - .45) * 2); if (d > lo && !tranh(x, y)) return [x, y] } return L.kin ? [L.p.x + (R() < .5 ? .05 : .95) * L.p.w, L.p.y + R() * L.p.h] : [R() * W * .1, R() * H * .5] };
-    if (id === 'dao' || id === 'mai') for (let i = 0; i < n * 9; i++) { const [x, y] = spot(.62); R() < .18 ? flower(c, x, y, (1.6 + R() * 1.6) * u, id, R() * TAU) : petal(c, x, y, (.9 + R() * 1.3) * u, id, R() * TAU, .4 + R() * .5) }
+    if (id === 'tim') for (let i = 0; i < n * 6; i++) { const [x, y] = spot(.68); V.oTim(c, x, y, (1 + R() * 1.6) * u, (R() - .5) * .9, ['#e8203f', '#ff6d8c', '#ffb3c4'][i % 3]) }
+    if (id === 'dao' || id === 'mai' || id === 'hong') for (let i = 0; i < n * 9; i++) { const [x, y] = spot(.62); R() < .18 ? id === 'hong' ? V.oHong(c, x, y, (1.5 + R()) * u, R() * TAU) : flower(c, x, y, (1.6 + R() * 1.6) * u, id, R() * TAU) : petal(c, x, y, (.9 + R() * 1.3) * u, id, R() * TAU, .4 + R() * .5) }
     if (id === 'phaohoa') for (let i = 0; i < n * 1.4; i++) { const l = i % 2, x = (l ? .82 + R() * .16 : .02 + R() * .16) * W, y = (.02 + R() * .22) * H; firework(c, x, y, (4 + R() * 7) * u, ['#ffc84a', '#ff6d9e', '#7fe3ff', '#ff9a5c', '#c9ff7a'][i % 5], seed + i) }
     if (id === 'loc') for (let i = 0; i < n * 4; i++) { const [x, y] = spot(.8); i % 3 ? coin(c, x, y, (1.6 + R() * 1.4) * u, R() * TAU, .4 + R() * .6) : lixi(c, x, y, (3.6 + R() * 2) * u, (R() - .5) * 1.4) }
     if (id === 'lapanh') { c.save(); for (let i = 0; i < n * 9; i++) { const [x, y] = spot(.6), r = (1 + R() * 3) * u; if (i % 3) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#ffd257cc'); g.addColorStop(1, '#ffc84a00'); dot(c, x, y, r, g) } else { c.fillStyle = '#ffd866'; c.shadowColor = '#e08a00'; c.shadowBlur = r * .3; c.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? r * .13 : r, a = k * TAU / 8; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) } c.fill() } } c.restore() }
@@ -213,7 +222,7 @@ const Ve = (() => {
   function photo(c, s, p) {
     const im = s.photo, q = s.rot % 2, iw = q ? im.height : im.width, ih = q ? im.width : im.height;
     const k = Math.max(p.w / iw, p.h / ih) * s.zoom, dx = (iw * k - p.w) / 2 * s.px, dy = (ih * k - p.h) / 2 * s.py;
-    c.save(); box(c, p.x, p.y, p.w, p.h, p.r || 0); c.clip(); c.translate(p.x + p.w / 2 + dx, p.y + p.h / 2 + dy); c.rotate(s.rot * Math.PI / 2);
+    c.save(); p.tim ? V.timPath(c, p) : box(c, p.x, p.y, p.w, p.h, p.r || 0); c.clip(); c.translate(p.x + p.w / 2 + dx, p.y + p.h / 2 + dy); c.rotate(s.rot * Math.PI / 2);
     c.imageSmoothingQuality = 'high'; c.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); c.restore();
     return { sx: (iw * k - p.w) / 2, sy: (ih * k - p.h) / 2 };
   }
@@ -227,18 +236,28 @@ const Ve = (() => {
       const bw = Math.max(x1 - x0, .02), bh = Math.max(y1 - y0, .02), k = Math.min(maxW / bw, 13 * u * g.co / bh, 42 * u * g.co / bw); w = bw * k; h = bh * k;
       paint = () => { c.lineWidth = .75 * u * Math.sqrt(g.co); c.lineCap = c.lineJoin = 'round'; for (const n of g.net) { c.beginPath(); n.forEach((q, i) => { const X = (q[0] - x0) * k, Y = (q[1] - y0) * k; if (!i) { c.moveTo(X, Y); c.lineTo(X + .01, Y) } else { const o = n[i - 1], OX = (o[0] - x0) * k, OY = (o[1] - y0) * k; c.quadraticCurveTo(OX, OY, (X + OX) / 2, (Y + OY) / 2) } }); c.stroke() } };
     } else {
-      let px = 10.5 * u * g.co; const t = g.ten.trim(); setFont(c, g.font, px); let tw = c.measureText(t).width; if (tw > maxW) { px *= maxW / tw; setFont(c, g.font, px); tw = c.measureText(t).width }
+      let px = 10.5 * u * g.co; const f = phong(g.font), t = tx(f, g.ten.trim()); setFont(c, f, px); let tw = c.measureText(t).width; if (tw > maxW) { px *= maxW / tw; setFont(c, f, px); tw = c.measureText(t).width }
       w = tw + px * .3; h = px * 1.25;
-      paint = () => { c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(t, px * .1, px * .85); // nét lượn dưới tên
+      paint = () => { setFont(c, f, px); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(t, px * .1, px * .85); // nét lượn dưới tên
         c.lineWidth = px * .035; c.lineCap = 'round'; c.beginPath(); c.moveTo(w * .04, px * 1.14); c.bezierCurveTo(w * .35, px * .98, w * .7, px * 1.02, w * 1.0, px * .96); c.bezierCurveTo(w * .86, px * 1.06, w * .62, px * 1.08, w * .5, px * 1.2); c.stroke() };
     }
     const bottom = Math.min(p.y + p.h, L.sb || Infinity) - (L.safe || 0), left = g.goc[1] === 't';
-    const corner = Array.isArray(p.r) ? p.r[0] * .32 : 0;
+    const corner = L.goc || (Array.isArray(p.r) ? p.r[0] * .32 : 0);
     const x = left ? p.x + m + (g.goc[0] === 't' ? corner : (L.safeL || 0)) : p.x + p.w - m - w - (g.goc[0] === 't' ? corner : 0), y = g.goc[0] === 't' ? p.y + m + corner : bottom - m - h;
     at(c, x + w / 2, y + h / 2, -.06, () => { c.translate(-w / 2, -h / 2); c.fillStyle = c.strokeStyle = ink; c.shadowColor = g.mau === 'do' ? '#ffffffee' : '#3a0008cc'; c.shadowBlur = 1.3 * u; c.shadowOffsetY = .2 * u; paint(); if (g.mau === 'do') paint() });
   }
 
+  /* viền đỏ cành đào mai bọc ngoài cả khung */
   function draw(cv, s) {
+    if (!s.vien) return veTrong(cv, s);
+    const W = cv.width, H = cv.height, u = Math.min(W, H) / 100, m = 7.5 * u, o = document.createElement('canvas'); o.width = Math.round(W - 2 * m); o.height = Math.round(H - 2 * m);
+    const slack = veTrong(o, s), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); fill(c, W, H, lin(c, 0, 0, 0, H, '#c8171c', '#b01118'));
+    branch(c, W + u, -u, 2.35, 62 * u, 'dao', 21); branch(c, -u, H - 3 * u, -.75, 56 * u, 'mai', 12);
+    c.save(); c.shadowColor = '#4a0005aa'; c.shadowBlur = 3 * u; c.shadowOffsetY = u; c.drawImage(o, m, m); c.restore();
+    for (const [x, y, r, k, a] of [[W - 6 * u, 7 * u, 5.4, 'dao', .2], [W - 14.5 * u, 5 * u, 3.8, 'dao', .9], [W - 5 * u, 16 * u, 3.6, 'dao', .5], [W - 21 * u, 4.4 * u, 2.4, 'dao', .1], [6 * u, H - 7 * u, 5.4, 'mai', .3], [14.5 * u, H - 5 * u, 3.8, 'mai', .7], [5 * u, H - 16 * u, 3.6, 'mai', 0], [21 * u, H - 4.4 * u, 2.4, 'mai', .5]]) flower(c, x, y, r * u, k, a);
+    return slack;
+  }
+  function veTrong(cv, s) {
     const W = cv.width, H = cv.height, c = cv.getContext('2d'), u = Math.min(W, H) / 100, k = KHUNG.find(x => x.id === s.khung) || KHUNG[0], L = k.lay(W, H, u);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
     c.save(); k.bg(c, W, H, u); c.restore();
@@ -288,5 +307,6 @@ const Ve = (() => {
     at(c, 770, 1290, .16, () => { c.fillStyle = '#20252e'; box(c, -62, -125, 124, 250, 24); c.fill(); c.fillStyle = lin(c, 0, -110, 0, 110, '#7fd8f2', '#ffd0dc'); box(c, -52, -114, 104, 228, 16); c.fill(); flower(c, 0, 0, 34, 'dao', .2) }); dot(c, 715, 1360, 38, '#ffe0c8');
     return cv;
   }
-  return { KHUNG, FX, draw, tone, mau, branch, rng };
+  const V = { KHUNG, FX, draw, tone, mau, branch, rng, tx, phong, od: false, cong: { TAU, at, dot, box, lin, rng, flower, petal, branch, lantern, firework, coin, lixi, waves, goat, thuPhap } };
+  return V;
 })();

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Ảnh Tết lấy liền</title>
-<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Người dùng chọn ảnh, chọn khung và hiệu ứng Tết, nhận câu chúc Claude viết theo nội dung ảnh, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ từ A6 đến A4, 300 dpi. Có kho ảnh xem trên nhiều thiết bị và ghép nhiều ảnh lên trang A4 thành PDF. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
+<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Có 50 mẫu Tết, Valentine và chúc ông bà; Claude xem ảnh để chọn mẫu và viết câu chúc. Người dùng có thể làm mịn da mặt, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ từ A6 đến A4, 300 dpi. Có kho ảnh xem trên nhiều thiết bị và ghép nhiều ảnh lên trang A4 thành PDF. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Imperial+Script&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap">
 <style>
+@font-face{font-family:"TMC Ong Do";src:url(ongdo.woff) format("woff");font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#2a0b10);--ink:light-dark(#35090f,#ffeceb);--soft:light-dark(#7d4a4f,#e3b3b1);--field:light-dark(#fff0f0,#43161c);--line:light-dark(#efc9ca,#6d2c33);--red:#bf151b;--gold:#ffcf45;--on:light-dark(#bf151b,#ffcf45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -92,18 +93,25 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
     <div class="row"><label class="btn main g">Chọn ảnh<input type="file" id="chon" accept="image/*"></label><label class="btn g" id="chupL">Chụp ngay<input type="file" id="chup" accept="image/*" capture="environment"></label></div>
     <p class="s">Có thể kéo thả hoặc dán ảnh vào trang. Kéo trên ảnh xem trước để canh vị trí.</p>
     <div class="row pick" id="mauAnh" role="group" aria-label="Màu ảnh"></div>
+    <p style="margin-bottom:6px;font-weight:600;font-size:14px">Mịn da mặt</p>
+    <div class="row pick" id="da" role="group" aria-label="Mức mịn da mặt"></div>
+    <p class="s" id="daMsg" role="status"></p>
     <label class="f">Độ sáng<input type="range" id="sang" min="-30" max="30" step="2" value="0"></label>
   </section>
   <section>
     <h2>Khung và hiệu ứng</h2>
-    <div id="khung" role="group" aria-label="Khung Tết"></div>
+    <label class="ck"><input type="checkbox" id="tuKhung">Claude tự chọn mẫu hợp với ảnh</label>
+    <div class="row pick" id="nhom" role="group" aria-label="Nhóm mẫu"></div>
+    <div id="khung" role="group" aria-label="Mẫu khung"></div>
+    <label class="ck"><input type="checkbox" id="vien">Viền đỏ cành đào, cành mai bọc ngoài ảnh</label>
+    <p class="s" style="margin:6px 0">Hiệu ứng</p>
     <div class="row pick" id="fx" role="group" aria-label="Hiệu ứng"></div>
     <div class="row" id="fxRow"><label class="f g" style="margin:0">Nhiều hay ít<input type="range" id="fxN" min="1" max="6" step="1" value="3"></label><button type="button" id="rac" style="align-self:end">Rải lại</button></div>
   </section>
   <section>
     <h2>Câu chúc</h2>
-    <div id="ai"><p id="aiMsg">Chọn ảnh của khách, Claude sẽ xem ảnh và viết câu chúc hợp với người trong ảnh.</p>
-      <div id="aiCtl"><label class="ck"><input type="checkbox" id="aiOn" checked>Gửi ảnh cho Claude để viết câu chúc</label>
+    <div id="ai"><p id="aiMsg">Chọn ảnh của khách, Claude sẽ xem ảnh, chọn mẫu và viết câu chúc phù hợp.</p>
+      <div id="aiCtl"><label class="ck"><input type="checkbox" id="aiOn" checked>Gửi ảnh cho Claude để chọn mẫu và viết câu chúc</label>
       <label class="f">Muốn nhắc tới điều gì? (không bắt buộc)<input type="text" id="nhac" maxlength="120" placeholder="Ví dụ: vừa cưới, mua điện thoại tặng mẹ" autocomplete="off"></label>
       <button type="button" id="viet" disabled>Viết câu khác</button></div></div>
     <div class="row pick" id="dip" role="group" aria-label="Ai trong ảnh"></div>
@@ -157,7 +165,10 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
 <dialog id="hoi"><h2>Bắt đầu khách mới?</h2><p>Ảnh, câu chúc và chữ ký hiện tại sẽ bị xóa khỏi trang. Khung và khổ in được giữ lại.</p><div class="row"><button type="button" class="main" id="co1">Xóa và bắt đầu</button><button type="button" id="ko">Quay lại</button></div></dialog>
 <div id="print"></div>
 <style id="page"></style>
+<script src="vni.js"></script>
 <script src="ve.js"></script>
+<script src="mau.js"></script>
+<script src="mat.js"></script>
 <script src="app.js"></script>
 <script src="kho.js"></script>
 </body>

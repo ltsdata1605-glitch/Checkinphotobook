@@ -176,7 +176,7 @@ const Ve = (() => {
         const h = H - 14 * u, v = (x, s) => { banner(x, 7 * u, 12 * u, h); s.split(' ').forEach((t, i) => { let px = 4.8 * u; setFont(c, { n: 'Charm', w: 700 }, px); px *= Math.min(1, 8.4 * u / c.measureText(t).width); setFont(c, { n: 'Charm', w: 700 }, px); c.fillStyle = '#ffe08a'; c.fillText(t, x + 6 * u, 7 * u + h * (i + .5) / 4) }); for (let i = 1; i < 4; i++) flower(c, x + 6 * u, 7 * u + h * i / 4, 1.9 * u, 'mai', i) };
         v(3.5 * u, 'Tân niên hạnh phúc'); v(W - 15.5 * u, 'Xuân nhật bình an') } },
     { id: 'banhchung', ten: 'Bánh chưng', chu: '#fff3cf', phu: '#d9ecb0', fx: 'khong',
-      lay(W, H, u) { const L = base(W, H, u, 9, cap(W, H) + 1); L.t.h -= 1 * u; return L },
+      lay(W, H, u) { const L = base(W, H, u, 9, cap(W, H) + 1); L.t.h -= 3 * u; L.f.y -= 2.1 * u; return L },
       bg(c, W, H, u) {
         fill(c, W, H, lin(c, 0, 0, W, H, '#3f7d2c', '#2b5f22'));
         c.fillStyle = '#4c8f33'; c.beginPath(); c.moveTo(0, 0); c.lineTo(W * .62, 0); c.lineTo(0, H * .55); c.fill(); c.fillStyle = '#356e27'; c.beginPath(); c.moveTo(W, H); c.lineTo(W * .3, H); c.lineTo(W, H * .5); c.fill();
@@ -246,8 +246,10 @@ const Ve = (() => {
     c.save(); k.over(c, W, H, u, L); c.restore();
     effect(c, W, H, u, L, s.fx === 'theo' ? k.fx : s.fx, s.fxN, s.seed);
     sign(c, s, L, W, H, u);
+    const cuoi = s.cuoi.trim(), hai = cuoi.includes('\n');
+    if (hai) L.t.h -= 1.6 * u;
     fitText(c, s.chuc, s.fontChuc, L.t, k.chu, { shadow: k.full ? '#5a0008aa' : 0 });
-    if (s.cuoi.trim()) fitText(c, s.cuoi.replace(/\n/g, ' '), { n: 'Be Vietnam Pro', w: 600 }, { x: L.f.x - L.t.w / 2, y: L.f.y - 2.6 * u, w: L.t.w, h: 5.2 * u, max: 3.1 * u }, k.phu);
+    if (cuoi) fitText(c, cuoi, { n: 'Be Vietnam Pro', w: 600 }, { x: L.f.x - L.t.w / 2, y: L.f.y - (hai ? 4 : 2.6) * u, w: L.t.w, h: (hai ? 6.6 : 5.2) * u, max: (hai ? 2.55 : 3.1) * u }, k.phu);
     return slack;
   }
 

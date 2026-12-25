@@ -1,6 +1,7 @@
 {
   const $ = i => document.getElementById(i);
-  const CUOI = 'Điện máy XANH · Xuân Đinh Mùi 2027';
+  const CUOI_CU = 'Điện máy XANH · Xuân Đinh Mùi 2027';
+  const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\n(Đối diện siêu thị Co.opmart Sóc Trăng)';
   const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại']];
   const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700]];
   const KHO = { '10x15': ['10 × 15 cm', 1200, 1800, 101.6, 152.4], '13x18': ['13 × 18 cm', 1500, 2100, 127, 177.8], A4: ['A4', 2480, 3508, 210, 297] };
@@ -191,6 +192,7 @@ Chỉ trả về JSON dạng {"thay":"mô tả ảnh dưới 12 từ","chuc":[".
     try { const l = JSON.parse(localStorage.getItem('anhtet') || '{}'); for (const k of GIU) if (k in l) st[k] = l[k] } catch { }
     if (d?.st) for (const k of GIU) if (k in d.st) st[k] = d.st[k];
     if (!KHO[st.kho]) st.kho = '10x15';
+    if (st.cuoi === CUOI_CU) st.cuoi = CUOI; // máy đã lưu tên cũ
     goc = Ve.mau(); veGoi(); mauMoi(); doi({}, true);
   }
   const hot = window.claude?.hot;

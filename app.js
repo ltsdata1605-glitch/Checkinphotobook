@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.2';
+  const PHIEN = '2.2.1';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -348,7 +348,7 @@ const App = {}; // phần dùng chung cho tienich.js
     const mt = () => new DOMMatrix().translate(x, y).scale(k).rotate(S().rot * 90).translate(-cv.width / 2, -cv.height / 2), dat = () => { const r = san.getBoundingClientRect(), q = S().rot % 2, w = (q ? cv.height : cv.width) * k / 2, h = (q ? cv.width : cv.height) * k / 2; x = kep(x, Math.min(r.width / 2, r.width - w), Math.max(r.width / 2, w)); y = kep(y, Math.min(r.height / 2, r.height - h), Math.max(r.height / 2, h)); cv.style.transform = mt().toString() };
     const veC = () => { const o = Dep.lam(nen, [], { cham: S().cham }); cv.getContext('2d').drawImage(o, 0, 0); bo(o); $('cLui').disabled = !S().cham.length };
     $('moCham').onclick = async () => {
-      if (!vua) return; const a = A(); nen = Dep.lam(vua, [], { mun: a.st.dep.mun && a.mat?.length ? a.mun : [] }); cv.width = vua.width; cv.height = vua.height; $('dCham').showModal(); veC(); const r = san.getBoundingClientRect(), q = a.st.rot % 2, W = q ? cv.height : cv.width, H = q ? cv.width : cv.height; k = S0 = Math.min(r.width / W, r.height / H); x = r.width / 2; y = r.height / 2;
+      if (!vua) return; const a = A(); a.st.cham = a.st.cham.filter(q => q[2] > 0); nen = Dep.lam(vua, [], { mun: a.st.dep.mun && a.mat?.length ? a.mun : [] }); cv.width = vua.width; cv.height = vua.height; $('dCham').showModal(); veC(); const r = san.getBoundingClientRect(), q = a.st.rot % 2, W = q ? cv.height : cv.width, H = q ? cv.width : cv.height; k = S0 = Math.min(r.width / W, r.height / H); x = r.width / 2; y = r.height / 2;
       const f = [...(a.mat || [])].sort((m, n) => Math.abs(n[16][0] - n[0][0]) - Math.abs(m[16][0] - m[0][0]))[0]; if (f) { const X = f[30][0] * cv.width, Y = f[30][1] * cv.height, fw = Math.hypot((f[16][0] - f[0][0]) * cv.width, (f[16][1] - f[0][1]) * cv.height); k = kep(r.width * .62 / fw, S0, S0 * 6); const p = mt().transformPoint(new DOMPoint(X, Y)); x += r.width / 2 - p.x; y += r.height / 2 - p.y } dat();
     };
     san.onpointerdown = e => { san.setPointerCapture(e.pointerId); tay.set(e.pointerId, [e.clientX, e.clientY]); if (tay.size === 1) di = 0; else di = 99; chum = null };

@@ -138,7 +138,7 @@ const Dep = (() => {
   /* o: {min, sang, tham: 0..100, mun: danh sách chấm tự tìm, cham: chấm nhân viên bấm} */
   function lam(src, mat, o) {
     const W = src.width, H = src.height, r = document.createElement('canvas'); r.width = W; r.height = H; const c = r.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
-    for (const q of [...(o.mun || []), ...(o.cham || [])]) xoa(c, W, H, q[0] * W, q[1] * H, q[2] * W);
+    for (const q of [...(o.mun || []), ...(o.cham || [])]) if (q[2] > 0) xoa(c, W, H, q[0] * W, q[1] * H, q[2] * W);
     if (o.min || o.sang || o.tham) for (const p of mat) matTo(c, p.map(q => [q[0] * W, q[1] * H]), W, H, o);
     return r;
   }

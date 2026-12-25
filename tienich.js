@@ -153,7 +153,7 @@
   App.vaoCho = async (l, b, msg) => { if (!l?.length) return; b.disabled = true; try { await themCho(l); msg(`Đã để vào hàng chờ. ${tomTat()}`) } catch { msg('Chưa lưu được. Kiểm tra dung lượng trống của điện thoại.') } b.disabled = false };
   App.veCho = async () => { try { H = await Kho.dsCho() } catch { H = [] } demH() }; App.demCho = id => H.filter(x => x.khach === id).length;
   function veH() {
-    $('cTrong').hidden = H.length > 0; $('cCo').hidden = !H.length; $('cIn').parentElement.hidden = !H.length; demH(); if (!H.length) { hSan = null; $('cMsg').textContent = ''; return }
+    $('cTrong').hidden = H.length > 0; $('cNoi').hidden = !H.length; $('cIn').parentElement.hidden = !H.length; demH(); if (!H.length) { hSan = null; $('cMsg').textContent = ''; return }
     const t = hXep = xep(dsXep()), cu = $('cTo').scrollLeft; $('cTo').replaceChildren(...t.trang.map((tr, i) => { const b = nut('', () => { hTat.has(i) ? hTat.delete(i) : hTat.add(i); veH() }, !hTat.has(i)), d = document.createElement('span'); d.className = 'to4'; d.append(...tr.map(q => Xuat.oAnh(q, urlH(q.x), t.giay))); b.append(d, `Tờ ${i + 1} · ${hTat.has(i) ? 'chưa in' : tr.length + ' tấm'}`); return b })); $('cTo').scrollLeft = cu;
     let con = 0; const [w, h] = Ghep.mm('10x15'); while (con < 3 && xep([...dsXep(), ...Array.from({ length: con + 1 }, () => ({ x: 0, w, h }))]).trang.length === t.trang.length) con++;
     $('cGoiY').textContent = (con ? `Còn chỗ cho ${con} ảnh 10 × 15 nữa. ` : 'Các tờ đã gần kín. ') + (t.trang.length > 1 ? 'Bấm vào một tờ để bỏ qua, chưa in lần này.' : '');

@@ -103,3 +103,4 @@ dialog .nut{width:100%;margin-top:8px}dialog h2{margin-bottom:6px}#dLuu p{margin
 #hai{grid-template-columns:repeat(3,1fr);gap:8px}#hai .nut{flex-direction:column;gap:3px;font-size:14px;padding:10px 2px;min-height:68px}
 #kNhom{margin:0}@media(max-height:620px){#biaMau{height:24vh;margin:2px 0 4px}#trong{gap:8px}#trong p{margin-bottom:2px}#hai .nut{min-height:58px;padding-block:6px}}
 :is(#dLich,#dThiep,#dGhep,#dThe,#dTranh) .chan :is(#gXong,#eXong,#tXong,#pXong)>.nut{margin-top:8px}
+@media(min-width:820px),(orientation:landscape) and (max-height:520px){#dThiep:has(#tTrang[hidden]) #tSan{grid-row:2/5}}

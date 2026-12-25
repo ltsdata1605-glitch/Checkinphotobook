@@ -2,7 +2,7 @@
   const $ = i => document.getElementById(i);
   const CUOI_CU = 'Điện máy XANH · Xuân Đinh Mùi 2027';
   const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\n(Đối diện siêu thị Co.opmart Sóc Trăng)';
-  const TP = [['TP Thien An', 400, 'Thiên An'], ['TP Cong Thuy 20', 400, 'Công Thủy 20'], ['TP Cong Thuy 21', 400, 'Công Thủy 21'], ['TP Cong Thuy 22', 400, 'Công Thủy 22'], ['TP Cong Thuy 29', 400, 'Công Thủy 29'], ['TP Cong Thuy 33', 400, 'Công Thủy 33'], ['TP Thanh Cong', 400, 'Thành Công'], ['TP Xuan', 400, 'Thư pháp Xuân']];
+  const TP = [['TP Thien An', 400, 'Thiên An'], ['TP Cong Thuy 21', 400, 'Công Thủy 21'], ['TP Cong Thuy 22', 400, 'Công Thủy 22'], ['TP Cong Thuy 33', 400, 'Công Thủy 33'], ['TP Thanh Cong', 400, 'Thành Công'], ['TP Xuan', 400, 'Thư pháp Xuân']];
   const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại'], ['TMC Ong Do', 400, 'Thư pháp ông đồ', 1], ...TP];
   const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700], ['TMC Ong Do', 400, 'Ông đồ', 1], ...TP];
   const KHO = { '10x15': ['10 × 15 cm', 1200, 1800, 101.6, 152.4], '13x18': ['13 × 18 cm', 1500, 2100, 127, 177.8], A6: ['A6', 1240, 1748, 105, 148], A5: ['A5', 1748, 2480, 148, 210], A4: ['A4', 2480, 3508, 210, 297] };
@@ -19,7 +19,7 @@
   const nhomCua = id => Ve.KHUNG.find(k => k.id === id)?.nhom || 'tet', dipCua = id => ({ valentine: 'valentine', ongba: 'ongba' })[nhomCua(id)] || 'tet';
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const GIU = ['khung', 'fx', 'fxN', 'mau', 'fontChuc', 'cuoi', 'kho', 'ngang', 'fKy', 'mauKy', 'goc', 'co', 'aiOn', 'vien', 'da', 'tuKhung', 'v'];
-  const st = { v: 2, vien: true, da: 'khong', tuKhung: true, khung: 'mai', fx: 'theo', fxN: 3, seed: 1, mau: 'sang', sang: 0, zoom: 1, px: 0, py: 0, rot: 0, dip: 'giadinh', chuc: CHUC.giadinh[1][0], fontChuc: OD, cuoi: CUOI, kieu: 'go', ten: 'Gia đình Minh Anh', fKy: 0, net: [], goc: 'br', mauKy: 'trang', co: 1, kho: '10x15', ngang: false, aiOn: true };
+  const st = { v: 3, vien: true, da: 'khong', tuKhung: true, khung: 'mai', fx: 'theo', fxN: 3, seed: 1, mau: 'sang', sang: 0, zoom: 1, px: 0, py: 0, rot: 0, dip: 'giadinh', chuc: CHUC.giadinh[1][0], fontChuc: OD, cuoi: CUOI, kieu: 'go', ten: 'Gia đình Minh Anh', fKy: 0, net: [], goc: 'br', mauKy: 'trang', co: 1, kho: '10x15', ngang: false, aiOn: true };
   let goc = null, xuly = null, mau = true, ds = CHUC.giadinh[1], sample = null, downloads = null, lan = 0, ctl = null, slack = { sx: 1, sy: 1 }, blobAnh = null;
 
   const ptr = () => { const f = F_CHUC[st.fontChuc] || F_CHUC[0], k = F_KY[st.fKy] || F_KY[0]; return { ...st, photo: xuly, fontChuc: { n: f[0], w: f[1], vni: f[3] }, sign: { kieu: st.kieu, ten: st.ten, font: { n: k[0], w: k[1], vni: k[3] }, net: st.net, goc: st.goc, mau: st.mauKy, co: st.co } } };
@@ -168,7 +168,7 @@
     try {
       const r = await sample.json(`Đây là ảnh khách chụp check-in tại cửa hàng điện máy dịp Tết Đinh Mùi 2027 (năm con Dê), sẽ được in ra tặng khách. Hãy nhìn ảnh: có bao nhiêu người, lớn hay nhỏ, tư thế, nụ cười, trang phục, đồ cầm trên tay, khung cảnh. ${chonMau ? `
 Bước 1, chọn dịp: "tet" (mặc định); "ongba" nếu trong ảnh rõ ràng có người lớn tuổi, hoặc người dùng nhắc tới ông bà; "valentine" chỉ khi hai người có cử chỉ tình cảm lứa đôi rất rõ, hoặc người dùng nhắc tới người yêu, vợ chồng, Valentine. Không chắc thì chọn "tet".
-Bước 2, chọn 4 mẫu khung thuộc dịp đó, hợp với màu áo, khung cảnh, số người và không khí ảnh, hợp nhất đứng đầu. Ảnh đông người tránh mẫu khungtim, tiaxuan, maylanh, muiten. Dịp "tet" ưu tiên nhóm do. Danh sách mẫu (mã: tên):
+Bước 2, chọn 4 mẫu khung thuộc dịp đó, hợp với màu áo, khung cảnh, số người và không khí ảnh, hợp nhất đứng đầu. Ảnh đông người tránh mẫu khungtim, timdoi, tiaxuan, maylanh, muiten, gaubong, namson. Dịp "tet" ưu tiên nhóm do. Danh sách mẫu (mã: tên):
 ${NHOM.slice(1).map(([n]) => `[${n === 'do' || n === 'tet' ? 'tet, nhóm ' + n : n}] ` + Ve.KHUNG.filter(k => k.nhom === n).map(k => `${k.id}: ${k.ten}`).join('; ')).join('\n')}
 Bước 3: viết` : 'Viết'} 4 câu chúc tiếng Việt khác hẳn nhau để in lên ảnh, đúng dịp ${dipNay ? { tet: 'Tết Nguyên đán', valentine: 'Valentine (lời yêu thương, không chúc Tết)', ongba: 'Tết, kính chúc ông bà cha mẹ (kính trọng, chúc sức khỏe, sum vầy)' }[dipNay] : 'đã chọn (valentine: lời yêu thương, không chúc Tết; ongba: kính chúc ông bà cha mẹ)'}.
 Yêu cầu:
@@ -251,7 +251,8 @@ Chỉ trả về JSON dạng {"thay":"mô tả ảnh dưới 12 từ",${chonMau 
     if (d?.st) for (const k of GIU) if (k in d.st) st[k] = d.st[k];
     if (!KHO[st.kho]) st.kho = '10x15'; if (!Ve.KHUNG.some(k => k.id === st.khung)) st.khung = 'mai';
     try { if (!JSON.parse(localStorage.getItem('anhtet') || '{}').v && st.fontChuc === 0) st.fontChuc = OD } catch { } // máy đã dùng bản trước: chuyển sang phông ông đồ
-    st.v = 2; xemNhom(nhomCua(st.khung));
+    if (st.v === 2) for (const k of ['fontChuc', 'fKy']) { const i = +st[k]; st[k] = i === 8 || i === 11 ? (k === 'fKy' ? 0 : OD) : i > 11 ? i - 2 : i > 8 ? i - 1 : i } // đã gỡ hai phông Công Thủy 20 và 29
+    st.v = 3; xemNhom(nhomCua(st.khung));
     if (st.cuoi === CUOI_CU) st.cuoi = CUOI; // máy đã lưu tên cũ
     goc = Ve.mau(); veGoi(); mauMoi(); doi({}, true);
   }

@@ -22,6 +22,10 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 `lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Mẫu cổ truyền ở `MAU`, 50 mẫu hiện đại ở `lichmoi.js` (mỗi mẫu một dòng trong `DS`).
 
+## Thiệp tặng quà
+
+`thiep.js` chứa lời chúc (`CHUC`, theo dịp và cách xưng hô), tiêu đề và 50 mẫu thiệp (`DS`). Thiệp gấp đôi in một mặt trên A4 rồi gấp hai lần.
+
 ## Ảnh nét cao
 
 `xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.

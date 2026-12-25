@@ -39,6 +39,7 @@
 <symbol id="i-dat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.800v.2"/></symbol>
 <symbol id="i-lai" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10A7.300 7.300 0 1 1 4.800 14"/></symbol>
 <symbol id="i-lich" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.5 9.800h17M8 3v4M16 3v4M8 13.500h.1M12 13.500h.1M16 13.500h.1M8 17h.1M12 17h.1"/></symbol>
+<symbol id="i-qua" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6 7 4.600 7 2.500 11 2.500 12 7.500c1-5 5-5 5-2.900 0 1.400-2 2.900-5 2.900"/></symbol>
 <symbol id="i-dau" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
 <symbol id="i-dong" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </defs></svg>
@@ -58,7 +59,7 @@
       <p>Chọn một hoặc nhiều ảnh. App tự chọn mẫu, viết lời chúc và làm đẹp.</p>
       <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
       <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
-      <label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch 2027<input type="file" id="tepLich" accept="image/*" multiple></label>
+      <div class="doi" id="hai"><label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch<input type="file" id="tepLich" accept="image/*" multiple></label><button type="button" class="nut phu" id="moThiep"><svg><use href="#i-qua"/></svg>Làm thiệp</button></div>
       <button type="button" class="chu" id="nhacCai" hidden>Thêm app vào màn hình chính</button>
     </div>
     <canvas id="cv" hidden aria-label="Ảnh xem trước. Kéo để dời ảnh, chụm hai ngón để phóng."></canvas>
@@ -129,6 +130,7 @@
       <button type="button" role="tab" data-t="ky"><svg><use href="#i-ky"/></svg>Chữ ký</button>
       <button type="button" role="tab" data-t="chinh"><svg><use href="#i-chinh"/></svg>Tùy chỉnh</button>
       <button type="button" data-t="lich"><svg><use href="#i-lich"/></svg>Lịch</button>
+      <button type="button" data-t="thiep"><svg><use href="#i-qua"/></svg>Thiệp</button>
     </nav>
   </div>
 </div>
@@ -159,6 +161,24 @@
     <div class="nhomO" id="lInO"><div class="dong" id="lPhamO"><span>Trang in</span><div class="doan" id="lPham" role="group" aria-label="Trang in"></div></div><div class="dong"><span>Số bộ</span><div class="buocSo"><button type="button" id="lBot" aria-label="Bớt một bộ">−</button><b id="lSo">1</b><button type="button" id="lThem" aria-label="Thêm một bộ">+</button></div></div></div>
   </div>
   <div class="chan"><p id="lMsg" role="status"></p><button type="button" class="nut chinh" id="lTao">Tạo bản in nét cao</button><div class="doi" id="lXong" hidden><button type="button" class="nut phu" id="lLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh lịch</button><button type="button" class="nut chinh" id="lIn"><svg><use href="#i-in"/></svg>In</button></div></div>
+</dialog>
+
+<dialog id="dThiep" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Thiệp tặng quà</h2><button type="button" class="chu" id="tDatLai">Thiệp mới</button></div>
+  <div id="tSan"><canvas id="tCv" aria-label="Thiệp xem trước"></canvas></div>
+  <div class="cuon" id="tTrang" role="group" aria-label="Trang thiệp"></div>
+  <div class="than">
+    <h3>Dịp tặng</h3><div class="hang cuon" id="tDip" role="group" aria-label="Dịp tặng"></div>
+    <h3>Mẫu thiệp</h3><div class="cuon" id="tMau" role="group" aria-label="Mẫu thiệp"></div>
+    <h3>Ai tặng ai</h3><input type="text" id="tTu" maxlength="60" placeholder="Người tặng, ví dụ: Gia đình Hải Yến" autocomplete="off" aria-label="Người tặng"><textarea id="tDen" rows="2" maxlength="2400" placeholder="Người nhận, ví dụ: Anh chị Minh Hằng&#10;Nhiều người nhận thì mỗi dòng một tên" aria-label="Người nhận, mỗi dòng một tên"></textarea>
+    <p class="nhe">Để trống tên thì thiệp chừa dòng chấm để viết tay.</p>
+    <h3>Người nhận là</h3><div class="hang cuon" id="tNhan" role="group" aria-label="Người nhận là"></div>
+    <h3>Lời chúc</h3><div class="o"><textarea id="tChuc" rows="4" maxlength="260" aria-label="Lời chúc trên thiệp"></textarea><button type="button" class="nut phu" id="tDoi">Đổi câu</button></div>
+    <h3>Tiêu đề</h3><div class="hang cuon" id="tTieuC" role="group" aria-label="Tiêu đề gợi ý"></div><input type="text" id="tTieu" maxlength="40" autocomplete="off" aria-label="Tiêu đề thiệp"><input type="text" id="tPhu" maxlength="50" placeholder="Dòng nhỏ, có thể để trống" autocomplete="off" aria-label="Dòng nhỏ trên tiêu đề">
+    <h3>Kiểu chữ</h3><div class="hang cuon" id="tFont" role="group" aria-label="Kiểu chữ"></div>
+    <h3>Loại thiệp</h3><div class="hang cuon" id="tKhuon" role="group" aria-label="Loại thiệp"></div><div class="doan" id="tCo" role="group" aria-label="Cỡ thiệp"></div>
+    <div class="nhomO"><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="tLogo"></label><div class="dong"><span>Số bản mỗi tên</span><div class="buocSo"><button type="button" id="tBot" aria-label="Bớt một bản">−</button><b id="tSo">1</b><button type="button" id="tThem" aria-label="Thêm một bản">+</button></div></div></div>
+  </div>
+  <div class="chan"><p id="tMsg" role="status"></p><button type="button" class="nut chinh" id="tTao">Tạo bản in nét cao</button><div class="doi" id="tXong" hidden><button type="button" class="nut phu" id="tLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh thiệp</button><button type="button" class="nut chinh" id="tIn"><svg><use href="#i-in"/></svg>In</button></div></div>
 </dialog>
 
 <dialog id="dKhach" class="to"><div class="dau"><h2>Khách đã lưu</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
@@ -198,6 +218,7 @@
 <script src="loichuc.js"></script>
 <script src="lich.js"></script>
 <script src="lichmoi.js"></script>
+<script src="thiep.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>
 <script src="xuat.js"></script>

@@ -1,6 +1,6 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 {
-  const PHIEN = '1.3';
+  const PHIEN = '1.4';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -326,7 +326,7 @@
   $('datLai').onclick = datLai;
   let the = 'mau'; const thu = v => { $('duoi').classList.toggle('thu', v); for (const b of $('the').children) b.setAttribute('aria-expanded', !v && b.dataset.t === the) };
   function moThe(t) { the = t; for (const b of $('the').children) b.setAttribute('aria-selected', b.dataset.t === t); for (const p of document.querySelectorAll('#bang .trang')) p.hidden = p.dataset.t !== t; $('datLai').lastChild.textContent = 'Đặt lại ' + TEN_THE[t]; huyLui(); thu(false); if (t === 'mau') henKhung(); if (t === 'ky') vePad() }
-  for (const b of $('the').children) b.onclick = () => b.dataset.t === 'lich' ? moLich() : b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
+  for (const b of $('the').children) b.onclick = () => b.dataset.t === 'lich' ? moLich() : b.dataset.t === 'thiep' ? moThiep() : b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
 
   /* ---- ký tay ---- */
   { const pad = $('pad'); let ky = false; const diem = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width] };
@@ -472,6 +472,48 @@
   async function gui(s, k, msg, nhac) { if (!s?.[k]) return; if (Xuat.iOS && Xuat.chiaDuoc(s[k])) { msg(nhac); try { if (await Xuat.chia(s[k])) msg(k === 'luu' ? 'Xong.' : 'Đã gửi. Kiểm tra máy in.') } catch { msg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.') } } else if (k === 'luu') { Xuat.tai(s.luu); msg('Đã lưu vào thư mục Tải xuống.') } else { msg('Trong hộp thoại in, chọn khổ A4 và tỉ lệ 100%.'); try { await Xuat.inTrang(s.trang) } catch { msg('Chưa in được. Bấm lại lần nữa.') } } }
   $('lIn').onclick = () => gui(lSan, 'inF', t => $('lMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('lLuu').onclick = () => gui(lSan, 'luu', t => $('lMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh.');
   $('tepLich').onchange = async e => { const l = [...e.target.files]; e.target.value = ''; await nhan(l); if (ds.length) moLich() };
+
+  /* ---- thiệp tặng quà ---- */
+  const THIEP0 = { dip: 'tet', mau: 'tet0', nhan: 'anhchi', tu: '', den: '', chuc: '', tay: false, tieu: Thiep.TIEU.tet[0], phude: Thiep.PHUDE.tet, font: '', khuon: 'ngang', n: 4, so: 1, logo: true };
+  let T = { ...THIEP0 }, tXem = 0, tNg = 0, tLuot = 0, tSan = null, tRaf = 0, tVe = 0, tGhi = 0; try { const x = JSON.parse(localStorage.getItem('anhxuan-thiep')); if (x && Thiep.TIEU[x.dip] && Thiep.KHUON[x.khuon]) T = { ...T, ...x } } catch { }
+  const tNguoi = () => { const l = T.den.split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l.slice(0, 60) : [''] };
+  const oThiep = (den, xem = tXem, mau = T.mau) => ({ khuon: T.khuon, xem, mau, tieu: T.tieu, phude: T.phude, mo: Thiep.NHAN.find(x => x[0] === T.nhan)[3], den, tu: T.tu.trim(), chuc: T.chuc, logo: T.logo, font: T.font && F_CHUC.some(f => f[0] === T.font) ? phongCua(F_CHUC, T.font) : null });
+  const phongThiep = l => Promise.all([...new Set([...l.flatMap(m => [m.f, m.fn]), ...(T.font ? [[phongCua(F_CHUC, T.font).n, phongCua(F_CHUC, T.font).w]] : []), ['Be Vietnam Pro', 600], ['Be Vietnam Pro', 700], ['Be Vietnam Pro', 800], ['Charm', 700]].map(f => `${f[1]} 40px "${f[0]}"`))].map(f => document.fonts.load(f, 'Mừng Tân Gia ợửữ' + T.tieu + T.tu + T.den.slice(0, 200)).catch(() => 0)));
+  const mauT = () => Thiep.MAU.find(m => m.id === T.mau) || Thiep.MAU[0];
+  async function veThiep() { if (!$('dThiep').open) return; const me = ++tVe; await phongThiep([mauT()]); if (me !== tVe) return; const o = oThiep(tNguoi()[tNg] ?? ''), [W, H] = Thiep.co(o), r = $('tSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('tCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Thiep.ve(c, o) }
+  const henThiep = () => { cancelAnimationFrame(tRaf); tRaf = requestAnimationFrame(veThiep) };
+  let tHinh = 0; async function hinhThiep() { const me = ++tHinh; await phongThiep(Thiep.MAU.filter(m => m.dip === T.dip)); for (const b of $('tMau').children) { if (me !== tHinh || !$('dThiep').open) return; const o = oThiep(tNguoi()[0], 0, b._v), [W, H] = Thiep.co(o), c = b.firstChild; c.width = W * .32; c.height = H * .32; Thiep.ve(c, o); await cho(0) } }
+  let tHen = 0; function doiThiep(hinh) { tSan = null; tLuot++; dongThiep(); henThiep(); clearTimeout(tGhi); tGhi = setTimeout(() => { try { localStorage.setItem('anhxuan-thiep', JSON.stringify(T)) } catch { } }, 400); if (hinh) { clearTimeout(tHen); tHen = setTimeout(hinhThiep, hinh === 1 ? 60 : 900) } }
+  const nutT = (id, l, lay, dat) => { $(id).replaceChildren(...l.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b._v = v; b.onclick = () => dat(v); return b })); $(id).lay = lay };
+  const cauT = () => { T.chuc = Thiep.cau(T.dip, T.nhan); T.tay = false };
+  function dongThiep() {
+    const ng = tNguoi(), so = ng.length * T.so, to = Math.ceil(so / T.n), K = Thiep.KHUON[T.khuon]; tNg = Math.min(tNg, ng.length - 1);
+    for (const [id, v] of [['tTu', T.tu], ['tDen', T.den], ['tChuc', T.chuc], ['tTieu', T.tieu], ['tPhu', T.phude]]) if ($(id).value !== v) $(id).value = v; $('tLogo').checked = T.logo; $('tSo').textContent = T.so;
+    nutT('tCo', K[3], () => T.n, v => { T.n = v; doiThiep() }); $('tCo').hidden = K[3].length < 2; nutT('tTieuC', Thiep.TIEU[T.dip].map(t => [t, t]), () => T.tieu, v => { T.tieu = v; doiThiep(1) });
+    for (const id of ['tDip', 'tNhan', 'tFont', 'tKhuon', 'tCo', 'tTieuC']) for (const b of $(id).children) b.setAttribute('aria-pressed', b._v === $(id).lay()); for (const b of $('tMau').children) b.setAttribute('aria-pressed', b._v === T.mau);
+    const nut = (t, bat, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', bat); b.onclick = f; return b }, l = T.khuon === 'gap' ? ['Bìa', 'Bên trong', 'Tờ in A4'].map((t, i) => nut(t, tXem === i, () => { tXem = i; dongThiep(); henThiep() })) : []; if (ng.length > 1) l.push(...ng.map((t, i) => nut(t.length > 16 ? t.slice(0, 15) + '…' : t, tNg === i, () => { tNg = i; dongThiep(); henThiep() }))); $('tTrang').replaceChildren(...l); $('tTrang').hidden = !l.length;
+    if (!tSan) { $('tMsg').textContent = `${so} ${T.khuon === 'treo' ? 'thẻ' : 'thiệp'}, in trên ${to} tờ A4${T.khuon === 'gap' ? ', in một mặt' : so % T.n ? `. Tờ cuối còn trống ${T.n - so % T.n} chỗ` : ''}.`; $('tTao').hidden = false; $('tXong').hidden = true }
+  }
+  function mauThiep() { $('tMau').replaceChildren(...Thiep.MAU.filter(m => m.dip === T.dip).map(m => { const b = document.createElement('button'), c = document.createElement('canvas'), [W, H] = Thiep.co({ khuon: T.khuon, xem: 0 }); b.type = 'button'; b._v = m.id; c.width = W * .32; c.height = H * .32; b.append(c, m.ten); b.onclick = () => { T.mau = m.id; doiThiep() }; return b })); $('tMau').scrollLeft = 0 }
+  nutT('tDip', Thiep.DIP, () => T.dip, v => { if (v === T.dip) return; const cu = T.dip; T.dip = v; T.mau = v + '0'; T.tieu = Thiep.TIEU[v][0]; if (T.phude === Thiep.PHUDE[cu]) T.phude = Thiep.PHUDE[v]; if (!T.tay) cauT(); mauThiep(); doiThiep(1) });
+  nutT('tNhan', Thiep.NHAN, () => T.nhan, v => { T.nhan = v; if (!T.tay) cauT(); doiThiep(1) });
+  nutT('tKhuon', Object.entries(Thiep.KHUON).map(([k, v]) => [k, v[0]]), () => T.khuon, v => { T.khuon = v; const l = Thiep.KHUON[v][3]; if (!l.some(x => x[0] === T.n)) T.n = (l[1] || l[0])[0]; tXem = 0; mauThiep(); doiThiep(1) });
+  function phongT() { nutT('tFont', [['', 'Theo mẫu'], ...F_CHUC.map(f => [f[0], chuP(f, 'Chúc Xuân')])], () => T.font, v => { T.font = v; doiThiep(1) }); [...$('tFont').children].forEach((b, i) => { if (i) { const f = F_CHUC[i - 1]; b.style.fontFamily = `"${f[0]}","Charm",cursive`; b.style.fontWeight = f[1]; b.setAttribute('aria-label', f[2] || f[0]) } }) }
+  for (const [id, k] of [['tTu', 'tu'], ['tDen', 'den'], ['tChuc', 'chuc'], ['tTieu', 'tieu'], ['tPhu', 'phude']]) $(id).oninput = e => { T[k] = e.target.value; if (k === 'chuc') T.tay = !!T.chuc.trim(); doiThiep(2) }; $('tLogo').onchange = e => { T.logo = e.target.checked; doiThiep(2) };
+  $('tDoi').onclick = () => { cauT(); doiThiep(2) }; $('tBot').onclick = () => { T.so = Math.max(1, T.so - 1); doiThiep() }; $('tThem').onclick = () => { T.so = Math.min(50, T.so + 1); doiThiep() };
+  $('tDatLai').onclick = async () => { if (!await hoi('Làm thiệp mới?', 'Tên, lời chúc và mẫu đang chọn sẽ được xóa.', [['Làm thiệp mới', 'do', true], ['Giữ nguyên', 'phu', false]])) return; T = { ...THIEP0 }; tXem = tNg = 0; cauT(); mauThiep(); doiThiep(1); $('dThiep').querySelector('.than').scrollTop = 0 };
+  function moThiep() { if (!T.chuc) cauT(); tXem = tNg = 0; tSan = null; phongT(); mauThiep(); $('dThiep').showModal(); document.activeElement?.blur(); dongThiep(); veThiep(); hinhThiep() }
+  $('moThiep').onclick = moThiep; new ResizeObserver(henThiep).observe($('tSan')); $('dThiep').onclose = () => { tLuot++; tHinh++; tSan = null };
+  $('tTao').onclick = async () => {
+    const me = ++tLuot, thoi = () => me !== tLuot, gap = T.khuon === 'gap', ng = tNguoi(), r = [], dai = Math.round(T.khuon === 'treo' ? Xuat.K8 / 2 : Xuat.K8 / Math.sqrt(T.n)); $('tTao').hidden = true; const msg = t => $('tMsg').textContent = t;
+    try {
+      await phongThiep([mauT()]); const dung = (o, dai) => { const [W, H] = Thiep.co(o), k = dai / Math.max(W, H); return Xuat.dung(Math.round(W * k), Math.round(H * k), Math.round(Xuat.K8 / 297 * 25.4), c => Thiep.ve(c, o), thoi) }, luu = [], ten = (i, x) => `thiep-${T.dip}-${String(i + 1).padStart(2, '0')}${x}.jpg`;
+      for (const [i, t] of ng.entries()) { msg(`Đang dựng thiệp ${i + 1}/${ng.length}...`); await cho(20); if (thoi()) return; const x = await dung(oThiep(t, 2), dai); if (!x || thoi()) return; r.push(x); if (gap) for (const [j, n] of [[0, '-bia'], [1, '-trong']]) { const y = await dung(oThiep(t, j), 3840); if (!y || thoi()) return; luu.push(new File([y.b], ten(i, n), { type: 'image/jpeg' })) } else luu.push(new File([x.b], ten(i, ''), { type: 'image/jpeg' })) }
+      const trang = Xuat.xepA4(r.flatMap(x => Array(T.so).fill(x)), T.n), f = new File([await Xuat.pdf(trang)], `thiep-${T.dip}-A4.pdf`, { type: 'application/pdf' }); if (thoi()) return; tSan = { luu, inF: [f], trang };
+      msg(`Xong: ${trang.trang.length} tờ A4. ${gap ? 'Gấp đôi theo chiều ngang, mặt in ra ngoài, rồi gấp đôi lần nữa để bìa ở trước.' : T.khuon === 'treo' ? 'Cắt theo viền, bấm lỗ ở chấm tròn rồi xỏ dây.' : 'Cắt theo viền mảnh.'}`); $('tXong').hidden = false;
+    } catch { if (!thoi()) { dongThiep(); msg('Chưa dựng được. Đóng bớt app khác rồi thử lại.') } }
+  };
+  $('tIn').onclick = () => gui(tSan, 'inF', t => $('tMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('tLuu').onclick = () => gui(tSan, 'luu', t => $('tMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.');
 
   /* ---- cài đặt ---- */
   async function moCai(den) { const [k, dung] = [(await Kho.dsKhach()).length, await Kho.dung()]; $('soLuu').textContent = `${k} khách · ${(dung / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} MB`; $('dCai').showModal(); if (den) $(den).scrollIntoView({ block: 'start' }); else document.activeElement?.blur() }

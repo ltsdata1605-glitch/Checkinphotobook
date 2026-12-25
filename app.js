@@ -1,6 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
+const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.0';
+  const PHIEN = '2.1';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -18,7 +19,7 @@
   const DEP0 = { mun: true, min: 40, sang: 15, tham: 30 };
   const cai = { khung: 'mai', fx: 'theo', fxN: 3, fontChuc: 'theo', cuoi: CUOI, fKy: 'Great Vibes', goc: 'br', mauKy: 'trang', co: 1, vien: true, logo: true, logoO: 'a', logoCo: 1, mau: 'sang', dep: DEP0 };
   const GOC = structuredClone(cai);
-  const chung = { kho: '10x15', cach: 'a4', n: 4, doi: 0, claude: true, ma: '', ban: 0 };
+  const chung = { kho: '10x15', cach: 'a4', n: 4, doi: 0, claude: true, ma: '', ban: 0, bu: 100 };
   try { const l = JSON.parse(localStorage.getItem('anhxuan') || '{}'); for (const k in cai) if (k in (l.cai || {})) cai[k] = l.cai[k]; for (const k in chung) if (k in (l.chung || {})) chung[k] = l.chung[k] } catch { }
   if (!Xuat.KHO[chung.kho]) chung.kho = '10x15'; if (!Ve.KHUNG.some(k => k.id === cai.khung)) cai.khung = 'mai';
   if (chung.ban < 2) { if (cai.fontChuc === 'TP Thien An') cai.fontChuc = 'theo'; chung.ban = 2 }
@@ -142,7 +143,7 @@
           Object.assign(khach, { ten, sdt, luu: true, sua: Date.now() }); await Kho.luuKhach(khach); Kho.ben(); kq = 'luu'; veDau(); d.close(); bao(`Đã lưu ${ten || sdt}`);
         } catch { $('lLoi').textContent = 'Chưa lưu được. Kiểm tra dung lượng trống của điện thoại.' }
       };
-      $('lXoa').onclick = async () => { if (!moi && !await hoi('Xóa khách này?', `${ds.length} ảnh cùng tên và số điện thoại sẽ mất hẳn, không lấy lại được.`, [['Xóa hẳn', 'do', true], ['Giữ lại', 'phu', false]])) return; await xoaKhachNay(); kq = 'xoa'; d.close(); bao('Đã xóa khách và ảnh') };
+      $('lXoa').onclick = async () => { if (!moi && !await hoi('Xóa khách này?', `${ds.length} ảnh cùng tên và số điện thoại sẽ mất hẳn, không lấy lại được.`, [['Xóa hẳn', 'do', true], ['Giữ lại', 'phu', false]])) return; const con = App.demCho?.(khach.id); await xoaKhachNay(); kq = 'xoa'; d.close(); bao(con ? 'Đã xóa khách. Ảnh trong hàng chờ in vẫn còn.' : 'Đã xóa khách và ảnh') };
       $('lHuy').onclick = () => d.close(); d.onclose = () => ok(kq); d.showModal();
     });
   }
@@ -332,8 +333,8 @@
   }
   $('datLai').onclick = datLai;
   let the = 'mau'; const thu = v => { $('duoi').classList.toggle('thu', v); for (const b of $('the').children) b.setAttribute('aria-expanded', !v && b.dataset.t === the) };
-  function moThe(t) { the = t; for (const b of $('the').children) b.setAttribute('aria-selected', b.dataset.t === t); for (const p of document.querySelectorAll('#bang .trang')) p.hidden = p.dataset.t !== t; $('datLai').lastChild.textContent = 'Đặt lại ' + TEN_THE[t]; huyLui(); thu(false); if (t === 'mau') henKhung(); if (t === 'ky') vePad() }
-  for (const b of $('the').children) b.onclick = () => b.dataset.t === 'lich' ? moLich() : b.dataset.t === 'thiep' ? moThiep() : b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
+  function moThe(t) { the = t; for (const b of $('the').children) b.setAttribute('aria-selected', b.dataset.t === t); for (const p of document.querySelectorAll('#bang .trang')) p.hidden = p.dataset.t !== t; huyLui(); $('datLai').hidden = !TEN_THE[t]; $('datLai').lastChild.textContent = 'Đặt lại ' + TEN_THE[t]; thu(false); if (t === 'mau') henKhung(); if (t === 'ky') vePad() }
+  for (const b of $('the').children) b.onclick = () => b.dataset.t === the ? thu(!$('duoi').classList.contains('thu')) : moThe(b.dataset.t); // bấm lại thẻ đang mở để thu gọn, xem ảnh to hơn
 
   /* ---- ký tay ---- */
   { const pad = $('pad'); let ky = false; const diem = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width] };
@@ -476,7 +477,13 @@
       $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false;
     } catch { if (!thoi()) { ttLich(); $('lMsg').textContent = 'Chưa dựng được. Đóng bớt app khác hoặc chọn khổ nhỏ hơn rồi thử lại.' } }
   };
-  async function gui(s, k, msg, nhac) { if (!s?.[k]) return; if (Xuat.iOS && Xuat.chiaDuoc(s[k])) { msg(nhac); try { if (await Xuat.chia(s[k])) msg(k === 'luu' ? 'Xong.' : 'Đã gửi. Kiểm tra máy in.') } catch { msg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.') } } else if (k === 'luu') { Xuat.tai(s.luu); msg('Đã lưu vào thư mục Tải xuống.') } else { msg('Trong hộp thoại in, chọn khổ A4 và tỉ lệ 100%.'); try { await Xuat.inTrang(s.trang) } catch { msg('Chưa in được. Bấm lại lần nữa.') } } }
+  /* gửi tới bảng Chia sẻ hoặc hộp thoại in. Trả về true nếu đã gửi */
+  async function gui(s, k, msg, nhac) {
+    if (!s?.[k]) return false;
+    if (Xuat.iOS && Xuat.chiaDuoc(s[k])) { msg(nhac); try { const ok = await Xuat.chia(s[k]); if (ok) msg(k === 'luu' ? 'Xong.' : 'Đã gửi. Kiểm tra máy in.'); return ok } catch { msg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.'); return false } }
+    if (k === 'luu') { Xuat.tai(s.luu); msg('Đã lưu vào thư mục Tải xuống.'); return true }
+    msg(`Trong hộp thoại in, chọn khổ ${s.giay || 'A4'} và tỉ lệ 100%.`); try { await Xuat.inTrang(s.trang); return true } catch { msg('Chưa in được. Bấm lại lần nữa.'); return false }
+  }
   $('lIn').onclick = () => gui(lSan, 'inF', t => $('lMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('lLuu').onclick = () => gui(lSan, 'luu', t => $('lMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh.');
   $('tepLich').onchange = async e => { const l = [...e.target.files]; e.target.value = ''; await nhan(l); if (ds.length) moLich() };
 
@@ -530,7 +537,13 @@
   ttClaude();
   $('moCaiDat').onclick = () => moCai(); $('nhacCai').onclick = () => moCai(); $('moHd').onclick = () => moCai('hdIn'); $('phienBan').textContent = `Phiên bản ${PHIEN}`;
   $('xoaCu').onclick = async () => { const l = (await Kho.dsKhach()).filter(k => k.sua < Date.now() - 90 * 864e5 && k.id !== khach.id); if (!l.length) return bao('Không có khách nào quá 90 ngày'); if (await hoi(`Xóa ${l.length} khách cũ?`, 'Ảnh, tên và số điện thoại của các khách này sẽ mất hẳn.', [['Xóa hẳn', 'do', true], ['Giữ lại', 'phu', false]])) { for (const k of l) await Kho.xoaKhach(k.id); $('dCai').close(); bao(`Đã xóa ${l.length} khách`) } };
-  $('xoaHet').onclick = async () => { if (!await hoi('Xóa toàn bộ khách?', 'Mọi ảnh, tên và số điện thoại trên máy này sẽ mất hẳn, không lấy lại được.', [['Xóa toàn bộ', 'do', true], ['Giữ lại', 'phu', false]])) return; clearTimeout(tLuu); ds.forEach(a => { a.ban = true }); await Kho.xoaHet(); xuatCu.clear(); ds = []; cur = -1; $('dCai').close(); await khachTrong(); bao('Đã xóa toàn bộ') };
+  $('xoaHet').onclick = async () => { if (!await hoi('Xóa toàn bộ khách?', 'Mọi ảnh, tên và số điện thoại trên máy này sẽ mất hẳn, không lấy lại được.', [['Xóa toàn bộ', 'do', true], ['Giữ lại', 'phu', false]])) return; clearTimeout(tLuu); ds.forEach(a => { a.ban = true }); await Kho.xoaHet(); App.veCho?.(); xuatCu.clear(); ds = []; cur = -1; $('dCai').close(); await khachTrong(); bao('Đã xóa toàn bộ') };
+
+  Object.assign(App, {
+    $, cho, kep, bao, hoi, ve2d, bo, moAnh, jpg, urlNho, chung, nhoCai, gui, nhan, luuNgay, anhSach, anhNet, homNay, ngau, moLich, moThiep, CUOI, doiMua, xMsg,
+    khach: () => khach, ds: () => ds, dangMo: () => A(), banXuat: () => ds.flatMap(a => dem.get(a.id) > 0 ? [[a, dem.get(a.id)]] : []), batDau: () => ++luotX, luotNay: () => luotX, dungLai: () => chuanBi(), ten: () => khach.ten || S()?.ten || '',
+    luuKhach: () => Kho.luuKhach(khach).catch(() => 0), co: (chude, i) => LOICHUC['g_' + chude] || LOICHUC[{ do: 'chung', tet: 'giadinh' }[chude] || chude],
+  });
 
   /* ---- khởi động ---- */
   (async () => {

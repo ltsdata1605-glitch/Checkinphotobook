@@ -30,6 +30,12 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 `thiep.js` chứa lời chúc (`CHUC`, theo dịp và cách xưng hô), tiêu đề và 50 mẫu thiệp (`DS`). Thiệp gấp đôi in một mặt trên A4 rồi gấp hai lần.
 
+## Ghép ảnh, ảnh thẻ, hàng chờ in
+
+- `ghep.js`: cách xếp 2 đến 9 ảnh (`BO`, mỗi chữ cái là một ô), kiểu viền, cỡ ảnh thẻ (`THE`), xếp nhiều khổ lên cùng tờ giấy (`xep`).
+- `nguoi.js`: tách người khỏi nền ngay trên máy, dùng mô hình MediaPipe Selfie Segmentation (Apache 2.0) trong `vendor/nguoi-model.js`.
+- `tienich.js`: ba màn hình tương ứng. Hàng chờ nằm trong IndexedDB, bảng `cho`.
+
 ## Ảnh nét cao
 
 `xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.
@@ -63,4 +69,4 @@ iPhone: app mở bảng Chia sẻ của iOS với file ảnh (hoặc PDF khi gh�
 
 ## Bản quyền phông và thư viện
 
-Phông Google Fonts theo SIL OFL 1.1. UTM Thiên An: tác giả ghi miễn phí cho mọi người. face-api: MIT. Các phông thư pháp chưa rõ giấy phép không đưa vào đây.
+Phông Google Fonts theo SIL OFL 1.1. UTM Thiên An: tác giả ghi miễn phí cho mọi người. face-api: MIT. MediaPipe Selfie Segmentation: Apache 2.0. Các phông thư pháp chưa rõ giấy phép không đưa vào đây.

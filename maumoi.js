@@ -153,5 +153,6 @@
       });
     }
   });
+  Ve.CHUDE = LOAI;
   Ve.LOAI = LOAI.filter(l => !['do', 'tet', 'valentine', 'ongba'].includes(l[0])).map(l => [l[0], l[1]]);
 }

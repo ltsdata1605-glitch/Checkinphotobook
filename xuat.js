@@ -21,11 +21,11 @@ const Xuat = (() => {
   /* PDF: mỗi ảnh nhúng một lần, giữ nguyên JPEG nên nét như ảnh gốc */
   async function pdf({ giay, trang, vien }) {
     const p = [], off = [0]; let dai = 0; const enc = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
-    const ghi = s => { const b = typeof s === 'string' ? enc(s) : s; p.push(b); dai += b.length }, obj = (i, ...s) => { off[i] = dai; ghi(`${i} 0 obj\n`); s.forEach(ghi); ghi('\nendobj\n') }, f = v => (v * 72 / 25.4).toFixed(2);
+    const ghi = s => { const b = typeof s === 'string' ? enc(s) : s; p.push(b); dai += b.size ?? b.length }, obj = (i, ...s) => { off[i] = dai; ghi(`${i} 0 obj\n`); s.forEach(ghi); ghi('\nendobj\n') }, f = v => (v * 72 / 25.4).toFixed(2);
     const anh = [...new Set(trang.flat().map(o => o.x))], N = anh.length, oTr = i => 3 + N + i * 2;
     ghi('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'); obj(1, '<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>');
     obj(2, `<</Type/Pages/Count ${trang.length}/Kids[${trang.map((_, i) => oTr(i) + ' 0 R').join(' ')}]>>`);
-    for (let i = 0; i < N; i++) { const b = new Uint8Array(await anh[i].b.arrayBuffer()); obj(3 + i, `<</Type/XObject/Subtype/Image/Width ${anh[i].w}/Height ${anh[i].h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`, b, '\nendstream') }
+    for (let i = 0; i < N; i++) { const b = anh[i].b; obj(3 + i, `<</Type/XObject/Subtype/Image/Width ${anh[i].w}/Height ${anh[i].h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.size}>>stream\n`, b, '\nendstream') }
     trang.forEach((tr, i) => {
       const s = tr.map(o => { const y = giay[1] - o.t - o.h; return `q ${o.xoay ? `0 ${f(o.h)} ${f(-o.w)} 0 ${f(o.l + o.w)} ${f(y)}` : `${f(o.w)} 0 0 ${f(o.h)} ${f(o.l)} ${f(y)}`} cm /A${anh.indexOf(o.x)} Do Q${vien ? `\n.75 G .3 w ${f(o.l)} ${f(y)} ${f(o.w)} ${f(o.h)} re S` : ''}` }).join('\n');
       obj(oTr(i), `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(giay[0])} ${f(giay[1])}]/Contents ${oTr(i) + 1} 0 R/Resources<</XObject<<${[...new Set(tr.map(o => anh.indexOf(o.x)))].map(k => `/A${k} ${3 + k} 0 R`).join('')}>>>>>>`);

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Ảnh Xuân Điện Máy Xanh</title>
+<title>PhotoGif 910</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- connect-src: chỉ nối tới máy chủ Claude của cửa hàng. Đổi địa chỉ thì đổi cả ở cauhinh.js -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self' https://anh-xuan.lts-truongson.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
@@ -11,7 +11,7 @@
 <meta name="description" content="App ghép khung ảnh Tết, Valentine và in tại quầy cho khách.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ảnh Xuân ĐMX">
+<meta name="apple-mobile-web-app-title" content="PhotoGif 910">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)">
@@ -55,7 +55,7 @@
   <main id="san">
     <div id="trong">
       <canvas id="biaMau" width="600" height="900" aria-hidden="true"></canvas>
-      <h1>Ảnh Xuân cho khách</h1>
+      <h1>PhotoGif 910</h1>
       <p>Chọn một hoặc nhiều ảnh. App tự chọn mẫu, viết lời chúc và làm đẹp.</p>
       <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
       <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
@@ -77,6 +77,7 @@
       <div class="trang" data-t="chuc" hidden>
         <div class="hang cuon" id="dip" role="group" aria-label="Ai trong ảnh"></div>
         <div class="o"><textarea id="chuc" maxlength="160" rows="2" aria-label="Câu chúc trên ảnh"></textarea><button type="button" class="nut phu nho" id="doiCau">Đổi câu</button></div>
+        <div id="oTua" hidden><h3>Tiêu đề trên mẫu</h3><input type="text" id="tua" maxlength="24" autocomplete="off" aria-label="Tiêu đề trên mẫu, để trống thì dùng chữ có sẵn"></div>
         <div class="hang cuon" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
         <div id="hoiClaude"><h3>Nhờ Claude viết lại</h3><div class="o"><input type="text" id="nhac" maxlength="120" placeholder="Muốn nhắc tới: vừa cưới, sinh nhật mẹ..." autocomplete="off" aria-label="Điều muốn nhắc tới trong lời chúc"><button type="button" class="nut phu nho" id="vietLai">Viết lại</button></div></div>
         <h3>Câu gợi ý</h3><ul id="goiY" class="nhomO"></ul>
@@ -97,7 +98,7 @@
       </div>
       <div class="trang" data-t="ky" hidden>
         <div class="hang doan" id="kieu" role="group" aria-label="Cách ký"></div>
-        <div id="goTen"><input type="text" id="ten" maxlength="40" placeholder="Tên khách, ví dụ: Minh Anh" autocomplete="off" aria-label="Tên ký trên ảnh"><div class="hang cuon" id="fKy" role="group" aria-label="Kiểu chữ ký"></div></div>
+        <div id="goTen"><input type="text" id="ten" maxlength="40" placeholder="Tên khách, ví dụ: Đăng Khoa" autocomplete="off" aria-label="Tên ký trên ảnh"><div class="hang cuon" id="fKy" role="group" aria-label="Kiểu chữ ký"></div></div>
         <div id="kyTay"><canvas id="pad" aria-label="Ô ký tay"></canvas><div class="hang"><button type="button" class="nut phu nho" id="lui">Bỏ nét cuối</button><button type="button" class="nut phu nho" id="xoaKy">Ký lại</button></div></div>
         <div id="kyThem">
           <div class="hang doan" id="goc" role="group" aria-label="Góc đặt chữ ký"></div>
@@ -112,7 +113,7 @@
           <label class="dong" id="logoThem2"><span>Cỡ logo</span><input type="range" id="logoCo" min=".8" max="1.8" step=".1"></label>
         </div>
         <div class="nhomO">
-          <label class="dong"><span>Viền đỏ hoa đào, hoa mai</span><input type="checkbox" role="switch" id="vien"></label>
+          <label class="dong" id="dongVien"><span>Viền đỏ hoa đào, hoa mai</span><input type="checkbox" role="switch" id="vien"></label>
           <div class="dong"><span>Chiều ảnh</span><div class="doan" id="ngang" role="group" aria-label="Chiều ảnh"></div></div>
         </div>
         <h3>Hiệu ứng</h3>
@@ -154,7 +155,7 @@
     <h3>Mẫu lịch</h3><div class="hang cuon" id="lNhom" role="group" aria-label="Thể loại lịch"></div><div class="cuon" id="lMau" role="group" aria-label="Mẫu lịch"></div>
     <div class="doan" id="lBo" role="group" aria-label="Bố cục"></div>
     <h3>Loại lịch</h3><div class="doan" id="lLoai" role="group" aria-label="Loại lịch"></div>
-    <h3>Chữ trên lịch</h3><input type="text" id="lTenL" maxlength="40" placeholder="Tên khách, ví dụ: Gia đình Minh Anh" autocomplete="off" aria-label="Tên trên lịch"><textarea id="lChuc" maxlength="120" rows="2" aria-label="Lời chúc ở bìa"></textarea>
+    <h3>Chữ trên lịch</h3><input type="text" id="lTenL" maxlength="40" placeholder="Tên khách, ví dụ: Gia đình Đăng Khoa" autocomplete="off" aria-label="Tên trên lịch"><textarea id="lChuc" maxlength="120" rows="2" aria-label="Lời chúc ở bìa"></textarea>
     <h3>Ngày riêng của khách</h3><textarea id="lRieng" maxlength="600" rows="3" placeholder="Mỗi dòng một ngày, ví dụ:&#10;12/5 Sinh nhật bé Na&#10;20/11 Kỷ niệm ngày cưới" aria-label="Ngày riêng của khách"></textarea>
     <div class="nhomO"><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="lLogo"></label><div class="dong"><span>Năm</span><div class="doan" id="lNam" role="group" aria-label="Năm"></div></div></div>
     <h3>In trên giấy A4</h3><div class="doan" id="lKho" role="group" aria-label="Khổ lịch"></div>
@@ -219,6 +220,7 @@
 <script src="lich.js"></script>
 <script src="lichmoi.js"></script>
 <script src="thiep.js"></script>
+<script src="maumoi.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>
 <script src="xuat.js"></script>

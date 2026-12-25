@@ -1,4 +1,4 @@
-# Ảnh Xuân Điện Máy Xanh
+# PhotoGif 910
 
 Web app ghép khung Tết, Valentine lên ảnh khách chụp tại cửa hàng rồi in ngay. Thiết kế cho iPhone, thêm được ra màn hình chính, dùng được khi mất mạng.
 
@@ -21,6 +21,10 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 ## Lịch
 
 `lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Mẫu cổ truyền ở `MAU`, 50 mẫu hiện đại ở `lichmoi.js` (mỗi mẫu một dòng trong `DS`).
+
+## Mẫu ảnh
+
+`mau.js` và `ve.js` chứa mẫu Tết, Valentine, ông bà. `maumoi.js` chứa 50 kiểu dàn trang hiện đại (`KIEU`) và 15 thể loại đời sống (`LOAI`), mỗi thể loại 50 mẫu.
 
 ## Thiệp tặng quà
 

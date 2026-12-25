@@ -145,9 +145,10 @@ const Ve = (() => {
     // cân độ dài các dòng
     if (lines.length > 1 && !text.includes('\n')) { let lo = b.w * .4, hi = b.w; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, t = wrap(c, text, m); if (t.length <= lines.length && t.every(l => c.measureText(l).width <= m)) hi = m; else lo = m } lines = wrap(c, text, hi) }
     if (tp) { const [a, z] = muc(); dy = -(a + z) / 2 }
-    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color;
+    const a = o.a || 'center'; if (o.tren) dy = -b.h / 2 + (tp ? -muc()[0] : lines.length * px * lh / 2);
+    c.save(); c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = color;
     if (o.shadow) { c.shadowColor = o.shadow; c.shadowBlur = px * .25; c.shadowOffsetY = px * .04 }
-    lines.forEach((l, i) => c.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + dy + (i - (lines.length - 1) / 2) * px * lh)); c.restore();
+    lines.forEach((l, i) => c.fillText(l, a === 'left' ? b.x : a === 'right' ? b.x + b.w : b.x + b.w / 2, b.y + b.h / 2 + dy + (i - (lines.length - 1) / 2) * px * lh)); c.restore();
   }
 
   /* ---- khung: bg vẽ dưới ảnh, over vẽ trên ảnh, lay trả về vị trí ---- */
@@ -263,7 +264,15 @@ const Ve = (() => {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = h0; const c = cv.getContext('2d'); if (y0) { c.setTransform = (a, b, d, e, x, y) => CanvasRenderingContext2D.prototype.setTransform.call(c, a, b, d, e, x, y - y0); c.setTransform(1, 0, 0, 1, 0, 0) }
     return { width: W, height: H, y0, h0, cv, getContext: () => c };
   }
+  /* mẫu hiện đại (maumoi.js): cạnh ngắn = 1000, mẫu tự đặt ảnh, chữ và logo */
+  function veMoi(cv, s, k) {
+    const c = cv.getContext('2d'), z = Math.min(cv.width, cv.height) / 1000, W = cv.width / z, H = cv.height / z; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.scale(z, z);
+    const L = k.ve(c, W, H, s, p => photo(c, s, p), z), r = L.sl; L.t ||= { x: 0, y: H, w: 0, h: 0 }; L.f = { x: L.f ? L.f.x + L.f.w / 2 : W / 2, y: L.f?.y ?? H }; if (!L.sb && L.t.y < L.p.y + L.p.h && L.t.y > L.p.y && L.t.x + L.t.w > L.p.x + 80 && L.t.x < L.p.x + L.p.w - 80) L.sb = L.t.y - 90;
+    effect(c, W, H, 10, L, s.fx === 'theo' ? k.fx : s.fx, s.fxN, s.seed); sign(c, s, L, W, H, 8.2); c.restore();
+    return { ...r, sx: r.sx * z, sy: r.sy * z, k: r.k * z, cx: r.cx * z, cy: r.cy * z };
+  }
   function draw(cv, s) {
+    const m = KHUNG.find(x => x.id === s.khung); if (m?.moi) return veMoi(cv, s, m);
     const r = veKhungNgoai(cv, s); if (s.logo) logo(cv.getContext('2d'), cv.width, cv.height, Math.min(cv.width, cv.height) / 100, s); return r;
   }
   function veKhungNgoai(cv, s) {
@@ -285,7 +294,7 @@ const Ve = (() => {
     sign(c, s, L, W, H, u);
     const cuoi = s.cuoi.trim(), hai = cuoi.includes('\n');
     if (hai) L.t.h -= 1.6 * u;
-    fitText(c, s.chuc, s.fontChuc, L.t, k.chu, { shadow: k.full ? '#5a0008aa' : 0 });
+    fitText(c, s.chuc, s.fontChuc || { n: 'TP Thien An', w: 400 }, L.t, k.chu, { shadow: k.full ? '#5a0008aa' : 0 });
     if (cuoi) fitText(c, cuoi, { n: 'Be Vietnam Pro', w: 600 }, { x: L.f.x - L.t.w / 2, y: L.f.y - (hai ? 4 : 2.6) * u, w: L.t.w, h: (hai ? 6.6 : 5.2) * u, max: (hai ? 2.55 : 3.1) * u }, k.phu);
     return slack;
   }
@@ -339,6 +348,6 @@ const Ve = (() => {
     at(c, 770, 1290, .16, () => { c.fillStyle = '#20252e'; box(c, -62, -125, 124, 250, 24); c.fill(); c.fillStyle = lin(c, 0, -110, 0, 110, '#7fd8f2', '#ffd0dc'); box(c, -52, -114, 104, 228, 16); c.fill(); flower(c, 0, 0, 34, 'dao', .2) }); dot(c, 715, 1360, 38, '#ffe0c8');
     return cv;
   }
-  const V = { KHUNG, FX, draw, manh, net, tone, mau, branch, rng, tx, phong, od: false, cong: { TAU, at, dot, box, lin, rng, flower, petal, branch, lantern, firework, coin, lixi, waves, goat, thuPhap } };
+  const V = { KHUNG, FX, draw, chuVua: fitText, manh, net, tone, mau, branch, rng, tx, phong, od: false, cong: { TAU, at, dot, box, lin, rng, flower, petal, branch, lantern, firework, coin, lixi, waves, goat, thuPhap } };
   return V;
 })();

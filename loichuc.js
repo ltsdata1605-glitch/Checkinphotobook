@@ -24,4 +24,35 @@ const LOICHUC = {
   motminh: ['Một mình', [
     'Năm mới rực rỡ theo cách của riêng bạn', 'Chúc bạn xuân này tươi như hoa, lộc về đầy nhà', 'Tuổi mới, máy mới, vận may mới. Tết này thật tươi', 'Đi thật xa, cười thật tươi, năm mới mọi điều như ý',
     'Xuân này rạng rỡ, năm này bứt phá, ngày nào cũng vui', 'Bình an trong lòng, may mắn trong tay, rạng ngời trong nắng', 'Cứ cười thật tươi, mùa xuân sẽ tự tìm đến', 'Năm mới tự tin hơn, vui hơn và hạnh phúc hơn hôm qua']],
+  /* dùng cho các thể loại ngoài Tết, mã 'g_' + mã thể loại trong maumoi.js */
+  g_giadinh: ['Gia đình', [
+    'Nhà là nơi có nhau, bình yên là khi đủ mặt', 'Cả nhà cùng cười, vậy là một ngày thật đẹp', 'Đi đâu cũng được, miễn là cả nhà đi cùng nhau', 'Khoảnh khắc nhỏ hôm nay, kỷ niệm lớn mai sau', 'Thương nhau từ những điều rất nhỏ mỗi ngày', 'Mong nhà mình luôn khỏe mạnh, thuận hòa và nhiều tiếng cười', 'Hạnh phúc là được về nhà và thấy mọi người ở đó', 'Lưu lại hôm nay, để mai này cùng nhau nhìn lại']],
+  g_embe: ['Em bé', [
+    'Mỗi nụ cười của con là một ngày nắng của ba mẹ', 'Lớn chậm thôi con nhé, để ba mẹ được bế lâu thêm chút nữa', 'Chúc con hay ăn chóng lớn, ngoan ngoãn và luôn vui', 'Bàn tay nhỏ xíu, nắm trọn trái tim cả nhà', 'Con là món quà đẹp nhất của ba mẹ', 'Hôm nay con bé xíu, mai này nhìn lại sẽ thương lắm', 'Cứ hồn nhiên và cười thật tươi con nhé', 'Mong con lớn lên khỏe mạnh, tử tế và hạnh phúc']],
+  g_sinhnhat: ['Sinh nhật', [
+    'Chúc mừng sinh nhật! Tuổi mới thật vui và thật rực rỡ', 'Thêm một tuổi, thêm nhiều niềm vui và điều ước thành thật', 'Tuổi mới bình an, khỏe mạnh, làm gì cũng thuận', 'Thổi nến, ước nguyện và cười thật tươi nhé', 'Chúc bạn tuổi mới luôn được yêu thương thật nhiều', 'Hôm nay là ngày của bạn, cứ vui hết mình đi', 'Mong mọi điều đẹp nhất sẽ đến trong tuổi mới này', 'Cảm ơn vì bạn đã có mặt trên đời, chúc mừng sinh nhật']],
+  g_cuoi: ['Cưới', [
+    'Từ hôm nay, mọi con đường mình đều đi cùng nhau', 'Trăm năm một lời hẹn, nắm tay nhau thật chặt', 'Chúc hai bạn đầu bạc răng long, hạnh phúc dài lâu', 'Một mái nhà, hai trái tim, muôn vàn yêu thương', 'Cưới người mình thương, thương người mình cưới', 'Ngày chung đôi, mở đầu cho một hành trình thật đẹp', 'Mong tổ ấm mới luôn ngọt ngào và nhiều tiếng cười', 'Hôm nay đẹp nhất, vì có hai ta']],
+  g_capdoi: ['Cặp đôi', [
+    'Đi cùng nhau, chậm một chút, lâu một chút', 'Có nhau là đủ cho một ngày thật đẹp', 'Giữa rất nhiều người, thật may vì gặp được nhau', 'Cùng cười trong một khung hình, cùng già trong một mái nhà', 'Thương nhau hôm nay và cả những ngày sau', 'Nắm tay nhau qua hết mọi mùa trong năm', 'Ngày bình thường bỗng đẹp hơn vì có người ở bên', 'Chuyện của hai đứa, viết tiếp bằng thật nhiều tấm hình']],
+  g_banbe: ['Bạn bè', [
+    'Hội mình đi đâu cũng vui, miễn là đủ mặt', 'Bạn thân là người biết hết tật xấu mà vẫn ở lại', 'Tuổi trẻ có nhau, cười thả ga, nhớ thật lâu', 'Lớn rồi vẫn chơi với nhau như ngày đầu nhé', 'Một tấm hình, cả ngàn câu chuyện để kể lại', 'Vui thì nhân đôi, buồn thì chia nửa', 'Không cần đông, chỉ cần đúng người', 'Thanh xuân này thật vui vì có hội mình']],
+  g_chandung: ['Chân dung', [
+    'Cứ là chính mình, bạn đã đủ đẹp rồi', 'Tự tin là món trang sức đẹp nhất', 'Mỗi gương mặt là một câu chuyện đáng nhớ', 'Bình yên trong mắt, rạng rỡ trong tim', 'Hôm nay thật đẹp, và bạn cũng vậy', 'Sống chậm lại, mỉm cười nhiều hơn', 'Tỏa sáng theo cách của riêng bạn', 'Lưu lại một phiên bản đẹp của hôm nay']],
+  g_phunu: ['Mẹ và phụ nữ', [
+    'Cảm ơn mẹ vì một đời yêu thương không kể hết', 'Chúc người phụ nữ của gia đình luôn vui và bình an', 'Mẹ vui là cả nhà có nắng', 'Mong em luôn rạng rỡ, tự tin và được nâng niu', 'Dịu dàng mà mạnh mẽ, đó là vẻ đẹp của phụ nữ', 'Một đóa hoa gửi người luôn chăm lo cho mọi người', 'Con lớn đến đâu cũng muốn về bên mẹ', 'Chúc chị em luôn trẻ đẹp, khỏe mạnh và hạnh phúc']],
+  g_dulich: ['Du lịch', [
+    'Đi để thấy mình trẻ lại và thương đời thêm chút nữa', 'Một chuyến đi, muôn vàn kỷ niệm', 'Trời xanh, gió mát, và mình đang ở đây', 'Đi xa để nhớ, trở về để kể', 'Tuổi trẻ là những chuyến đi không hẹn trước', 'Ở đâu có tiếng cười, ở đó là điểm đến đẹp nhất', 'Gom chút nắng, chút gió, mang về làm kỷ niệm', 'Thế giới rộng lắm, mình đi cùng nhau nhé']],
+  g_totnghiep: ['Tốt nghiệp', [
+    'Chúc mừng tốt nghiệp! Vững bước trên hành trình mới', 'Khép lại một chặng đường, mở ra bầu trời rộng hơn', 'Bao nhiêu cố gắng, hôm nay đã nở hoa', 'Cảm ơn thầy cô, bạn bè và những ngày không quên', 'Tự hào về bạn hôm nay, tin vào bạn ngày mai', 'Ra trường thật rực rỡ, vào đời thật vững vàng', 'Tạm biệt giảng đường, hẹn gặp nhau ở đỉnh cao mới', 'Chúc bạn đi thật xa và luôn giữ ước mơ']],
+  g_thucung: ['Thú cưng', [
+    'Bốn chân nhỏ xíu, chiếm trọn trái tim cả nhà', 'Về nhà có người vẫy đuôi đón là hết mệt', 'Boss vui là sen vui', 'Người bạn không biết nói nhưng luôn biết thương', 'Cảm ơn em vì đã làm ngôi nhà này ấm hơn', 'Ăn khỏe, ngủ ngoan, sống lâu với sen nhé', 'Một chút tinh nghịch, thật nhiều yêu thương', 'Cả thế giới của em là gia đình này']],
+  g_congviec: ['Công việc', [
+    'Một tập thể, một mục tiêu, cùng nhau tiến xa', 'Thành công hôm nay là công sức của tất cả chúng ta', 'Đi nhanh thì đi một mình, đi xa thì đi cùng nhau', 'Cảm ơn cả đội vì những ngày làm việc hết mình', 'Chúc công việc hanh thông, mục tiêu nào cũng đạt', 'Đồng lòng là sức mạnh lớn nhất', 'Thêm một dấu mốc, thêm một niềm tự hào', 'Làm hết sức, chơi hết mình, thắng lớn cùng nhau']],
+  g_thethao: ['Thể thao', [
+    'Khỏe hơn hôm qua là đã chiến thắng rồi', 'Mồ hôi hôm nay, nụ cười ngày mai', 'Không bỏ cuộc, đó là cách mình về đích', 'Chơi đẹp, hết mình, và cười thật tươi', 'Kỷ luật mỗi ngày, bứt phá mỗi năm', 'Chạy chậm cũng được, miễn là đừng dừng lại', 'Cùng đội là cùng thắng, cùng thua, cùng tiến lên', 'Sức khỏe là tài sản lớn nhất']],
+  g_amthuc: ['Ẩm thực', [
+    'Món ngon nhất là món được ăn cùng nhau', 'Bữa cơm đủ người, căn nhà đủ ấm', 'Ăn no, cười nhiều, thương nhau thật lâu', 'Ly cà phê thơm, câu chuyện dài, bạn bè ngồi lại', 'Ngon từ gian bếp, ấm đến tận lòng', 'Hẹn nhau một bữa, nhớ nhau cả tuần', 'Cuộc sống ngon hơn khi có người cùng thưởng thức', 'Gắp cho nhau một miếng, thương nhau thêm một chút']],
+  g_giangsinh: ['Giáng sinh', [
+    'Chúc một mùa Giáng sinh an lành và thật ấm áp', 'Đêm đông bớt lạnh vì có người thương ở bên', 'Noel vui vẻ, quà đầy tay, niềm vui đầy nhà', 'Mong mọi điều ước đêm nay đều thành sự thật', 'Chuông ngân vang, lòng bình an, nhà rộn tiếng cười', 'Giáng sinh này có nhau là món quà lớn nhất', 'Chúc gia đình một mùa lễ hội sum vầy và hạnh phúc', 'Gửi chút ấm áp đến bạn giữa mùa đông']],
 };

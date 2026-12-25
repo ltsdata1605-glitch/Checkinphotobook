@@ -1,7 +1,7 @@
 {
   const $ = i => document.getElementById(i);
   const CUOI_CU = 'Điện máy XANH · Xuân Đinh Mùi 2027';
-  const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\n(Đối diện siêu thị Co.opmart Sóc Trăng)';
+  const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia', DONG2_CU = '(Đối diện siêu thị Co.opmart Sóc Trăng)';
   const TP = [['TP Thien An', 400, 'Thiên An'], ['TP Cong Thuy 21', 400, 'Công Thủy 21'], ['TP Cong Thuy 22', 400, 'Công Thủy 22'], ['TP Cong Thuy 33', 400, 'Công Thủy 33'], ['TP Thanh Cong', 400, 'Thành Công'], ['TP Xuan', 400, 'Thư pháp Xuân']];
   const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại'], ['TMC Ong Do', 400, 'Thư pháp ông đồ', 1], ...TP];
   const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700], ['TMC Ong Do', 400, 'Ông đồ', 1], ...TP];
@@ -253,7 +253,7 @@ Chỉ trả về JSON dạng {"thay":"mô tả ảnh dưới 12 từ",${chonMau 
     try { if (!JSON.parse(localStorage.getItem('anhtet') || '{}').v && st.fontChuc === 0) st.fontChuc = OD } catch { } // máy đã dùng bản trước: chuyển sang phông ông đồ
     if (st.v === 2) for (const k of ['fontChuc', 'fKy']) { const i = +st[k]; st[k] = i === 8 || i === 11 ? (k === 'fKy' ? 0 : OD) : i > 11 ? i - 2 : i > 8 ? i - 1 : i } // đã gỡ hai phông Công Thủy 20 và 29
     st.v = 3; xemNhom(nhomCua(st.khung));
-    if (st.cuoi === CUOI_CU) st.cuoi = CUOI; // máy đã lưu tên cũ
+    if (st.cuoi === CUOI_CU) st.cuoi = CUOI; st.cuoi = st.cuoi.replace(DONG2_CU, CUOI.split('\n')[1]); // máy đã lưu dòng cũ
     goc = Ve.mau(); veGoi(); mauMoi(); doi({}, true);
   }
   const hot = window.claude?.hot;

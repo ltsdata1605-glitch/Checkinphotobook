@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ảnh Tết lấy liền</title>
-<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Người dùng chọn ảnh, chọn khung và hiệu ứng Tết, nhận câu chúc Claude viết theo nội dung ảnh, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ 10×15, 13×18 hoặc A4 300 dpi. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
+<meta name="claude:search" content="Ứng dụng ghép khung ảnh Tết để in ngay tại quầy (photobooth, check-in). Người dùng chọn ảnh, chọn khung và hiệu ứng Tết, nhận câu chúc Claude viết theo nội dung ảnh, gõ tên hoặc ký tay để có chữ ký ở góc, rồi lưu ảnh khổ từ A6 đến A4, 300 dpi. Có kho ảnh xem trên nhiều thiết bị và ghép nhiều ảnh lên trang A4 thành PDF. Giao diện đỏ, hoa mai hoa đào vẽ minh họa.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Imperial+Script&family=Lobster&family=Pacifico&family=Playfair+Display:wght@800&display=swap">
@@ -57,16 +57,29 @@ input[type=range]{accent-color:var(--gold);height:44px;width:100%}#panel input[t
 #msg{flex:1 0 100%;margin:0;font-size:14px}#msg:empty{display:none}
 dialog{border:0;border-radius:16px;padding:18px;max-width:min(92vw,560px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#2a0008cc}
 dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
-#print{display:none}
-@media(max-width:760px){html{scroll-padding-top:calc(50vh + 12px)}main{display:block}#stage{height:50vh;height:50dvh;min-height:300px;padding:10px 16px;gap:6px;z-index:2}h1{font-size:20px}#tools label{font-size:13px}#tools{gap:6px;flex-wrap:nowrap}#tools button{padding:8px 10px;font-size:14px}#tools input{width:80px}#note{font-size:13px}#khung{display:flex;overflow-x:auto;padding:3px;margin-inline:-3px}#khung button{flex:0 0 94px}}
-@media print{body,html{height:auto;background:#fff}main,dialog{display:none!important}#print{display:block;width:100%;height:auto}}
+#print{display:none}#print .mot{display:block}
+#dau,#tv header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#dau button,#tv header button{background:#fff;color:var(--red);border-color:#fff}
+#tv header{background:var(--red);color:#fff;padding:14px max(16px,3vw)}
+#tvThan{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:clamp(20px,3vw,44px);padding:22px max(16px,3vw)}
+#tv ul{list-style:none;margin:0 0 14px;padding:0}
+#tvLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px}
+.anh{width:100%;flex-direction:column;gap:2px;padding:8px;background:var(--field);border-color:transparent}.anh img{height:170px;max-width:100%;object-fit:contain;margin-bottom:6px}.anh strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anh .s{font-weight:400;font-size:13px}
+.anh[aria-pressed=true]{border-color:var(--on);box-shadow:0 0 0 2px var(--on)}
+.duoi{display:flex;gap:6px;margin-top:6px}.duoi button{flex:1;padding:8px;font-size:14px}
+#inSo button{min-width:46px;padding:10px}
+#inChon li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}#inChon .ten{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#inChon b{min-width:28px;text-align:center}#inChon button{width:44px;padding:0;font-size:20px}
+#trang{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.a4{position:relative;aspect-ratio:210/297;background:#fff;box-shadow:0 0 0 1px #0002,0 4px 14px #4a000033}.a4 img{position:absolute;outline:1px solid #ccc}
+@media(max-width:760px){#tvThan{grid-template-columns:minmax(0,1fr)}#dau button{min-height:40px;padding:6px 12px}#tvLuoi{grid-template-columns:repeat(2,minmax(0,1fr))}#bar button{font-size:14px}#bar .main{font-size:16px}html{scroll-padding-top:calc(50vh + 12px)}main{display:block}#stage{height:50vh;height:50dvh;min-height:300px;padding:10px 16px;gap:6px;z-index:2}h1{font-size:20px}#tools label{font-size:13px}#tools{gap:6px;flex-wrap:nowrap}#tools button{padding:8px 10px;font-size:14px}#tools input{width:80px}#note{font-size:13px}#khung{display:flex;overflow-x:auto;padding:3px;margin-inline:-3px}#khung button{flex:0 0 94px}}
+@media print{body,html{height:auto;background:#fff}main,#tv,dialog{display:none!important}#print{display:block}#print .a4{box-shadow:none;break-after:page;overflow:hidden}#print .a4:last-child{break-after:auto}}
 </style>
 </head>
 <body>
-<main>
+<main id="chinh">
 <div id="stage">
   <canvas id="deco"></canvas>
-  <h1>Ảnh Tết lấy liền</h1>
+  <div id="dau"><h1>Ảnh Tết lấy liền</h1><button type="button" id="moKho">Kho ảnh <span id="tvSo"></span></button></div>
   <div id="wrap"><canvas id="cv" width="800" height="1200" aria-label="Ảnh xem trước. Kéo để dời ảnh trong khung."></canvas></div>
   <div>
     <div id="tools"><label>Phóng <input type="range" id="zoom" min="1" max="3" step=".01" value="1"></label><button id="xoay" type="button">Xoay ảnh</button><button id="giua" type="button">Canh lại</button></div>
@@ -114,14 +127,38 @@ dialog img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px}
     <div class="row pick" id="chieu" role="group" aria-label="Chiều ảnh"></div>
     <p class="s" id="khoMsg"></p>
   </section>
-  <div id="bar"><p id="msg" role="status"></p><button type="button" class="main" id="in" hidden>In ngay</button><button type="button" class="main" id="luu">Lưu ảnh để in</button><button type="button" id="moi">Khách mới</button></div>
+  <div id="bar"><p id="msg" role="status"></p><button type="button" class="main" id="luuKho">Lưu ảnh</button><button type="button" id="in" hidden>In ngay</button><button type="button" id="luu">Tải về</button><button type="button" id="moi">Khách mới</button></div>
 </div>
 </main>
+<div id="tv" hidden>
+  <header><h1>Kho ảnh</h1><button type="button" id="dongKho">Ghép ảnh mới</button></header>
+  <div id="tvThan">
+    <section>
+      <p class="s" id="tvGhi"></p>
+      <label class="f">Tìm theo tên khách hoặc ngày<input type="text" id="tvTim" placeholder="Minh Anh, 25/12" autocomplete="off"></label>
+      <p id="tvTrong"></p><ul id="tvLuoi"></ul>
+      <button type="button" id="tvThem" hidden>Xem thêm ảnh</button><p class="s" id="tvDung"></p>
+    </section>
+    <section id="inKhu">
+      <h2>In nhiều ảnh trên giấy A4</h2>
+      <p class="s" style="margin-bottom:6px">Số ảnh trên mỗi trang</p>
+      <div class="row pick" id="inSo" role="group" aria-label="Số ảnh trên mỗi trang"></div>
+      <ul id="inChon"></ul>
+      <p id="inTong"></p>
+      <div class="row"><button type="button" id="lap" hidden>Lấp đầy trang cuối</button><button type="button" id="bo" hidden>Bỏ chọn</button><button type="button" id="xoaChon" hidden>Xóa ảnh đã chọn</button></div>
+      <div class="row"><button type="button" class="main g" id="inA4" hidden>In tất cả</button><button type="button" class="main g" id="pdf" disabled>Tải PDF để in</button></div>
+      <p id="tvMsg" role="status"></p>
+      <div id="trang"></div><p class="s" id="conTrang"></p>
+    </section>
+  </div>
+</div>
+<dialog id="dlgXoa"><h2>Xóa ảnh khỏi kho?</h2><p id="xoaTxt"></p><div class="row"><button type="button" class="main" id="xoaOk">Xóa ảnh</button><button type="button" id="xoaKo">Giữ lại</button></div></dialog>
 <dialog id="dlg"><img id="kq" alt="Ảnh hoàn chỉnh"><p>Nhấn giữ (hoặc bấm chuột phải) vào ảnh để lưu về máy, rồi in từ thư viện ảnh.</p><button type="button" id="dong">Đóng</button></dialog>
 <dialog id="hoi"><h2>Bắt đầu khách mới?</h2><p>Ảnh, câu chúc và chữ ký hiện tại sẽ bị xóa khỏi trang. Khung và khổ in được giữ lại.</p><div class="row"><button type="button" class="main" id="co1">Xóa và bắt đầu</button><button type="button" id="ko">Quay lại</button></div></dialog>
-<img id="print" alt="">
+<div id="print"></div>
 <style id="page"></style>
 <script src="ve.js"></script>
 <script src="app.js"></script>
+<script src="kho.js"></script>
 </body>
 </html>

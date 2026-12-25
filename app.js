@@ -4,7 +4,7 @@
   const CUOI = 'Điện Máy Xanh 99 Hùng Vương · Xuân Đinh Mùi 2027\n(Đối diện siêu thị Co.opmart Sóc Trăng)';
   const F_CHUC = [['Dancing Script', 700, 'Thư pháp mềm'], ['Charm', 700, 'Nét bút lông'], ['Pacifico', 400, 'Tròn vui'], ['Lobster', 400, 'Đậm đà'], ['Playfair Display', 800, 'Trang trọng'], ['Be Vietnam Pro', 800, 'Hiện đại']];
   const F_KY = [['Great Vibes', 400], ['Dancing Script', 700], ['Alex Brush', 400], ['Imperial Script', 400], ['Allura', 400], ['Charm', 700]];
-  const KHO = { '10x15': ['10 × 15 cm', 1200, 1800, 101.6, 152.4], '13x18': ['13 × 18 cm', 1500, 2100, 127, 177.8], A4: ['A4', 2480, 3508, 210, 297] };
+  const KHO = { '10x15': ['10 × 15 cm', 1200, 1800, 101.6, 152.4], '13x18': ['13 × 18 cm', 1500, 2100, 127, 177.8], A6: ['A6', 1240, 1748, 105, 148], A5: ['A5', 1748, 2480, 148, 210], A4: ['A4', 2480, 3508, 210, 297] };
   const CHUC = {
     giadinh: ['Gia đình', ['Tết sum vầy, nhà đầy tiếng cười, lộc về khắp lối', 'Cả nhà bên nhau là Tết. Chúc gia đình một năm an vui, mạnh khỏe', 'Xuân về trước ngõ, phúc lộc đầy nhà, trẻ già đều vui', 'Năm mới ấm êm, cơm lành canh ngọt, vạn sự hanh thông']],
     capdoi: ['Cặp đôi', ['Xuân này có nhau, xuân sau vẫn vậy, thương nhau dài lâu', 'Tay trong tay đón Tết, ngọt ngào suốt bốn mùa', 'Chúc hai bạn một năm yêu thương đong đầy, đi đâu cũng có đôi', 'Năm mới thêm yêu, thêm hiểu, thêm nhiều chuyến đi cùng nhau']],
@@ -152,36 +152,49 @@ Chỉ trả về JSON dạng {"thay":"mô tả ảnh dưới 12 từ","chuc":[".
   $('aiOn').onchange = e => { doi({ aiOn: e.target.checked }); if (st.aiOn) { if (blobAnh) hoiClaude(false) } else { ctl?.abort(); ctl = null; $('aiMsg').textContent = 'Ảnh không gửi đi đâu. Chọn ai trong ảnh để có câu chúc phù hợp.'; dongBo() } };
 
   /* xuất ảnh 300 dpi */
-  async function xuat() {
+  async function xuat(nho) {
     await chu(); const c = document.createElement('canvas'), [w, h] = size(); c.width = w; c.height = h; Ve.draw(c, ptr());
+    if (nho) { const t = document.createElement('canvas'), k = 420 / Math.max(w, h); t.width = w * k; t.height = h * k; const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, t.width, t.height); nho.b = await new Promise(r => t.toBlob(r, 'image/jpeg', .82)) }
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)), a = new Uint8Array(await b.arrayBuffer());
     if (a[2] === 0xFF && a[3] === 0xE0) { a[13] = 1; a[14] = 1; a[15] = 44; a[16] = 1; a[17] = 44 } // ghi 300 dpi để máy in ra đúng khổ
     return new Blob([a], { type: 'image/jpeg' });
   }
-  const tenFile = () => { const d = new Date(), p = n => String(n).padStart(2, '0'), t = (st.kieu === 'go' ? st.ten : '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); return `anh-tet-${t ? t + '-' : ''}${p(d.getDate())}${p(d.getMonth() + 1)}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg` };
+  const tenFile = (ten = st.kieu === 'go' ? st.ten : '') => { const d = new Date(), p = n => String(n).padStart(2, '0'), t = ten.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); return `anh-tet-${t ? t + '-' : ''}${p(d.getDate())}${p(d.getMonth() + 1)}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg` };
   let cuURL = ''; const hienThu = b => { URL.revokeObjectURL(cuURL); $('kq').src = cuURL = URL.createObjectURL(b); $('dlg').showModal() };
+  async function tai(b, ten) { // trả về câu thông báo
+    const laPdf = b.type === 'application/pdf';
+    if (downloads) { try { await downloads.save({ filename: ten, data: b }); return laPdf ? 'Đã tải file PDF. Mở file và in tất cả các trang, giấy A4, tỉ lệ 100%.' : 'Đã tải ảnh. In đúng khổ, tỉ lệ 100%.' } catch (e) { if (e?.code === 'declined') return 'Chưa tải về.' } }
+    else if (!window.claude) { const a = document.createElement('a'), l = URL.createObjectURL(b); a.href = l; a.download = ten; a.click(); setTimeout(() => URL.revokeObjectURL(l), 3e4); return 'Đã tải vào thư mục Tải xuống.' }
+    if (laPdf) return 'Ở đây không tải được file PDF. Hãy mở app bằng trình duyệt trên máy tính, đăng nhập tài khoản chủ app.';
+    hienThu(b); return '';
+  }
   $('luu').onclick = async () => {
     $('luu').disabled = true; bao('Đang tạo ảnh in...');
     try {
-      const b = await xuat();
-      if (downloads) { try { await downloads.save({ filename: tenFile(), data: b }); bao('Đã lưu. Mở ảnh và in đúng khổ, tỉ lệ 100%.') } catch (e) { if (e?.code === 'declined') bao('Chưa lưu ảnh.'); else { bao(''); hienThu(b) } } }
-      else if (window.claude) { bao(''); hienThu(b) }
-      else { const a = document.createElement('a'), l = URL.createObjectURL(b); a.href = l; a.download = tenFile(); a.click(); setTimeout(() => URL.revokeObjectURL(l), 3e4); bao('Đã lưu vào thư mục Tải xuống.') }
+      bao(await tai(await xuat(), tenFile()));
     } catch { bao('Chưa tạo được ảnh in. Hãy thử lại, hoặc chọn khổ nhỏ hơn.') }
     $('luu').disabled = false;
   };
-  if (!window.claude && self === top) { $('in').hidden = false; $('luu').classList.remove('main'); $('luu').textContent = 'Lưu ảnh' }
+  if (!window.claude && self === top) $('in').hidden = false;
+  async function inTrang(el, w, h) {
+    $('page').textContent = `@page{size:${w}mm ${h}mm;margin:0}@media print{#print>*{width:${w}mm;height:${h - .3}mm}}`; $('print').replaceChildren(...el);
+    await Promise.all([...$('print').querySelectorAll('img')].map(i => i.decode())); print();
+  }
   $('in').onclick = async () => {
     bao('Đang chuẩn bị in...'); const b = await xuat(), k = KHO[st.kho], [w, h] = st.ngang ? [k[4], k[3]] : [k[3], k[4]];
-    $('page').textContent = `@page{size:${w}mm ${h}mm;margin:0}@media print{#print{width:${w}mm;height:${h - .3}mm}}`;
-    URL.revokeObjectURL(cuURL); $('print').src = cuURL = URL.createObjectURL(b); await $('print').decode(); bao(''); print();
+    const im = new Image(); URL.revokeObjectURL(cuURL); im.src = cuURL = URL.createObjectURL(b); im.className = 'mot'; await inTrang([im], w, h); bao('');
   };
   $('dong').onclick = () => $('dlg').close();
   $('moi').onclick = () => { if (mau) $('chon').click(); else $('hoi').showModal() }; $('ko').onclick = () => $('hoi').close();
   $('co1').onclick = () => {
-    $('hoi').close(); lan++; ctl?.abort(); ctl = null; blobAnh = null; URL.revokeObjectURL(cuURL); $('kq').removeAttribute('src'); $('print').removeAttribute('src');
+    $('hoi').close(); lan++; ctl?.abort(); ctl = null; blobAnh = null; URL.revokeObjectURL(cuURL); $('kq').removeAttribute('src'); $('print').replaceChildren();
     mau = true; goc = Ve.mau(); $('nhac').value = ''; ds = CHUC.giadinh[1]; Object.assign(st, { zoom: 1, px: 0, py: 0, rot: 0, sang: 0, dip: 'giadinh', chuc: ds[0], ten: '', net: [], kieu: 'go' });
     if (sample) $('aiMsg').textContent = 'Chọn ảnh của khách, Claude sẽ xem ảnh và viết câu chúc hợp với người trong ảnh.'; vePad(); veGoi(); mauMoi(); doi({}, true); bao('Sẵn sàng cho khách tiếp theo.');
+  };
+
+  window.App = {
+    KHO, bao, tai, tenFile, in: inTrang, inDuoc: !window.claude && self === top, mau: () => mau,
+    async anh() { const o = {}, [w, h] = size(), ten = st.kieu === 'go' ? st.ten.trim() : '', khoIn = st.kho, b = await xuat(o); return { b, nho: o.b, w, h, ten, khoIn } },
   };
 
   /* nền đỏ có cành đào */

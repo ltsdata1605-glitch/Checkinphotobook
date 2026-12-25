@@ -1,4 +1,6 @@
 name = "anh-xuan"
+workers_dev = true
+preview_urls = false
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -6,7 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = false
 
-# mỗi mã nhân viên tối đa 30 lần mỗi phút
+# mỗi địa chỉ mạng tối đa 30 lần mỗi phút
 [[ratelimits]]
 name = "GIOI_HAN"
 namespace_id = "1001"

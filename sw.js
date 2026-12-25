@@ -1,5 +1,5 @@
 /* Cất sẵn toàn bộ app để mở nhanh và dùng được khi mất mạng. Đổi BAN mỗi lần sửa bất kỳ file nào. */
-const BAN = '2026-12-25-2';
+const BAN = '2026-12-25-3';
 const TEP = ['./', 'giaodien.css', 'cauhinh.js', 'phong.css', 'logo.js', 'vni.js', 've.js', 'mau.js', 'dep.js', 'loichuc.js', 'kho.js', 'xuat.js', 'app.js', 'manifest.webmanifest', 'vendor/face-api.js', 'vendor/face-model.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/thien-an.woff',
   ...['dancing-script:700', 'charm:700', 'pacifico:400', 'lobster:400', 'playfair-display:800', 'be-vietnam-pro:600', 'be-vietnam-pro:800', 'great-vibes:400', 'alex-brush:400', 'imperial-script:400', 'allura:400'].flatMap(x => { const [f, w] = x.split(':'); return ['latin', 'vietnamese'].map(s => `fonts/${f}-${s}-${w}-normal.woff2`) })];
 const TEN = 'anhxuan-' + BAN;

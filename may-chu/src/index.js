@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const NGUON = 'https://ltsdata1605-glitch.github.io';
-const MAU_MODEL = 'claude-opus-5-6';
+const MAU_MODEL = 'claude-haiku-5-5';
 const DINH_DANG = {
   type: 'json_schema',
   schema: {
@@ -62,9 +62,9 @@ export default {
 
     const claude = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 40000, maxRetries: 1 });
     try {
-      const r = await claude.beta.messages.create({
-        model: MAU_MODEL, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-        output_config: { effort: 'low', format: DINH_DANG },
+      const r = await claude.messages.create({
+        model: MAU_MODEL, max_tokens: 6000,
+        output_config: { effort: 'medium', format: DINH_DANG },
         system: [{ type: 'text', text: `${HE_THONG}\n\nDanh sách mẫu (mã | tên | nhóm):\n${mau.map(m => m.join(' | ')).join('\n')}`, cache_control: { type: 'ephemeral' } }],
         messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: v.anh } }, { type: 'text', text: loi }] }],
       });

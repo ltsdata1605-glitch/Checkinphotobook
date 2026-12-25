@@ -1,3 +1,3 @@
 /* Địa chỉ máy chủ Claude của cửa hàng (thư mục may-chu/). Để trống thì app tự chọn mẫu và lời chúc ngay trên máy.
    Đổi ở đây thì đổi cả connect-src trong index.html. Không bao giờ ghi khóa API hay mã nhân viên vào kho mã này. */
-const CAU_HINH = { mayChu: '' };
+const CAU_HINH = { mayChu: 'https://anh-xuan.lts-truongson.workers.dev' };

@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.2.7';
+  const PHIEN = '2.3.0';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -20,7 +20,7 @@ const App = {}; // phần dùng chung cho tienich.js
   const DEP0 = { mun: true, min: 40, sang: 15, tham: 30 };
   const cai = { khung: 'mai', fx: 'theo', fxN: 3, fontChuc: 'theo', cuoi: CUOI, fKy: 'Great Vibes', goc: 'br', mauKy: 'trang', co: 1, vien: true, logo: true, logoO: 'a', logoCo: 1, mau: 'sang', dep: TAT };
   const GOC = structuredClone(cai);
-  const chung = { kho: '10x15', cach: 'a4', n: 4, doi: 0, claude: true, ma: '', ban: 0, bu: 100 };
+  const chung = { kho: '10x15', cach: 'a4', n: 4, doi: 0, claude: true, ma: '', ban: 0, bu: 100, tram: false };
   try { const l = JSON.parse(localStorage.getItem('anhxuan') || '{}'); for (const k in cai) if (k in (l.cai || {})) cai[k] = l.cai[k]; for (const k in chung) if (k in (l.chung || {})) chung[k] = l.chung[k] } catch { }
   if (!Xuat.KHO[chung.kho]) chung.kho = '10x15'; if (!Ve.KHUNG.some(k => k.id === cai.khung)) cai.khung = 'mai';
   if (chung.ban < 2) { if (cai.fontChuc === 'TP Thien An') cai.fontChuc = 'theo'; chung.ban = 2 }
@@ -405,7 +405,7 @@ const App = {}; // phần dùng chung cho tienich.js
       const thoi = () => me !== luotX, cat = Xuat.KHO[chung.kho][0] + (/^\d/.test(chung.kho) ? ' cm' : ''), a4 = chung.cach === 'a4', nho = a4 && chung.n > 1, daiIn = nho ? Math.round(Xuat.K8 / Math.sqrt(chung.n)) : Xuat.K8; sanSang = {};
       const dungHet = async (dai, ten) => { const r = new Map(); for (const [i, a] of l.entries()) { const k = khoaX(a) + dai, c = `${a.id}|${dai}`; if (xuatCu.get(c)?.k !== k) { xMsg(`${ten} ${i + 1}/${l.length}...`); await cho(20); if (thoi()) return null; const x = await anhNet(a, dai, thoi); if (!x || thoi()) return null; xuatCu.set(c, { ...x, k: khoaX(a) + dai }) } r.set(a.id, xuatCu.get(c)) } return r };
       const o = await dungHet(daiIn, nho ? 'Đang dựng bản in' : 'Đang dựng ảnh 8K'); if (!o) return; const day = l.flatMap(a => Array(dem.get(a.id)).fill(o.get(a.id))), trang = a4 ? Xuat.xepA4(day, chung.n) : Xuat.roi(day, chung.kho);
-      const inF = a4 ? [new File([await Xuat.pdf(trang)], 'photogif-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang }); $('xIn').disabled = false;
+      const inF = a4 ? [new File([await Xuat.pdf(trang)], 'photogif-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang, giay: a4 ? 'A4' : Xuat.KHO[chung.kho][0] }); $('xIn').disabled = false;
       const o8 = nho ? await dungHet(Xuat.K8, 'In được rồi. Đang dựng ảnh 8K để lưu') : o; if (!o8 || thoi()) return; sanSang.luu = l.map((a, i) => new File([o8.get(a.id).b], tenTep(i), { type: 'image/jpeg' })); $('xLuu').disabled = false; const x = o8.get(l[0].id);
       xMsg(`Sẵn sàng: ${a4 ? `${trang.trang.length} tờ A4, ` : ''}${day.length} bản ${cat}. Ảnh lưu ${x.w} × ${x.h}.`);
     } catch { if (me === luotX) xMsg('Chưa dựng được ảnh. Đóng bớt app khác rồi thử lại.') }
@@ -415,11 +415,7 @@ const App = {}; // phần dùng chung cho tienich.js
   $('moXuat').onclick = async () => { if (!xuly) return; dem.clear(); ds.forEach(a => dem.set(a.id, 1)); veX(); $('dXuat').showModal(); await luuNgay(); veX(); chuanBi() };
   $('dXuat').onclose = () => { luotX++; if (sanSang) sanSang = null };
   $('xLuu').onclick = async () => { const f = sanSang?.luu; if (!f) return; if (Xuat.iOS && Xuat.chiaDuoc(f)) { xMsg(f.length > 1 ? `Chọn "Lưu ${f.length} hình ảnh" để lưu vào Ảnh.` : 'Chọn "Lưu hình ảnh" để lưu vào Ảnh.'); try { if (await Xuat.chia(f)) xMsg('Xong.') } catch { xMsg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.') } } else { Xuat.tai(f); xMsg(`Đã lưu ${f.length} ảnh vào thư mục Tải xuống.`) } };
-  $('xIn').onclick = async () => {
-    const s = sanSang; if (!s) return;
-    if (Xuat.iOS && Xuat.chiaDuoc(s.inF)) { xMsg('Trong bảng Chia sẻ, kéo xuống và chọn "In".'); try { if (await Xuat.chia(s.inF)) xMsg('Đã gửi. Kiểm tra máy in.') } catch { xMsg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.') } }
-    else { xMsg('Trong hộp thoại in, chọn đúng khổ giấy và tỉ lệ 100%.'); try { await Xuat.inTrang(s.trang) } catch { xMsg('Chưa in được. Bấm lại lần nữa.') } }
-  };
+  $('xIn').onclick = () => gui(sanSang, 'inF', xMsg, 'Trong bảng Chia sẻ, kéo xuống và chọn "In".');
 
   /* ---- lịch ---- */
   const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 2, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
@@ -481,9 +477,17 @@ const App = {}; // phần dùng chung cho tienich.js
       $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false;
     } catch { if (!thoi()) { ttLich(); $('lMsg').textContent = 'Chưa dựng được. Đóng bớt app khác hoặc chọn khổ nhỏ hơn rồi thử lại.' } }
   };
+  /* gửi bản in tới laptop. Trả về 'tram' nếu đã gửi */
+  const quaTram = () => Cau.co && chung.tram; Cau.dat(() => chung.ma, 'dt'); const dangGui = new WeakSet();
+  async function guiTram(s, msg) {
+    if (!chung.ma) { msg('Chưa có mã nhân viên. Vào Cài đặt để nhập.'); return false } if (dangGui.has(s)) return false; dangGui.add(s);
+    const ten = khach?.ten || tenAnh() || 'Khách', t = s.inF[0].name, loai = /hang-cho/.test(t) ? 'Hàng chờ' : /ghep/.test(t) ? 'Ảnh ghép' : /^anh-the/.test(t) ? 'Ảnh thẻ' : /lich/.test(t) ? 'Lịch' : /thiep/.test(t) ? 'Thiệp' : /lien/.test(t) ? 'Liễn' : /tranh/.test(t) ? 'Tranh' : 'Ảnh';
+    try { const r = await Cau.gui(s.trang, loai === 'Hàng chờ' ? 'Nhiều khách' : ten, loai, msg); const c = r.mo ? r.cho > 1 ? `Đã gửi tới laptop. Còn ${r.cho - 1} bản in trước.` : 'Đã gửi tới laptop, đang in.' : 'Đã gửi. Laptop chưa mở Trạm in, mở lên là in.'; msg(c); bao(c); return 'tram' }
+    catch (e) { const c = Cau.loi(e); msg(c); bao(c); return false } finally { dangGui.delete(s) }
+  }
   /* gửi tới bảng Chia sẻ hoặc hộp thoại in. Trả về true nếu đã gửi */
   async function gui(s, k, msg, nhac) {
-    if (!s?.[k]) return false;
+    if (!s?.[k]) return false; if (k === 'inF' && quaTram()) return guiTram(s, msg);
     if (Xuat.iOS && Xuat.chiaDuoc(s[k])) { msg(nhac); try { const ok = await Xuat.chia(s[k]); if (ok) msg(k === 'luu' ? 'Xong.' : 'Đã gửi. Kiểm tra máy in.'); return ok } catch { msg('Chưa mở được bảng Chia sẻ. Bấm lại lần nữa.'); return false } }
     if (k === 'luu') { Xuat.tai(s.luu); msg('Đã lưu vào thư mục Tải xuống.'); return true }
     msg(`Trong hộp thoại in, chọn khổ ${s.giay || 'A4'} và tỉ lệ 100%.`); try { await Xuat.inTrang(s.trang); return true } catch { msg('Chưa in được. Bấm lại lần nữa.'); return false }
@@ -537,11 +541,15 @@ const App = {}; // phần dùng chung cho tienich.js
   $('tCho').onclick = () => App.vaoCho(tSan?.cho, $('tCho'), t => $('tMsg').textContent = t); $('tIn').onclick = () => gui(tSan, 'inF', t => $('tMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('tLuu').onclick = () => gui(tSan, 'luu', t => $('tMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.');
 
   /* ---- cài đặt ---- */
-  async function moCai(den) { const [k, dung] = [(await Kho.dsKhach()).length, await Kho.dung()]; $('soLuu').textContent = `${k} khách · ${(dung / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} MB`; $('dCai').showModal(); if (den) $(den).scrollIntoView({ block: 'start' }); else document.activeElement?.blur() }
-  $('kClaude').hidden = !CAU_HINH.mayChu; $('claude').checked = chung.claude; $('ma').value = chung.ma; $('claude').onchange = e => { chung.claude = e.target.checked; nhoCai(); dongBo(); ttClaude() }; $('ma').onchange = e => { chung.ma = e.target.value.trim(); nhoCai(); dongBo(); thuNoi() };
+  async function moCai(den) { const [k, dung] = [(await Kho.dsKhach()).length, await Kho.dung()]; $('soLuu').textContent = `${k} khách · ${(dung / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} MB`; $('dCai').showModal(); thuTram(); if (den) $(den).scrollIntoView({ block: 'start' }); else document.activeElement?.blur() }
+  $('kClaude').hidden = !CAU_HINH.mayChu; $('claude').checked = chung.claude; $('ma').value = chung.ma; $('claude').onchange = e => { chung.claude = e.target.checked; nhoCai(); dongBo(); ttClaude() }; $('ma').onchange = e => { chung.ma = e.target.value.trim(); nhoCai(); dongBo(); thuNoi(); thuTram() };
   const ttClaude = t => { $('ttClaude').textContent = t || (!chung.claude ? 'Đang tắt. App tự chọn mẫu và lời chúc có sẵn.' : chung.ma ? 'Đang bật.' : 'Nhập mã nhân viên để bật.') };
   async function thuNoi() { if (!coClaude()) return ttClaude(); ttClaude('Đang kiểm tra...'); try { const r = await fetch(CAU_HINH.mayChu + '/thu', { headers: { 'x-ma': encodeURIComponent(chung.ma) }, signal: AbortSignal.timeout(15000) }); ttClaude(r.ok ? 'Đã nối với Claude.' : r.status === 401 ? 'Mã nhân viên chưa đúng.' : 'Máy chủ chưa sẵn sàng.') } catch { ttClaude('Chưa nối được máy chủ. Kiểm tra mạng.') } }
   ttClaude();
+  /* trạm in trên laptop */
+  const ttTram = t => { $('ttTram').textContent = t || (chung.tram ? 'Đang bật. Bấm In là gửi thẳng tới laptop.' : 'Đang tắt. Bấm In sẽ mở bảng in của điện thoại.') };
+  async function thuTram() { if (!chung.tram) return ttTram(); if (!chung.ma) return ttTram('Nhập mã nhân viên ở mục Claude tự động để bật.'); ttTram('Đang kiểm tra...'); try { const r = await (await Cau.goi('/tt', { han: 15000 })).json(); ttTram(r.mo ? `Laptop đang mở Trạm in${r.cho ? `, ${r.cho} bản đang chờ` : ''}. Bấm In là gửi thẳng tới laptop.` : 'Laptop chưa mở Trạm in. Bản in vẫn gửi được và nằm chờ.') } catch (e) { ttTram(e.k === 'mang' ? 'Chưa nối được. Kiểm tra mạng của điện thoại.' : Cau.loi(e)) } }
+  $('kTram').hidden = !Cau.co; $('tram').checked = chung.tram; $('tram').onchange = e => { chung.tram = e.target.checked; nhoCai(); thuTram() }; ttTram();
   $('moCaiDat').onclick = () => moCai(); $('nhacCai').onclick = () => moCai(); $('moHd').onclick = () => moCai('hdIn'); $('phienBan').textContent = `Phiên bản ${PHIEN}`;
   $('xoaCu').onclick = async () => { const l = (await Kho.dsKhach()).filter(k => k.sua < Date.now() - 90 * 864e5 && k.id !== khach.id); if (!l.length) return bao('Không có khách nào quá 90 ngày'); if (await hoi(`Xóa ${l.length} khách cũ?`, 'Ảnh, tên và số điện thoại của các khách này sẽ mất hẳn.', [['Xóa hẳn', 'do', true], ['Giữ lại', 'phu', false]])) { for (const k of l) await Kho.xoaKhach(k.id); $('dCai').close(); bao(`Đã xóa ${l.length} khách`) } };
   $('xoaHet').onclick = async () => { if (!await hoi('Xóa toàn bộ khách?', 'Mọi ảnh, tên và số điện thoại trên máy này sẽ mất hẳn, không lấy lại được.', [['Xóa toàn bộ', 'do', true], ['Giữ lại', 'phu', false]])) return; clearTimeout(tLuu); ds.forEach(a => { a.ban = true }); await Kho.xoaHet(); App.veCho?.(); xuatCu.clear(); ds = []; cur = -1; $('dCai').close(); await khachTrong(); bao('Đã xóa toàn bộ') };

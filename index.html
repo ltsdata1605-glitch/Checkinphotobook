@@ -5,7 +5,7 @@
 <title>PhotoGif 910</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- connect-src: chỉ nối tới máy chủ Claude của cửa hàng. Đổi địa chỉ thì đổi cả ở cauhinh.js -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self' https://anh-xuan.lts-truongson.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;font-src 'self';connect-src 'self' https://anh-xuan.lts-truongson.workers.dev https://tram-in.lts-truongson.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="App ghép khung ảnh Tết, Valentine và in tại quầy cho khách.">
@@ -277,6 +277,7 @@
 <dialog id="dCai" class="to"><div class="dau"><h2>Cài đặt và hướng dẫn</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
   <div class="than">
     <div id="kClaude"><h3>Claude tự động</h3><div class="nhomO"><label class="dong"><span>Claude xem ảnh khi thêm vào</span><input type="checkbox" role="switch" id="claude"></label><label class="dong"><span>Mã nhân viên</span><input type="password" id="ma" maxlength="40" autocomplete="off" placeholder="Nhập mã"></label></div><p class="nhe" id="ttClaude" role="status"></p><p class="nhe">Claude chọn mẫu, viết lời chúc, chỉnh màu và mức làm đẹp. Ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không.</p></div>
+    <div id="kTram"><h3>In qua laptop</h3><div class="nhomO"><label class="dong"><span>Gửi bản in tới laptop</span><input type="checkbox" role="switch" id="tram"></label></div><p class="nhe" id="ttTram" role="status"></p><p class="nhe">Trên laptop, mở trang <b>ltsdata1605-glitch.github.io/Checkinphotobook/tram.html</b> bằng Chrome và nhập cùng mã nhân viên. Nhiều điện thoại gửi cùng lúc, laptop in lần lượt. Bản in nằm tạm trên máy chủ của cửa hàng, xóa ngay khi laptop in xong, chưa in thì tự xóa sau 12 giờ.</p></div>
     <h3>Đưa app ra màn hình chính iPhone</h3><ol class="nhomO buoc"><li>Mở trang này bằng Safari.</li><li>Bấm nút Chia sẻ, chọn "Thêm vào MH chính".</li><li>Từ đó luôn mở app bằng biểu tượng trên màn hình chính. Khách lưu trong Safari và khách lưu trong app là hai nơi riêng.</li></ol>
     <h3 id="hdIn">In với HP Smart Tank 580</h3><ol class="nhomO buoc"><li>iPhone và máy in dùng chung một mạng Wi-Fi của cửa hàng. Lần đầu, cài máy in vào Wi-Fi bằng app HP trên một điện thoại.</li><li>Đặt giấy ảnh vào khay, đúng khổ đang chọn trong app.</li><li>Bấm "In · Lưu", rồi bấm "In". Trong bảng Chia sẻ, chọn "In".</li><li>Chọn máy HP Smart Tank 580, kiểm tra khổ giấy và loại giấy ảnh, rồi bấm In.</li><li>Nếu ảnh ra bị viền trắng: bấm "Lưu về máy", mở app HP, chọn ảnh, chọn khổ 10 × 15 không viền và chất lượng cao nhất.</li></ol>
     <h3>Ảnh in ra sai khổ</h3><div class="nhomO"><div class="dong"><span>Bù khổ in</span><div class="buocSo"><button type="button" id="buBot" aria-label="Giảm 1%">−</button><b id="bu"></b><button type="button" id="buThem" aria-label="Tăng 1%">+</button></div></div></div><p class="nhe">Áp dụng cho ảnh thẻ, ảnh ghép và hàng chờ. In thử một tờ ảnh thẻ rồi đo. Ảnh cao 4 cm mà in ra 3,9 cm thì tăng thêm 3%.</p>
@@ -304,7 +305,7 @@
 <script src="thiepmoi.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>
-<script src="xuat.js"></script>
+<script src="cau.js"></script><script src="xuat.js"></script>
 <script src="ghep.js"></script>
 <script src="nguoi.js"></script>
 <script src="khomau.js"></script>

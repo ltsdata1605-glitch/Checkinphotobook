@@ -1,0 +1,99 @@
+/* Trạm in: nhận bản in từ điện thoại, in lần lượt, giữ bản đã in 12 giờ để in lại */
+(() => {
+  const $ = id => document.getElementById(id), cho = ms => new Promise(r => setTimeout(r, ms)), HAN = 12 * 36e5;
+  const doc = (k, m) => { try { return JSON.parse(localStorage.getItem('tram.' + k)) ?? m } catch { return m } }, ghi = (k, v) => localStorage.setItem('tram.' + k, JSON.stringify(v));
+  const KHAY = { A4: 'A4', '10x15': '10 × 15', '13x18': '13 × 18', A5: 'A5', A6: 'A6' };
+  let ma = doc('ma', ''), may = doc('may', ''), khay = doc('khay', 'A4'), tu = doc('tu', true); if (!may) ghi('may', may = crypto.randomUUID());
+  let hang = [], cu = [], dangIn = '', ws = null, tNoi = 0, thuLai = 1, chay = false, coMoi = false; const loiIn = new Map(), choIn = new Set(), hinh = new Map();
+  Cau.dat(() => ma, may); $('tuIn').checked = tu;
+
+  /* ---- kho trên laptop ---- */
+  const kho = new Promise((ok, loi) => { const r = indexedDB.open('tram-in', 1); r.onupgradeneeded = () => r.result.createObjectStore('ban', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error) });
+  const db = async (kieu, f) => { const t = (await kho).transaction('ban', kieu), q = f(t.objectStore('ban')); return new Promise((ok, loi) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => loi(t.error) }) };
+  const luu = b => db('readwrite', s => s.put(b)), bo = id => { boHinh(id); return db('readwrite', s => s.delete(id)) };
+  async function docCu() { cu = (await db('readonly', s => s.getAll())).sort((a, b) => b.luc - a.luc); let nang = 0; for (const b of cu.filter(b => (nang += b.anh.reduce((s, x) => s + x.b.size, 0)) > 3e9 || b.luc < Date.now() - HAN)) { await bo(b.id); cu = cu.filter(x => x !== b) } }
+
+  /* ---- màn hình ---- */
+  function tt(t, k = '') { $('tt').textContent = t; $('tt').dataset.t = k }
+  const nut = (t, f, l = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = l; b.onclick = f; return b };
+  const khoCua = g => Object.keys(KHAY).find(k => { const [, , , w, h] = Xuat.KHO[k]; return Math.abs(w - g[0]) < 1.5 && Math.abs(h - g[1]) < 1.5 }), tenKho = g => KHAY[khoCua(g)] || `${Math.round(g[0])} × ${Math.round(g[1])} mm`;
+  const gio = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const boHinh = id => { hinh.get(id)?.forEach(u => URL.revokeObjectURL(u)); hinh.delete(id) };
+  function xemTruoc(b) { if (!hinh.has(b.id)) hinh.set(b.id, new Map()); const m = hinh.get(b.id), d = document.createElement('div'), g = b.trang.giay; d.className = 'hinh'; d.style.aspectRatio = g.join('/'); d.append(...b.trang.trang[0].map(q => { const x = b.nho?.[b.anh.indexOf(q.x)]; if (!x) return ''; if (!m.has(x)) m.set(x, URL.createObjectURL(x)); return Xuat.oAnh(q, m.get(x), g) })); return d }
+  function dong(ten, mo, loi, nuts, h) { const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('strong'), p = document.createElement('span'); d.className = 'ten'; s.textContent = ten; p.textContent = mo; d.append(s, p); if (loi) { const l = document.createElement('span'); l.className = 'do'; l.textContent = loi; d.append(l) } if (h) li.append(h); li.append(d, ...nuts); return li }
+  const mo = (g, n, loai, luc) => [loai, `${n} tờ ${tenKho(g)}`, gio(luc)].filter(Boolean).join(' · ');
+  function ve() {
+    $('giay').replaceChildren(...Object.entries(KHAY).map(([k, t]) => { const b = nut(t, () => { khay = k; ghi('khay', k); ve(); lam() }); b.setAttribute('aria-pressed', k === khay); return b }));
+    $('khayMo').textContent = `Bản in khổ ${KHAY[khay]} được in. Khổ khác nằm chờ. Đổi giấy thì đổi cả khổ mặc định của máy in.`;
+    $('cho').replaceChildren(...hang.map(v => { const g = v.bo.giay, khac = khoCua(g) !== khay, dang = dangIn === v.id;
+      return dong(v.ten || 'Khách', mo(g, v.bo.trang.length, v.bo.loai, v.tao), dang ? '' : loiIn.get(v.id) || (v.ban ? 'Laptop khác đang in bản này.' : khac ? `Cần giấy ${tenKho(g)}. Đổi giấy trong khay rồi chọn khổ ở trên.` : ''), dang ? [Object.assign(document.createElement('em'), { textContent: 'Đang in' })] : [nut('In', () => { choIn.add(v.id); loiIn.delete(v.id); lam() }, 'phu'), nut('Xóa', () => xoaCho(v), 'do')]) }));
+    $('trong').hidden = hang.length > 0;
+    $('xong').replaceChildren(...cu.map(b => dong(b.ten || 'Khách', mo(b.trang.giay, b.trang.trang.length, b.loai, b.luc), b.do ? 'Laptop tắt giữa chừng. Xem máy in đã ra bản này chưa.' : '', [nut('In lại', () => inLai(b), 'phu')], xemTruoc(b)))); $('xongTrong').hidden = cu.length > 0; $('donCu').hidden = !cu.length;
+  }
+
+  /* ---- in ---- */
+  async function inRa({ giay, trang, vien }) {
+    const o = $('print'), u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
+    $('trangIn').textContent = `@page{size:${giay[0]}mm ${giay[1]}mm;margin:0}@media print{#print .to{width:${giay[0]}mm;height:${giay[1] - .3}mm}}`; o.classList.toggle('vien', !!vien);
+    try { o.replaceChildren(...trang.map(tr => { const d = document.createElement('div'); d.className = 'to'; d.append(...tr.map(q => Xuat.oAnh(q, url(q.x), giay))); return d })); await Promise.all([...o.querySelectorAll('img')].map(i => i.decode())); print(); await cho(1500) }
+    finally { o.replaceChildren(); u.forEach(v => URL.revokeObjectURL(v)) }
+  }
+  async function thuNho(x) { const im = await createImageBitmap(x.b, { resizeWidth: 160, resizeQuality: 'medium' }), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close(); return c.convertToBlob({ type: 'image/jpeg', quality: .8 }) }
+  async function inViec(v) { // cất vào laptop trước khi in, nên tắt máy giữa chừng cũng không in trùng
+    await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3); const trang = await Cau.nhan(v, k => tt(`Đang tải bản in của ${v.ten || 'khách'}: ${Math.round(k * 100)}%`, 'tot'));
+    const anh = [...new Set(trang.trang.flat().map(q => q.x))], nho = []; for (const x of anh) nho.push(await thuNho(x)); await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3);
+    const b = { id: v.id, ten: v.ten, loai: v.bo.loai, luc: Date.now(), trang, anh, nho, do: true }; await luu(b); cu.unshift(b); tt(`Đang gửi máy in: ${v.ten || 'Khách'}`, 'tot'); await inRa(trang); b.do = false; b.luc = Date.now(); await luu(b);
+    await Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 6).catch(() => 0); hang = hang.filter(x => x.id !== v.id);
+  }
+  async function lam() {
+    if (chay) return; chay = true;
+    try {
+      for (;;) {
+        for (const v of hang.filter(v => cu.some(b => b.id === v.id))) { hang = hang.filter(x => x !== v); Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 3).catch(() => 0) }
+        const v = hang.find(v => !loiIn.has(v.id) && !v.ban && (choIn.has(v.id) || tu && khoCua(v.bo.giay) === khay)); if (!v) break;
+        dangIn = v.id; choIn.delete(v.id); ve(); try { await inViec(v) } catch (e) { if (e.k === 404) hang = hang.filter(x => x !== v); else if (e.k === 409) v.ban = true; else loiIn.set(v.id, 'Chưa in được. Đang thử lại, hoặc bấm In.') } dangIn = ''; ve();
+      }
+    } finally { chay = false; dangIn = ''; ve(); sanSang(); if (coMoi) location.reload() }
+  }
+  async function inLai(b) { if (chay) return tt('Đang in bản khác. Chờ xong rồi bấm In lại.'); chay = true; tt(`Đang in lại: ${b.ten || 'Khách'}`, 'tot'); try { await inRa(b.trang); if (b.do) { b.do = false; await luu(b) } } catch { tt('Chưa in lại được. Bấm lại lần nữa.', 'xau'); await cho(2500) } chay = false; ve(); sanSang(); lam() }
+  async function xoaCho(v) { if (!confirm(`Bỏ bản in của ${v.ten || 'Khách'}? Bản này sẽ không được in.`)) return; try { await Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 3); hang = hang.filter(x => x !== v); ve() } catch (e) { if (e.k !== 404) alert('Chưa xóa được. Kiểm tra mạng.') } }
+
+  /* ---- nối máy chủ ---- */
+  const sanSang = () => { if (!chay && ws?.readyState === 1) tt('Sẵn sàng nhận bản in', 'tot') };
+  async function layHang() { const d = await (await Cau.goi('/viec', {}, 2)).json(); hang = d.viec; ve(); lam() }
+  async function noi() {
+    clearTimeout(tNoi); if (!ma) return; if (ws && ws.readyState < 2) return;
+    try {
+      const { ve: v } = await (await Cau.goi('/ve', { method: 'POST' })).json(), w = ws = new WebSocket(Cau.ws(v)); let nhip = Date.now();
+      w.onopen = () => { thuLai = 1; sanSang(); loiIn.clear(); layHang().catch(() => 0) };
+      w.onmessage = e => { nhip = Date.now(); if (e.data === 'pong') return; const o = JSON.parse(e.data); if (o.moi) layHang().catch(() => 0); else if (o.xoa && o.xoa !== dangIn) { hang = hang.filter(x => x.id !== o.xoa); ve() } };
+      const t = setInterval(() => { if (Date.now() - nhip > 50000) return w.close(); if (w.readyState === 1) w.send('ping') }, 20000);
+      w.onclose = () => { clearInterval(t); if (ws === w) { ws = null; mat() } };
+    } catch (e) { ws = null; if (e.k === 401) return hoiMa('Mã nhân viên chưa đúng. Nhập lại.'); mat() }
+  }
+  function mat() { if (!ma) return; if (!chay) tt('Mất kết nối, đang nối lại', 'xau'); clearTimeout(tNoi); tNoi = setTimeout(noi, Math.min(20000, 1000 * thuLai)); thuLai *= 2 }
+  setInterval(() => { if (ws?.readyState === 1) { for (const k of [...loiIn.keys()]) loiIn.delete(k); layHang().catch(() => 0) } docCu().then(ve).catch(() => 0) }, 60000); // phòng khi lỡ tin báo
+  addEventListener('online', () => { thuLai = 1; noi() });
+
+  /* ---- mã nhân viên và cài đặt ---- */
+  function hoiMa(t = '') { ma = ''; ghi('ma', ''); $('chinh').hidden = true; $('nhap').hidden = false; $('nhapLoi').textContent = t; tt('Chưa kết nối'); $('ma').value = ''; $('ma').focus() }
+  $('nhap').onsubmit = async e => { e.preventDefault(); const b = $('nhap').querySelector('button'); ma = $('ma').value.trim(); if (!ma) return; b.disabled = true; $('nhapLoi').textContent = ''; try { await Cau.goi('/tt'); ghi('ma', ma); vao() } catch (l) { ma = ''; $('nhapLoi').textContent = l.k === 401 ? 'Mã nhân viên chưa đúng.' : 'Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.' } b.disabled = false };
+  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); noi() }
+  $('tuIn').onchange = e => { tu = e.target.checked; ghi('tu', tu); lam() };
+  $('donCu').onclick = async () => { if (!confirm('Xóa danh sách đã in? Các bản này sẽ không in lại được.')) return; for (const b of cu) await bo(b.id); cu = []; ve() };
+  $('moCai').onclick = () => $('dCai').showModal(); $('dongCai').onclick = () => $('dCai').close();
+  $('thoat').onclick = () => { if (!confirm('Xóa mã nhân viên trên laptop này? Trạm in ngừng nhận bản in cho tới khi nhập lại mã.')) return; $('dCai').close(); const w = ws; ws = null; w?.close(); hoiMa() };
+  $('thu').onclick = async () => { // tờ thử: khung cách mép 1 cm và thước 10 cm để đo
+    if (chay) return; $('dCai').close(); chay = true; const [, , , w, h] = Xuat.KHO[khay], z = 8, c = document.createElement('canvas'); c.width = w * z; c.height = h * z; const x = c.getContext('2d'), th = Math.min(100, Math.floor((w - 24) / 10) * 10), L = (w - th) / 2; x.scale(z, z); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = x.fillStyle = '#c4161c'; x.lineWidth = .5; x.strokeRect(10, 10, w - 20, h - 20);
+    x.textAlign = 'center'; x.font = '600 7px "Segoe UI",sans-serif'; x.fillText('Trạm in PhotoGif 910', w / 2, h * .3); x.font = '4px "Segoe UI",sans-serif'; x.fillText(`Khổ ${KHAY[khay]}. Vạch dưới đây dài đúng ${th / 10} cm.`, w / 2, h * .3 + 9); x.beginPath(); for (let i = 0; i <= th; i += 10) { x.moveTo(L + i, h * .5); x.lineTo(L + i, h * .5 - 5) } x.moveTo(L, h * .5); x.lineTo(L + th, h * .5); x.stroke(); ['#e4002b', '#ff9f0a', '#ffd60a', '#157a3a', '#0071c5', '#7d3fa0'].forEach((m, i) => { x.fillStyle = m; x.fillRect(L + i * th / 6, h * .5 + 8, th / 6, 14) });
+    const b = await new Promise(r => c.toBlob(r, 'image/png')); tt('Đang in thử', 'tot'); try { await inRa({ giay: [w, h], trang: [[{ x: { b, w: c.width, h: c.height }, xoay: false, l: 0, t: 0, w, h }]] }) } catch { } chay = false; sanSang(); lam();
+  };
+
+  /* laptop không tắt màn hình khi đang mở trạm in */
+  const thuc = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => 0) }; document.addEventListener('visibilitychange', thuc); thuc();
+  if ('serviceWorker' in navigator) { const c = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!c) return; if (chay) coMoi = true; else location.reload() }); navigator.serviceWorker.register('sw.js').then(r => setInterval(() => r.update().catch(() => 0), 36e5)).catch(() => 0) }
+
+  /* chỉ một cửa sổ được nhận bản in, tránh in hai lần */
+  const moMay = async () => { try { await docCu() } catch { return tt('Trình duyệt này không cho lưu bản in. Mở bằng Chrome hoặc Edge, không dùng cửa sổ ẩn danh.', 'xau') } ma ? vao() : hoiMa(); return new Promise(() => 0) };
+  tt('Đang khởi động'); if (!navigator.locks) moMay(); else { const t = setTimeout(() => tt('Trạm in đang mở ở cửa sổ khác. Đóng cửa sổ đó để dùng ở đây.', 'xau'), 1500); navigator.locks.request('tram-in', () => { clearTimeout(t); return moMay() }) }
+})();

@@ -42,6 +42,15 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 - `nguoi.js`: tách người khỏi nền ngay trên máy, dùng mô hình MediaPipe Selfie Segmentation (Apache 2.0) trong `vendor/nguoi-model.js`.
 - `tienich.js`: ba màn hình tương ứng. Hàng chờ nằm trong IndexedDB, bảng `cho`.
 
+## Trạm in: điện thoại gửi, laptop in
+
+- `tram.html`, `tram.js`, `tram.css`: trang mở trên laptop nối với máy in. Nhận bản in, in lần lượt, giữ 12 giờ để in lại.
+- `cau.js`: gửi và nhận bản in theo từng phần 1,5 MB, tự gửi lại khi mạng rớt.
+- `tram-in.bat`: mở trạm in bằng Chrome hoặc Edge ở chế độ in thẳng (`--kiosk-printing`). Ở chế độ này khổ giấy lấy theo mặc định của máy in, không theo `@page`.
+- `may-chu-in/`: Worker `tram-in` (Durable Object). Bản in bị xóa khi laptop in xong, chưa in thì xóa sau 12 giờ. Mã nhân viên do Worker `anh-xuan` kiểm tra nên không có bí mật riêng. Đưa lên: `cd may-chu-in && npm install && npx wrangler deploy`.
+
+Trên điện thoại: Cài đặt > In qua laptop.
+
 ## Ảnh nét cao
 
 `xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.
@@ -52,7 +61,7 @@ Phông trong `fonts/` là phông mở (SIL OFL), trừ Thiên An (tác giả ghi
 
 ## Dữ liệu
 
-- Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không. Máy chủ không lưu ảnh.
+- Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không; máy chủ Claude không lưu ảnh. Khi bật in qua laptop, bản in và tên khách nằm tạm trên máy chủ trạm in tới lúc in xong.
 - Kho mã này công khai: không đưa ảnh khách, khóa API hay mã nhân viên vào đây.
 
 ## Các file

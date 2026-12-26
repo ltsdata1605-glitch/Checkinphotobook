@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' https://tram-in.lts-truongson.workers.dev wss://tram-in.lts-truongson.workers.dev;base-uri 'none';form-action 'none'">
+<title>Trạm in · PhotoGif 910</title>
+<link rel="icon" href="icons/p910-192.png">
+<link rel="stylesheet" href="tram.css">
+</head>
+<body>
+<div id="app">
+  <header><img src="icons/p910-192.png" alt=""><div><h1>Trạm in</h1><p id="tt" role="status">Đang khởi động</p></div><button type="button" id="moCai">Cài đặt</button></header>
+  <form id="nhap" hidden><h2>Nhập mã nhân viên</h2><p>Dùng đúng mã đang nhập trong app PhotoGif 910 trên điện thoại. Chỉ cần nhập một lần trên laptop này.</p><label for="ma">Mã nhân viên</label><div class="doi"><input type="password" id="ma" maxlength="40" autocomplete="off" required><button class="chinh">Kết nối</button></div><p id="nhapLoi" class="do" role="alert"></p></form>
+  <main id="chinh" hidden>
+    <section id="khay"><div><h2>Giấy đang có trong khay</h2><p id="khayMo"></p></div><div class="doan" id="giay" role="group" aria-label="Giấy đang có trong khay"></div></section>
+    <section><div class="dauM"><h2>Đang chờ in</h2><label class="gat"><input type="checkbox" id="tuIn"> Tự in khi có bản mới</label></div><ul id="cho"></ul><p id="trong">Chưa có bản in nào. Trên điện thoại, bấm <b>In</b> là bản in tự về đây.</p></section>
+    <section><div class="dauM"><h2>Đã gửi máy in</h2><button type="button" id="donCu" class="chu">Xóa danh sách</button></div><ul id="xong"></ul><p id="xongTrong">Bản đã in được giữ trên laptop 12 giờ để in lại khi kẹt giấy hoặc hết mực.</p></section>
+  </main>
+</div>
+<dialog id="dCai"><h2>Cài đặt trạm in</h2>
+  <ol>
+    <li>Cắm máy in vào laptop bằng dây USB, cài driver HP, đặt máy in này làm <b>máy in mặc định</b>.</li>
+    <li>Mở <b>Printing preferences</b> của máy in, chọn sẵn khổ giấy đang có trong khay, loại giấy ảnh và chất lượng cao nhất. Laptop luôn in theo khổ đặt ở đây, nên khi đổi giấy thì đổi cả chỗ này.</li>
+    <li>Laptop Windows: tải <a href="tram-in.bat" download>tệp mở nhanh tram-in.bat</a>, để ngoài Desktop. Mở trạm in bằng tệp này thì laptop in thẳng, không hỏi lại. Lần đầu nhập lại mã nhân viên.</li>
+    <li>Cắm sạc và để laptop không tự ngủ khi đang mở trạm in. In thử một tờ rồi đo vạch trên giấy.</li>
+  </ol>
+  <div class="doi"><button type="button" id="thu" class="phu">In thử một tờ</button><button type="button" id="thoat" class="phu do">Xóa mã trên laptop này</button><button type="button" id="dongCai" class="chinh">Đóng</button></div></dialog>
+<div id="print"></div><style id="trangIn"></style>
+<script src="cauhinh.js"></script><script src="cau.js"></script><script src="xuat.js"></script><script src="tram.js"></script>
+</body>
+</html>

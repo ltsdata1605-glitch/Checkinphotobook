@@ -1,0 +1,27 @@
+name = "tram-in"
+workers_dev = true
+preview_urls = false
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = false
+
+# hỏi Worker anh-xuan xem mã nhân viên đúng không, nên không cần đặt bí mật riêng
+[[services]]
+binding = "HOI_MA"
+service = "anh-xuan"
+
+[[durable_objects.bindings]]
+name = "TRAM"
+class_name = "Tram"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Tram"]
+
+# mỗi địa chỉ mạng tối đa 600 lần mỗi phút (một bản in chừng 20 lần)
+[[ratelimits]]
+name = "GIOI_HAN"
+namespace_id = "1002"
+simple = { limit = 600, period = 60 }

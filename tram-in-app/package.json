@@ -1,0 +1,34 @@
+{
+  "name": "tram-in-photogif",
+  "productName": "Tram In PhotoGif",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trạm in PhotoGif: nhận bản in từ điện thoại và in ra máy in của laptop",
+  "author": "PhotoGif",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win dir --x64 --publish never && node dong-goi.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.ltsdata1605.tramin",
+    "files": [
+      "main.js",
+      "preload.js",
+      "cho.html",
+      "icon.png"
+    ],
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": "dir"
+    }
+  }
+}

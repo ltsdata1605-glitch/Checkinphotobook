@@ -51,6 +51,14 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 Trên điện thoại: Cài đặt > In qua laptop.
 
+### App Trạm in cho Windows (`tram-in-app/`)
+
+App Electron mở trang `tram.html`, thêm phần in thẳng (chọn máy in, khổ giấy theo từng bản in, báo khi máy in lỗi), nằm cạnh đồng hồ và tự chạy khi mở máy. Sửa giao diện thì sửa `tram.html`, `tram.js` như thường, laptop tự nhận bản mới. Chỉ cần đóng gói lại khi sửa `main.js` hoặc `preload.js`.
+
+Đóng gói: `cd tram-in-app && npm install && npm run build` (cần `makensis` 3). Tệp cài đặt nằm trong `tram-in-app/dist/`, không đưa vào kho mã.
+
+Thử với trang khác: `TRAM_THU=http://localhost:8611/Checkinphotobook/tram.html npm start`.
+
 ## Ảnh nét cao
 
 `xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.

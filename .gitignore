@@ -2,3 +2,4 @@ ongdo.woff
 tp-*.woff
 node_modules/
 .wrangler/
+tram-in-app/dist/

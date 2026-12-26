@@ -20,7 +20,14 @@
   </main>
 </div>
 <dialog id="dCai"><h2>Cài đặt trạm in</h2>
-  <ol>
+  <div id="caiApp" hidden>
+    <label>Máy in<select id="mayIn"></select></label>
+    <label>Khổ giấy khi in<select id="khoIn"><option value="ban">Tự theo từng bản in</option><option value="may">Theo cài đặt của máy in</option></select></label>
+    <p>Chọn "Theo cài đặt của máy in" khi muốn in không viền: vào Printing preferences của máy in, chọn sẵn khổ giấy không viền.</p>
+    <label class="gat"><input type="checkbox" id="tuChay"> Tự chạy khi mở máy</label>
+    <p>Loại giấy ảnh và chất lượng lấy theo Printing preferences của máy in. Đóng cửa sổ thì trạm in vẫn chạy cạnh đồng hồ. <span id="phienApp"></span></p>
+  </div>
+  <ol id="caiWeb">
     <li>Cắm máy in vào laptop bằng dây USB, cài driver HP, đặt máy in này làm <b>máy in mặc định</b>.</li>
     <li>Mở <b>Printing preferences</b> của máy in, chọn sẵn khổ giấy đang có trong khay, loại giấy ảnh và chất lượng cao nhất. Laptop luôn in theo khổ đặt ở đây, nên khi đổi giấy thì đổi cả chỗ này.</li>
     <li>Laptop Windows: tải <a href="tram-in.bat" download>tệp mở nhanh tram-in.bat</a>, để ngoài Desktop. Mở trạm in bằng tệp này thì laptop in thẳng, không hỏi lại. Lần đầu nhập lại mã nhân viên.</li>

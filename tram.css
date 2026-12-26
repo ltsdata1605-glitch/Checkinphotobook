@@ -6,7 +6,7 @@ h1,h2,p,ul,ol{margin:0}h1{font-size:24px;line-height:1.2}h2{font-size:18px}ul{li
 header{display:flex;align-items:center;gap:14px;margin-bottom:20px}header img{width:52px;height:52px;border-radius:12px}header>div{flex:1;min-width:0}
 #tt{color:var(--nhat);font-weight:600}#tt[data-t=tot]{color:var(--la)}#tt[data-t=xau]{color:var(--do)}
 button{font:inherit;font-weight:600;color:var(--xanhchu);background:var(--the2);border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}button:active{opacity:.6}button:disabled{opacity:.45;cursor:default}
-:is(button,input,a):focus-visible{outline:3px solid var(--xanhchu);outline-offset:2px}
+:is(button,input,select,a):focus-visible{outline:3px solid var(--xanhchu);outline-offset:2px}
 .chinh{background:var(--xanh);color:#fff}.chu{background:none;padding:6px 4px}button.do,.do{color:var(--do)}a{color:var(--xanhchu)}
 section,#nhap{background:var(--the);border-radius:16px;padding:18px 20px;margin-bottom:16px}section p,#nhap p{color:var(--nhat)}#nhap{display:grid;gap:12px}
 input[type=password]{font:inherit;color:inherit;background:var(--the2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;flex:1;min-width:0}
@@ -17,6 +17,7 @@ li{list-style:none}#cho li,#xong li{display:flex;align-items:center;gap:14px;pad
 li .hinh{width:52px;height:74px;flex:none;position:relative;background:#fff;box-shadow:0 0 0 1px #0002;overflow:hidden}li .hinh img{position:absolute}
 li .ten{flex:1;min-width:0}li .ten strong,li .ten span{display:block;overflow-wrap:anywhere}li .ten span{font-size:15px;color:var(--nhat)}li .ten span.do{color:var(--do)}
 dialog{color:inherit;background:var(--the);border:0;border-radius:18px;padding:24px;max-width:600px}dialog::backdrop{background:#0008}dialog ol{padding-left:22px;margin:14px 0 20px}dialog li{list-style:decimal;margin-bottom:10px}
+#caiApp{display:grid;gap:12px;margin:14px 0 20px}#caiApp p{font-size:15px;color:var(--nhat)}#caiApp label:not(.gat){display:grid;gap:6px;font-weight:600}select{font:inherit;color:inherit;background:var(--the2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;width:100%}
 #print{display:none}
 @media print{html,body{background:#fff}#app,dialog{display:none!important}#print{display:block}#print .to{position:relative;overflow:hidden;break-after:page}#print .to:last-child{break-after:auto}#print img{position:absolute;max-width:none}#print.vien img{outline:.3mm solid #bbb}}
 @media(max-width:560px){#cho li,#xong li{flex-wrap:wrap}}

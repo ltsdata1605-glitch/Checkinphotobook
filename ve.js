@@ -246,9 +246,9 @@ const Ve = (() => {
       paint = () => { setFont(c, f, px); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(t, px * .1, px * .85); // nét lượn dưới tên
         c.lineWidth = px * .035; c.lineCap = 'round'; c.beginPath(); c.moveTo(w * .04, px * 1.14); c.bezierCurveTo(w * .35, px * .98, w * .7, px * 1.02, w * 1.0, px * .96); c.bezierCurveTo(w * .86, px * 1.06, w * .62, px * 1.08, w * .5, px * 1.2); c.stroke() };
     }
-    const bottom = Math.min(p.y + p.h, L.sb || Infinity) - (L.safe || 0), left = g.goc[1] === 't';
+    const bottom = Math.min(p.y + p.h, L.sb || Infinity) - (L.safe || 0), left = g.goc[1] === 'l';
     const corner = L.goc || (Array.isArray(p.r) ? p.r[0] * .32 : 0);
-    const x = left ? p.x + m + (g.goc[0] === 't' ? corner : (L.safeL || 0)) : p.x + p.w - m - w - (g.goc[0] === 't' ? corner : 0), y = g.goc[0] === 't' ? p.y + m + corner : bottom - m - h;
+    const x = left ? p.x + m + (g.goc[0] === 't' ? corner : (L.safeL || 0)) : p.x + p.w - m - w - (g.goc[0] === 't' ? corner : 0), q = g.goc[0] === 't' && L.lg && (left ? L.lg.trai && x < L.lg.x : !L.lg.trai && x + w > W - L.lg.x) ? L.lg.y + w * .03 : 0, y = g.goc[0] === 't' ? Math.max(p.y + m + corner, q) : bottom - m - h; // q: né logo ở góc trên
     at(c, x + w / 2, y + h / 2, -.06, () => { c.translate(-w / 2, -h / 2); c.fillStyle = c.strokeStyle = ink; c.shadowColor = g.mau === 'do' ? '#ffffffee' : '#3a0008cc'; c.shadowBlur = 1.3 * u; c.shadowOffsetY = .2 * u; paint(); if (g.mau === 'do') paint() });
   }
 
@@ -291,6 +291,7 @@ const Ve = (() => {
     const slack = photo(c, s, L.p);
     c.save(); k.over(c, W, H, u, L); c.restore();
     effect(c, W, H, u, L, s.fx === 'theo' ? k.fx : s.fx, s.fxN, s.seed);
+    if (s.logo && (s.logoO === 'a' || !s.vien)) { const n = s.vien ? u / .85 : u, l = s.vien ? 7.5 : 0, k = s.logoCo || 1; L.lg = { trai: s.logoO === 'a', x: (3.4 + 20.3 * k - l) * n, y: (4.6 + 5.8 * k - l) * n } }
     sign(c, s, L, W, H, u);
     const cuoi = s.cuoi.trim(), hai = cuoi.includes('\n');
     if (hai) L.t.h -= 1.6 * u;

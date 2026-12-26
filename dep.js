@@ -12,9 +12,9 @@ const Dep = (() => {
     return f;
   })().catch(e => { san = null; throw e });
   /* tọa độ trả về theo tỉ lệ 0..1 để dùng lại cho mọi cỡ ảnh */
-  async function tim(src) {
+  async function tim(src, co = [608]) { // co: cạnh ảnh đưa vào bộ dò, bội số của 32
     const f = await mo(), W = src.width, H = src.height, tat = [];
-    for (const inputSize of [224, 416, 800]) { tat.push(...await f.detectAllFaces(src, new f.TinyFaceDetectorOptions({ inputSize, scoreThreshold: .5 })).withFaceLandmarks()); await new Promise(r => setTimeout(r)) }
+    for (const inputSize of co) { tat.push(...await f.detectAllFaces(src, new f.TinyFaceDetectorOptions({ inputSize, scoreThreshold: .5 })).withFaceLandmarks()); await new Promise(r => setTimeout(r)) }
     const r = []; for (const q of tat.sort((a, b) => b.detection.score - a.detection.score)) { const b = q.detection.box; if (!r.some(o => { const e = o.detection.box, w = Math.min(b.right, e.right) - Math.max(b.left, e.left), h = Math.min(b.bottom, e.bottom) - Math.max(b.top, e.top); return w > 0 && h > 0 && w * h > .35 * Math.min(b.area, e.area) })) r.push(q) }
     return r.map(q => q.landmarks.positions.map(p => [p.x / W, p.y / H]));
   }

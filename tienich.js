@@ -95,7 +95,7 @@
     if (!net.length) return m; const a = m.a.slice(), { w, h } = m; for (const [x, y, r, v] of net) { const X = x * w, Y = y * h, R = Math.max(1.5, r * w); for (let j = Math.max(0, Math.floor(Y - R)); j <= Math.min(h - 1, Y + R); j++) for (let i = Math.max(0, Math.floor(X - R)); i <= Math.min(w - 1, X + R); i++) { const d = Math.hypot(i - X, j - Y) / R; if (d < 1) { const t = Math.min(1, (1 - d) * 3), k = j * w + i; a[k] += (v - a[k]) * t } } } return { ...m, a };
   }
   async function nenE() { // tách nền một lần cho mỗi người, đổi màu thì dùng lại
-    const a = anhE(), im = await hinhCua(a), [, mat] = nguoiE(a), D = mat && Ghep.dau(mat, im.width, im.height), c = chinh(), e = E(), v = vung(D, im.width, im.height), khoa = a.id + '|' + c.ng + JSON.stringify(v);
+    const a = anhE(), im = await hinhCua(a); if (!a.mat) { $('eMsg').textContent = 'Đang canh khuôn mặt'; await cho(30); await App.timMat(a, im, [416]).catch(() => 0) } const [, mat] = nguoiE(a), D = mat && Ghep.dau(mat, im.width, im.height), c = chinh(), e = E(), v = vung(D, im.width, im.height), khoa = a.id + '|' + c.ng + JSON.stringify(v);
     if (!e.nen) return { a, D, im: im, o: [0, 0, im.width, im.height], W: im.width, H: im.height, v };
     if (eMat?.khoa !== khoa) { $('eMsg').textContent = 'Đang tách nền'; await cho(30); const [g] = catVung(im, v); eMat = { khoa, m: await Nguoi.tach(g) }; bo(g) }
     const k2 = khoa + e.nen + JSON.stringify(c.net); if (eAnhN?.k !== k2) { const [g, o] = catVung(im, v); Nguoi.thay(g, toNet(eMat.m, c.net), e.nen); bo(eAnhN?.g); eAnhN = { k: k2, g, o } } return { a, D, im: eAnhN.g, o: eAnhN.o, W: im.width, H: im.height, v };

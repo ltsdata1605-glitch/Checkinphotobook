@@ -10,13 +10,13 @@ Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân 
 
 ## Claude tự động
 
-Khi thêm ảnh, Claude xem ảnh thu nhỏ rồi chọn mẫu, viết lời chúc, chỉnh màu và mức làm đẹp. Trang tĩnh không giữ được khóa API nên cần máy chủ nhỏ trong `may-chu/` (Cloudflare Worker).
+Khi thêm ảnh, Claude xem ảnh thu nhỏ rồi chọn mẫu, viết lời chúc và chỉnh màu. Trang tĩnh không giữ được khóa API nên cần máy chủ nhỏ trong `may-chu/` (Cloudflare Worker).
 
 1. `cd may-chu && npm install && npx wrangler deploy`
 2. Trên Cloudflare, mở Worker `anh-xuan` > Settings > Variables and Secrets, thêm hai Secret: `ANTHROPIC_API_KEY` và `MA_NHAN_VIEN` (mã nhân viên nhập trong app, nên dài từ 10 ký tự).
 3. Ghi địa chỉ Worker vào `cauhinh.js` và thêm vào `connect-src` trong `index.html`.
 
-Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và lời chúc có sẵn, tự làm đẹp trên máy.
+Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và lời chúc có sẵn. Làm đẹp mặc định tắt: tìm gương mặt nặng, chỉ chạy khi nhân viên bấm "Tự động làm đẹp" hoặc mở Ảnh thẻ.
 
 ## Lịch
 

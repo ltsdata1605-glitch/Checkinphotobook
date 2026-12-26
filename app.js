@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.3.5';
+  const PHIEN = '2.3.6';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -179,7 +179,9 @@ const App = {}; // phần dùng chung cho tienich.js
     const dc = dipCua(khung), dip = dc === 'tet' ? 'chung' : dc, ngay = homNay();
     return { ...structuredClone(cai), dep: { ...TAT }, khung, zoom: 1, px: 0, py: 0, rot: 0, sangAnh: 0, seed: 1 + (Math.random() * 999 | 0), dip, chuc: cauMoi(dip), kieu: truoc?.kieu || 'go', ten: truoc?.ten ?? CAU_HINH.tenKy, net: structuredClone(truoc?.net || []), ngang: w > h * 1.05, cham: [], ngay, cuoi: doiMua(cai.cuoi, dc, ngay), tua: '' };
   }
-  async function nhan(fs) {
+  let viec = 0; // việc đang chạy nền: thêm ảnh, hỏi Claude
+  const nhan = async fs => { viec++; try { return await nhanAnh(fs) } finally { viec--; dungApp() } };
+  async function nhanAnh(fs) {
     fs = fs.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)); if (!fs.length) return; const dau = ds.length; let loi = 0;
     await luuNgay(); $('trong').hidden || (fs.length > 1 && bao(`Đang thêm ${fs.length} ảnh`));
     for (const [i, f] of fs.entries()) {
@@ -195,6 +197,9 @@ const App = {}; // phần dùng chung cho tienich.js
   const coClaude = () => !!(CAU_HINH.mayChu && chung.claude && chung.ma);
   const LOI = { 401: 'Mã nhân viên chưa đúng. Vào Cài đặt để nhập lại.', 429: 'Claude đang bận. App dùng mẫu và câu có sẵn.' };
   async function hoiMayChu(o) {
+    viec++; try { return await goiMayChu(o) } finally { viec--; dungApp() }
+  }
+  async function goiMayChu(o) {
     const r = await fetch(CAU_HINH.mayChu + '/doc', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ma': encodeURIComponent(chung.ma) }, body: JSON.stringify(o), signal: AbortSignal.timeout(45000) });
     if (!r.ok) throw Object.assign(Error('may chu'), { ma: r.status }); return r.json();
   }
@@ -564,12 +569,27 @@ const App = {}; // phần dùng chung cho tienich.js
     luuKhach: () => Kho.luuKhach(khach).catch(() => 0), co: (chude, i) => LOICHUC['g_' + chude] || LOICHUC[{ do: 'chung', tet: 'giadinh' }[chude] || chude],
   });
 
+  /* ---- tự cập nhật: có bản mới thì tự tải và tự mở lại app, chỉ khi không ai đang dùng dở ---- */
+  let cuoiDung = Date.now(), dangChonTep = false, coBanMoi = false;
+  const dungApp = () => { cuoiDung = Date.now() }, laTep = e => { const o = e.target.closest?.('label')?.control || e.target; return o.type === 'file' };
+  for (const n of ['pointerdown', 'keydown', 'input']) addEventListener(n, dungApp, true);
+  addEventListener('click', e => { dungApp(); if (e.isTrusted || laTep(e)) dangChonTep = laTep(e) }, true); // đang chụp hoặc chọn ảnh thì trang bị ẩn, mở lại lúc này là mất ảnh
+  addEventListener('change', e => { if (laTep(e)) { dangChonTep = false; cuoiDung = Date.now() + 20000 } }, true); addEventListener('cancel', e => { if (laTep(e)) { dangChonTep = false; dungApp() } }, true);
+  const ranh = () => !document.hidden && !dangChonTep && !viec && !document.querySelector('dialog[open]') && $('dangLam').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName === 'INPUT' && !/text|tel|search|password/.test(document.activeElement.type) ? '' : document.activeElement?.tagName) && Date.now() - cuoiDung > (ds.length ? 60000 : 3000);
+  async function thuMoLai() { if (!coBanMoi || !ranh()) return; await luuNgay(); if (!ranh() || A()?.ban === false) return; coBanMoi = false; try { sessionStorage.setItem('anhxuan-moi', A()?.id || '-') } catch { return } location.reload() }
+  function tuCapNhat() {
+    try { const i = sessionStorage.getItem('anhxuan-moi'); if (i) { sessionStorage.removeItem('anhxuan-moi'); bao(`Đã cập nhật phiên bản ${PHIEN}`); const n = ds.findIndex(a => a.id === i); if (n > 0) chon(n) } } catch { }
+    if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+    const sw = navigator.serviceWorker, cu = sw.controller; sw.addEventListener('controllerchange', () => { if (cu) { coBanMoi = true; thuMoLai() } }); setInterval(thuMoLai, 2000);
+    sw.register('sw.js').then(r => { let luc = Date.now(); const xem = () => { if (document.hidden || Date.now() - luc < 6e4) return; luc = Date.now(); r.update().catch(() => 0) }; document.addEventListener('visibilitychange', xem); setInterval(xem, 9e5) }).catch(() => 0);
+  }
+
   /* ---- khởi động ---- */
   (async () => {
     dungPhong(); moThe('mau'); napPhong(); const roi = matchMedia('(display-mode:standalone)').matches || navigator.standalone; $('nhacCai').hidden = !Xuat.iOS || !!roi; khach = taoKhach();
     try { await Kho.dsKhach() } catch { bao('Máy đang chặn lưu dữ liệu. Tắt chế độ duyệt riêng tư rồi mở lại.') }
     let k = null; try { const id = localStorage.getItem('anhxuan-mo'); if (id) k = (await Kho.dsKhach()).find(x => x.id === id) } catch { } await moKhach(k || khach); // mở lại đúng khách đang làm dở
     if (!ds.length) await veBia();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { const cu = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (cu) bao('Đã có bản mới. Đóng app rồi mở lại để dùng.') }); navigator.serviceWorker.register('sw.js').catch(() => 0) }
+    tuCapNhat();
   })();
 }

@@ -62,6 +62,7 @@ Phông trong `fonts/` là phông mở (SIL OFL), trừ Thiên An (tác giả ghi
 | `app.js` | Luồng khách, ảnh, chỉnh sửa, in và lưu |
 | `ve.js`, `mau.js` | Vẽ khung, hiệu ứng, chữ, logo. Thêm mẫu: thêm một dòng vào bảng `M` trong `mau.js` |
 | `dep.js` | Xóa khuyết điểm, mịn da, sáng da, giảm quầng thâm |
+| `chunhu.js` | Vá lỗi Safari cắt cụt chữ tô màu chuyển |
 | `kho.js` | Lưu khách và ảnh trên máy |
 | `xuat.js` | Khổ giấy, ghép A4, PDF, chia sẻ, in |
 | `loichuc.js` | Câu chúc có sẵn |

@@ -85,6 +85,7 @@
   $('tuIn').onchange = e => { tu = e.target.checked; ghi('tu', tu); lam() };
   $('donCu').onclick = async () => { if (!confirm('Xóa danh sách đã in? Các bản này sẽ không in lại được.')) return; for (const b of cu) await bo(b.id); cu = []; ve() };
   async function docApp() { const c = await APP.cai(); $('mayIn').replaceChildren(new Option('Máy in mặc định của Windows', ''), ...c.dsMay.map(m => new Option(m.ten, m.ma))); if (c.mayIn && !c.dsMay.some(m => m.ma === c.mayIn)) $('mayIn').append(new Option('Không thấy: ' + c.mayIn, c.mayIn)); $('mayIn').value = c.mayIn; $('khoIn').value = c.kho; $('tuChay').checked = c.tuChay; $('phienApp').textContent = `App Trạm in ${c.phienBan}` }
+  if (!APP && CAU_HINH.taiTram && /Windows NT/.test(navigator.userAgent)) { $('taiApp').hidden = false; $('taiApp').querySelector('a').href = CAU_HINH.taiTram }
   if (APP) { $('caiApp').hidden = false; $('caiWeb').hidden = true; $('mayIn').onchange = e => APP.dat({ mayIn: e.target.value }); $('khoIn').onchange = e => APP.dat({ kho: e.target.value }); $('tuChay').onchange = e => APP.dat({ tuChay: e.target.checked }) }
   $('moCai').onclick = () => { if (APP) docApp().catch(() => 0); $('dCai').showModal() }; $('dongCai').onclick = () => $('dCai').close();
   $('thoat').onclick = () => { if (!confirm('Xóa mã nhân viên trên laptop này? Trạm in ngừng nhận bản in cho tới khi nhập lại mã.')) return; $('dCai').close(); const w = ws; ws = null; w?.close(); hoiMa() };

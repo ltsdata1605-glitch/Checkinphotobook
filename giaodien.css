@@ -24,6 +24,7 @@ header{display:flex;align-items:center;gap:6px;padding:calc(var(--t) + 4px) 10px
 main{flex:1;position:relative;min-height:0;display:grid;place-items:center}
 #cv{position:absolute;touch-action:none;box-shadow:0 1px 3px #0003,0 8px 26px #0003}
 #dangLam{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:light-dark(#ffffffeb,#2c2c2eeb);border-radius:20px;padding:7px 14px;font-size:14px;white-space:nowrap;box-shadow:0 1px 6px #0003}
+#taiTram{background:var(--the);border-radius:14px;padding:14px 16px;display:grid;gap:6px}#taiTram[hidden]{display:none}#taiTram a{text-decoration:none}
 #trong{width:min(100%,430px);max-height:100%;overflow:auto;padding:0 24px calc(var(--b) + 20px);display:grid;gap:12px;text-align:center}#trong p{color:var(--nhat);margin-bottom:8px}#biaMau{height:min(36vh,400px);justify-self:center;margin:6px 0 12px;box-shadow:0 8px 28px #0003;transform:rotate(-2deg)}
 #duoi{display:flex;flex-direction:column;background:var(--the);border-radius:18px 18px 0 0;box-shadow:0 -1px 0 var(--ke)}
 #phim{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 0}#phim .nut{min-height:48px;padding:8px 16px}

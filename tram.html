@@ -12,6 +12,7 @@
 <body>
 <div id="app">
   <header><img src="icons/p910-192.png" alt=""><div><h1>Trạm in</h1><p id="tt" role="status">Đang khởi động</p></div><button type="button" id="moCai">Cài đặt</button></header>
+  <section id="taiApp" hidden><h2>Laptop này chưa mở bằng app Trạm in</h2><p>App in thẳng ra máy in, không hỏi lại, và tự chạy khi mở máy.</p><a class="chinh" target="_blank" rel="noopener">Tải app cho Windows</a></section>
   <form id="nhap" hidden><h2>Nhập mã nhân viên</h2><p>Dùng đúng mã đang nhập trong app PhotoGif 910 trên điện thoại. Chỉ cần nhập một lần trên laptop này.</p><label for="ma">Mã nhân viên</label><div class="doi"><input type="password" id="ma" maxlength="40" autocomplete="off" required><button class="chinh">Kết nối</button></div><p id="nhapLoi" class="do" role="alert"></p></form>
   <main id="chinh" hidden>
     <section id="khay"><div><h2>Giấy đang có trong khay</h2><p id="khayMo"></p></div><div class="doan" id="giay" role="group" aria-label="Giấy đang có trong khay"></div></section>

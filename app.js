@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.3.1';
+  const PHIEN = '2.3.2';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -550,6 +550,8 @@ const App = {}; // phần dùng chung cho tienich.js
   const ttTram = t => { $('ttTram').textContent = t || (chung.tram ? 'Đang bật. Bấm In là gửi thẳng tới laptop.' : 'Đang tắt. Bấm In sẽ mở bảng in của điện thoại.') };
   async function thuTram() { if (!chung.tram) return ttTram(); if (!chung.ma) return ttTram('Nhập mã nhân viên ở mục Claude tự động để bật.'); ttTram('Đang kiểm tra...'); try { const r = await (await Cau.goi('/tt', { han: 15000 })).json(); ttTram(r.mo ? `Laptop đang mở Trạm in${r.cho ? `, ${r.cho} bản đang chờ` : ''}. Bấm In là gửi thẳng tới laptop.` : 'Laptop chưa mở Trạm in. Bản in vẫn gửi được và nằm chờ.') } catch (e) { ttTram(e.k === 'mang' ? 'Chưa nối được. Kiểm tra mạng của điện thoại.' : Cau.loi(e)) } }
   $('kTram').hidden = !Cau.co; $('tram').checked = chung.tram; $('tram').onchange = e => { chung.tram = e.target.checked; nhoCai(); thuTram() }; ttTram();
+  /* máy Windows chưa có app Trạm in: mời tải. Trình duyệt không cho biết app đã cài hay chưa, nên ẩn khi trạm in đang chạy hoặc khi bấm ẩn */
+  if (CAU_HINH.taiTram && /Windows NT/.test(navigator.userAgent)) { const o = $('taiTram'), cat = () => { o.hidden = true; try { localStorage.setItem('tram.daCai', '1') } catch { } }; let da = 0; try { da = localStorage.getItem('tram.daCai') } catch { } o.querySelector('a').href = CAU_HINH.taiTram; o.querySelector('button').onclick = cat; o.hidden = !!da; if (!da && chung.ma) Cau.goi('/tt', { han: 15000 }).then(r => r.json()).then(d => { if (d.mo) o.hidden = true }).catch(() => 0) }
   $('moCaiDat').onclick = () => moCai(); $('nhacCai').onclick = () => moCai(); $('moHd').onclick = () => moCai('hdIn'); $('phienBan').textContent = `Phiên bản ${PHIEN}`;
   $('xoaCu').onclick = async () => { const l = (await Kho.dsKhach()).filter(k => k.sua < Date.now() - 90 * 864e5 && k.id !== khach.id); if (!l.length) return bao('Không có khách nào quá 90 ngày'); if (await hoi(`Xóa ${l.length} khách cũ?`, 'Ảnh, tên và số điện thoại của các khách này sẽ mất hẳn.', [['Xóa hẳn', 'do', true], ['Giữ lại', 'phu', false]])) { for (const k of l) await Kho.xoaKhach(k.id); $('dCai').close(); bao(`Đã xóa ${l.length} khách`) } };
   $('xoaHet').onclick = async () => { if (!await hoi('Xóa toàn bộ khách?', 'Mọi ảnh, tên và số điện thoại trên máy này sẽ mất hẳn, không lấy lại được.', [['Xóa toàn bộ', 'do', true], ['Giữ lại', 'phu', false]])) return; clearTimeout(tLuu); ds.forEach(a => { a.ban = true }); await Kho.xoaHet(); App.veCho?.(); xuatCu.clear(); ds = []; cur = -1; $('dCai').close(); await khachTrong(); bao('Đã xóa toàn bộ') };

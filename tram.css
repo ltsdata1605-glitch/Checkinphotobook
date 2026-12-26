@@ -10,6 +10,7 @@ button{font:inherit;font-weight:600;color:var(--xanhchu);background:var(--the2);
 .chinh{background:var(--xanh);color:#fff}.chu{background:none;padding:6px 4px}button.do,.do{color:var(--do)}a{color:var(--xanhchu)}
 section,#nhap{background:var(--the);border-radius:16px;padding:18px 20px;margin-bottom:16px}section p,#nhap p{color:var(--nhat)}#nhap{display:grid;gap:12px}
 input[type=password]{font:inherit;color:inherit;background:var(--the2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;flex:1;min-width:0}
+#taiApp{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}#taiApp h2,#taiApp p{flex:1 1 100%}#taiApp a{border-radius:12px;padding:10px 18px;font-weight:600;text-decoration:none;margin-top:6px}
 .doi{display:flex;gap:10px;flex-wrap:wrap}.dauM{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap}
 #khay{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.doan{display:flex;flex-wrap:wrap;gap:8px}.doan button{color:var(--chu);font-weight:500}.doan button[aria-pressed=true]{background:var(--xanh);color:#fff}
 .gat{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}.gat input{width:22px;height:22px;accent-color:var(--xanh)}

@@ -1,6 +1,7 @@
 ; Bộ cài Windows. Cài cho người dùng hiện tại, không cần quyền quản trị. Chạy qua dong-goi.js
 Unicode true
 SetCompressor /SOLID lzma
+SetCompressorDictSize 64
 !include "MUI2.nsh"
 !define KHOA "Software\Microsoft\Windows\CurrentVersion\Uninstall\TramInPhotoGif"
 !define EXE "Tram In PhotoGif.exe"

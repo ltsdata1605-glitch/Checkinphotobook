@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.3.3';
+  const PHIEN = '2.3.4';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -74,6 +74,8 @@ const App = {}; // phần dùng chung cho tienich.js
 
   /* ---- vẽ xem trước ---- */
   let raf = 0, tLuu = 0, tKhung = 0, tChu = 0, tDep = 0;
+  /* ảnh bìa màn hình trống: vẽ lại mỗi lần màn hình trống hiện ra (mở app, xóa hết ảnh, khách mới) */
+  let coBia; const veBia = () => coBia ||= (async () => { const m = Ve.mau(), s = { ...cai, khung: 'mai', zoom: 1, px: 0, py: 0, rot: 0, seed: 3, chuc: LOICHUC.giadinh[1][0], kieu: 'go', ten: 'Gia đình Đăng Khoa', net: [], ngang: false }; await chu(s); Ve.draw($('biaMau'), ptr(s, m)); bo(m) })().catch(() => 0).finally(() => { coBia = null });
   function ve() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!xuly) return; const s = S(), [W, H] = Xuat.co(chung.kho, s.ngang), k = 860 / Math.min(W, H), w = Math.round(W * k), h = Math.round(H * k), c = $('cv'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; xepCv() } slack = veDung(c, A(), xemGoc ? vua : xuly) }) }
   function xepCv() { // ảnh luôn nằm giữa
     const c = $('cv'), r = $('san').getBoundingClientRect(), ti = c.width / c.height, h0 = Math.min((r.width - 28) / ti, r.height - 16), h = h0, w = h * ti; if (h <= 0) return; c.style.cssText = `width:${w}px;height:${h}px;left:${(r.width - w) / 2}px;top:${(r.height - h) / 2}px` }
@@ -115,7 +117,7 @@ const App = {}; // phần dùng chung cho tienich.js
   async function chon(i) {
     if (cur >= 0 && cur !== i) await luuNgay();
     const me = ++luot; cur = i; for (const c of new Set([vua, daLam, xuly])) bo(c); vua = daLam = xuly = null;
-    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) return;
+    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) { veBia(); return }
     const a = A(); xemNhom(a.st.hop?.includes(a.st.khung) ? 'hop' : nhomCua(a.st.khung), true); veDang(); dongBo(); veGoiY(); vePad();
     let b; try { b = await Kho.goc(a.id); if (me !== luot) return; const c = await moAnh(b, 1600); if (me !== luot) return bo(c); vua = c } catch { if (me === luot) bao('Không mở được ảnh này.'); return }
     $('cuon').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -567,7 +569,7 @@ const App = {}; // phần dùng chung cho tienich.js
     dungPhong(); moThe('mau'); napPhong(); const roi = matchMedia('(display-mode:standalone)').matches || navigator.standalone; $('nhacCai').hidden = !Xuat.iOS || !!roi; khach = taoKhach();
     try { await Kho.dsKhach() } catch { bao('Máy đang chặn lưu dữ liệu. Tắt chế độ duyệt riêng tư rồi mở lại.') }
     let k = null; try { const id = localStorage.getItem('anhxuan-mo'); if (id) k = (await Kho.dsKhach()).find(x => x.id === id) } catch { } await moKhach(k || khach); // mở lại đúng khách đang làm dở
-    if (!ds.length) { const m = Ve.mau(), s = { ...cai, khung: 'mai', zoom: 1, px: 0, py: 0, rot: 0, seed: 3, chuc: LOICHUC.giadinh[1][0], kieu: 'go', ten: 'Gia đình Đăng Khoa', net: [], ngang: false }; await chu(s); Ve.draw($('biaMau'), ptr(s, m)); bo(m) }
+    if (!ds.length) await veBia();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { const cu = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (cu) bao('Đã có bản mới. Đóng app rồi mở lại để dùng.') }); navigator.serviceWorker.register('sw.js').catch(() => 0) }
   })();
 }

@@ -15,7 +15,7 @@
   <section id="taiApp" hidden><h2>Laptop này chưa mở bằng app Trạm in</h2><p>App in thẳng ra máy in, không hỏi lại, và tự chạy khi mở máy.</p><a class="chinh" target="_blank" rel="noopener">Tải app cho Windows</a></section>
   <form id="nhap" hidden><h2>Nhập mã nhân viên</h2><p>Dùng đúng mã đang nhập trong app PhotoGif 910 trên điện thoại. Chỉ cần nhập một lần trên laptop này.</p><label for="ma">Mã nhân viên</label><div class="doi"><input type="password" id="ma" maxlength="40" autocomplete="off" required><button class="chinh">Kết nối</button></div><p id="nhapLoi" class="do" role="alert"></p></form>
   <main id="chinh" hidden>
-    <section id="mayLoi" class="do" role="alert" hidden></section>
+    <section id="mayO" hidden><div><h2><label for="mayIn">Máy in mặc định của trạm</label></h2><p id="mayMo" role="status"></p></div><select id="mayIn"></select></section>
     <section id="khay"><div><h2>Giấy đang có trong khay</h2><p id="khayMo"></p></div><div class="doan" id="giay" role="group" aria-label="Giấy đang có trong khay"></div></section>
     <section><div class="dauM"><h2>Đang chờ in</h2><label class="gat"><input type="checkbox" id="tuIn"> Tự in khi có bản mới</label></div><ul id="cho"></ul><p id="trong">Chưa có bản in nào. Trên điện thoại, bấm <b>In</b> là bản in tự về đây.</p></section>
     <section><div class="dauM"><h2>Đã gửi máy in</h2><button type="button" id="donCu" class="chu">Xóa danh sách</button></div><ul id="xong"></ul><p id="xongTrong">Bản đã in được giữ trên laptop 12 giờ để in lại khi kẹt giấy hoặc hết mực.</p></section>
@@ -23,7 +23,6 @@
 </div>
 <dialog id="dCai"><h2>Cài đặt trạm in</h2>
   <div id="caiApp" hidden>
-    <label>Máy in<select id="mayIn"></select></label>
     <label>Khổ giấy khi in<select id="khoIn"><option value="ban">Tự theo từng bản in</option><option value="may">Theo cài đặt của máy in</option></select></label>
     <p>Chọn "Theo cài đặt của máy in" khi muốn in không viền: vào Printing preferences của máy in, chọn sẵn khổ giấy không viền.</p>
     <label class="gat"><input type="checkbox" id="tuChay"> Tự chạy khi mở máy</label>

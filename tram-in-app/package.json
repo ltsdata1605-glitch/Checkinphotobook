@@ -1,7 +1,7 @@
 {
   "name": "tram-in-photogif",
   "productName": "Tram In PhotoGif",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Trạm in PhotoGif: nhận bản in từ điện thoại và in ra máy in của laptop",
   "author": "PhotoGif",
@@ -19,8 +19,12 @@
     "files": [
       "main.js",
       "preload.js",
+      "mayin.js",
       "cho.html",
-      "icon.png"
+      "icon.png",
+      "!node_modules/koffi/{doc,vendor}/**",
+      "!node_modules/@koromix/koffi-linux-x64/**",
+      "!**/*.{lib,cc,hh,S,asm,md,d.ts}"
     ],
     "electronLanguages": [
       "vi",
@@ -29,6 +33,14 @@
     "win": {
       "icon": "icon.png",
       "target": "dir"
-    }
+    },
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "koffi": "3.5.1",
+    "@koromix/koffi-win32-x64": "3.5.1"
   }
 }

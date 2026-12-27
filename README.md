@@ -55,9 +55,11 @@ Trên điện thoại: Cài đặt > In qua laptop.
 
 ### App Trạm in cho Windows (`tram-in-app/`)
 
-App Electron mở trang `tram.html`, thêm phần in thẳng (tự chọn máy in thật, bỏ qua máy in ảo như WPS PDF; có nhiều máy thì chọn ở màn hình chính, khổ giấy theo từng bản in, báo khi máy in lỗi), nằm cạnh đồng hồ và tự chạy khi mở máy. Sửa giao diện thì sửa `tram.html`, `tram.js` như thường, laptop tự nhận bản mới. Chỉ cần đóng gói lại khi sửa `main.js` hoặc `preload.js`.
+App Electron mở trang `tram.html`, thêm phần in thẳng (tự chọn máy in thật, bỏ qua máy in ảo như WPS PDF; có nhiều máy thì chọn ở màn hình chính, khổ giấy theo từng bản in, báo khi máy in lỗi), nằm cạnh đồng hồ và tự chạy khi mở máy. Sửa giao diện thì sửa `tram.html`, `tram.js` như thường, laptop tự nhận bản mới. Chỉ cần đóng gói lại khi sửa `main.js`, `preload.js` hoặc `mayin.js`.
 
-Đóng gói: `cd tram-in-app && npm install && npm run build` (cần `makensis` 3), ra tệp trong `tram-in-app/dist/`. Chép tệp đó vào `tai/` rồi sửa `taiTram` trong `cauhinh.js`. Mỗi bản nặng gần 100 MB và nằm mãi trong lịch sử kho mã, nên chỉ đóng gói lại khi thật cần.
+`mayin.js` giữ loại giấy và chất lượng in riêng cho trạm: cất khối cài đặt (DEVMODE) của driver theo từng máy in và khổ giấy, nạp lại trước mỗi lần in.
+
+Đóng gói: `cd tram-in-app && npm install --force && npm run build` (cần `makensis` 3), ra tệp trong `tram-in-app/dist/`. Chép tệp đó vào `tai/` rồi sửa `taiTram` và `banTram` trong `cauhinh.js`. Mỗi bản nặng gần 100 MB và nằm mãi trong lịch sử kho mã, nên chỉ đóng gói lại khi thật cần.
 
 Thử với trang khác: `TRAM_THU=http://localhost:8611/Checkinphotobook/tram.html npm start`.
 

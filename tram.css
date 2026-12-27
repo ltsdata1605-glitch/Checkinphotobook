@@ -13,6 +13,7 @@ input[type=password]{font:inherit;color:inherit;background:var(--the2);border:0;
 #taiApp{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}#taiApp h2,#taiApp p{flex:1 1 100%}#taiApp a{border-radius:12px;padding:10px 18px;font-weight:600;text-decoration:none;margin-top:6px}
 .doi{display:flex;gap:10px;flex-wrap:wrap}.dauM{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap}
 #mayO select{flex:0 1 380px;min-width:0;font-weight:600}#mayO>div{flex:1 1 260px}#mayO p[data-t=xau]{color:var(--do)}
+.haiO{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.haiO label{display:grid;gap:6px;font-weight:600;min-width:0}.haiO label[hidden]{display:none}.haiO select{min-width:0}#chatMo{margin-top:10px}#chatMo[data-t=xau]{color:var(--do)}
 #khay,#mayO{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.doan{display:flex;flex-wrap:wrap;gap:8px}.doan button{color:var(--chu);font-weight:500}.doan button[aria-pressed=true]{background:var(--xanh);color:#fff}
 .gat{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}.gat input{width:22px;height:22px;accent-color:var(--xanh)}
 li{list-style:none}#cho li,#xong li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--the2)}

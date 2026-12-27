@@ -25,7 +25,7 @@
   const mo = (g, n, loai, luc) => [loai, `${n} tờ ${tenKho(g)}`, gio(luc)].filter(Boolean).join(' · ');
   const so1 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
   function ve() {
-    $('giay').replaceChildren(...Object.entries(KHAY).map(([k, t]) => { const b = nut(t, () => { khay = k; ghi('khay', k); ve(); lam() }); b.setAttribute('aria-pressed', k === khay); return b }));
+    $('giay').replaceChildren(...Object.entries(KHAY).map(([k, t]) => { const b = nut(t, () => { khay = k; ghi('khay', k); ve(); hoiGiu('doc'); lam() }); b.setAttribute('aria-pressed', k === khay); return b }));
     $('khayMo').textContent = `Bản in khổ ${KHAY[khay]} được in. Khổ khác nằm chờ.${APP ? '' : ' Đổi giấy thì đổi cả khổ mặc định của máy in.'}`;
     $('cho').replaceChildren(...hang.map(v => { const g = v.bo.giay, khac = khoCua(g) !== khay, dang = dangIn === v.id;
       return dong(v.ten || 'Khách', mo(g, v.bo.trang.length, v.bo.loai, v.tao), dang ? '' : loiIn.get(v.id) || (v.ban ? 'Laptop khác đang in bản này.' : khac ? `Cần giấy ${tenKho(g)}. Đổi giấy trong khay rồi chọn khổ ở trên.` : ''), dang ? [Object.assign(document.createElement('em'), { textContent: 'Đang in' })] : [nut('In', () => { choIn.add(v.id); loiIn.delete(v.id); lam() }, 'phu'), nut('Xóa', () => xoaCho(v), 'do')]) }));
@@ -52,6 +52,35 @@
     if (!c.mayIn) { const that = c.dsMay.filter(m => !laAo(m)); if (that.length === 1) await APP.dat({ mayIn: c.mayIn = that[0].ma }); else { const loi = that.length ? 'Laptop có nhiều máy in. Chọn máy in ảnh ở đây.' : 'Không thấy máy in thật nào. Kiểm tra máy in đã cài trên laptop.'; veMay(c, loi); throw Object.assign(Error('may'), { k: 'in', loi: that.length ? 'Chưa chọn máy in. Chọn ở ô Máy in mặc định của trạm.' : loi }) } }
     veMay(c); mayLuc = Date.now();
   }
+  /* ---- loại giấy và chất lượng: app Trạm in từ 1.1.0 cất cài đặt này và nạp lại trước mỗi lần in ---- */
+  const PSK = 'http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords', PSF = 'http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework';
+  const TEN_CL = { Draft: 'Nháp', Normal: 'Thường', High: 'Cao', Photographic: 'Ảnh, cao nhất', Automatic: 'Tự động', Text: 'Chữ' }, TEN_GIAY = { Plain: 'Giấy thường', Photographic: 'Giấy ảnh', PhotographicGlossy: 'Giấy ảnh bóng', PhotographicHighGloss: 'Giấy ảnh bóng gương', PhotographicMatte: 'Giấy ảnh mờ', PhotographicSatin: 'Giấy ảnh lụa', PhotographicSemiGloss: 'Giấy ảnh bán bóng', CardStock: 'Giấy bìa', Label: 'Giấy nhãn', AutoSelect: 'Tự động' };
+  function docXml(t, muc) { // các lựa chọn của một tính năng trong XML của Windows
+    const d = new DOMParser().parseFromString(t || '<x/>', 'text/xml'), ten = (e, x) => { const [a, b] = x.includes(':') ? x.split(':') : ['', x]; return { ns: e.lookupNamespaceURI(a || null) || '', ten: b } };
+    const f = [...d.getElementsByTagNameNS(PSF, 'Feature')].find(e => { const q = ten(e, e.getAttribute('name') || ''); return q.ns === PSK && q.ten === muc }); if (!f) return [];
+    return [...f.children].filter(e => e.localName === 'Option' && e.getAttribute('name')).map(e => { const q = ten(e, e.getAttribute('name')), n = [...e.children].find(p => p.localName === 'Property' && ten(p, p.getAttribute('name') || '').ten === 'DisplayName'); return { ...q, k: q.ns + '|' + q.ten, nhan: n?.textContent.trim() || '' } });
+  }
+  let luotGiu = 0, giuHong = false; const O_GIU = { loaiGiay: ['PageMediaType', TEN_GIAY], chatIn: ['PageOutputQuality', TEN_CL] };
+  function veGiu(r) {
+    let co = 0; for (const [id, [muc, ten]] of Object.entries(O_GIU)) {
+      const l = r.co ? docXml(r.kha, muc) : [], nay = r.co ? docXml(r.ve, muc)[0] : null, o = $(id); o.parentElement.hidden = l.length < 2; if (l.length < 2) continue; co++;
+      o.replaceChildren(...(nay && l.some(x => x.k === nay.k) ? [] : [new Option('Chưa rõ, bấm để chọn', '')]), ...l.map(x => Object.assign(new Option(x.nhan || x.ns === PSK && ten[x.ten] || x.ten, x.k), { muc: { muc, ns: x.ns, ten: x.ten } }))); o.value = nay && l.some(x => x.k === nay.k) ? nay.k : '';
+    }
+    const xau = !r.co ? `Chưa đọc được cài đặt của máy in (${r.loi}). Trạm vẫn in theo cài đặt trong Windows.` : giuHong ? 'Lần in vừa rồi không nạp được cài đặt đã lưu. Chọn lại loại giấy và chất lượng.' : '';
+    $('chatMo').textContent = xau || (co ? 'Chọn đúng loại giấy đang để trong khay. Trạm nạp lại cài đặt này trước mỗi lần in, dù ai đổi trong Windows. Mỗi khổ giấy nhớ riêng.' : 'Máy in này không cho chọn ở đây. Bấm "Bảng cài đặt của máy in", chọn loại giấy và chất lượng rồi bấm OK. Trạm nhớ lại và dùng cho mọi lần in.'); $('chatMo').dataset.t = xau ? 'xau' : '';
+  }
+  async function hoiGiu(viec, doi) {
+    if (!APP?.giu || !tenMay) return; const me = ++luotGiu, may = MAY_AO.test(tenMay); $('chatO').hidden = may; if (may) return; $('chatKho').textContent = KHAY[khay]; const o = ['loaiGiay', 'chatIn', 'moBang'].map($); o.forEach(x => { x.disabled = true });
+    try {
+      const k = khay; let r = await APP.giu({ viec, khay: k, doi }); if (viec !== 'doc') giuHong = false;
+      if (r.co && !r.daLuu) { // lần đầu: chọn sẵn chất lượng cao nhất rồi giữ lại
+        const l = docXml(r.kha, 'PageOutputQuality'), nay = docXml(r.ve, 'PageOutputQuality')[0]?.ten, tot = ['High', 'Photographic'].map(t => l.find(x => x.ns === PSK && x.ten === t)).find(Boolean);
+        r = await APP.giu({ viec: 'chinh', khay: k, doi: tot && !/^(High|Photographic)$/.test(nay) ? [{ muc: 'PageOutputQuality', ns: tot.ns, ten: tot.ten }] : [] }); if (!r.co) r = await APP.giu({ viec: 'chinh', khay: k, doi: [] });
+      }
+      if (me === luotGiu) veGiu(r);
+    } catch (e) { if (me === luotGiu) veGiu({ co: false, loi: e.message }) } finally { if (me === luotGiu) o.forEach(x => { x.disabled = false }) }
+  }
+  if (APP?.giu) { $('chatCu').hidden = true; for (const id in O_GIU) $(id).onchange = e => { const m = e.target.selectedOptions[0]?.muc; if (m) hoiGiu('chinh', [m]) }; $('moBang').onclick = () => { $('chatMo').textContent = 'Đang mở bảng cài đặt của máy in. Chọn xong bấm OK.'; hoiGiu('bang') } }
   /* Hiệu ứng ảnh chạy ra từ máy in. Chỉ chạy ra khi máy in đã nhận, không làm chậm việc in. Nằm trong #app nên không lọt vào giấy in. */
   const THE = (l, ...c) => { const d = document.createElement('div'); d.className = l; d.append(...c); return d }; let canh = null;
   function dongCanh(c, nhanh) { if (!c || c.het) return; c.het = true; if (canh === c) canh = null; const x = () => { c.o.remove(); c.u.forEach(v => URL.revokeObjectURL(v)) }; if (nhanh) return x(); c.o.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' }); setTimeout(x, 350) }
@@ -75,7 +104,7 @@
     const o = $('print'), u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
     $('trangIn').textContent = `@page{size:${giay[0]}mm ${giay[1]}mm;margin:0}@media print{#print .to{width:${giay[0]}mm;height:${giay[1] - .3}mm}}`; o.classList.toggle('vien', !!vien);
     try { o.replaceChildren(...trang.map(tr => { const d = document.createElement('div'); d.className = 'to'; d.append(...tr.map(q => Xuat.oAnh(q, url(q.x), giay))); return d })); await Promise.all([...o.querySelectorAll('img')].map(i => i.decode()));
-      if (APP) { const k = await APP.in(giay); if (!k.ok) throw Object.assign(Error(k.loi), { k: 'in', loi: LOI_IN[k.loi] || 'Máy in không nhận bản in. Kiểm tra máy in đã bật và cắm dây.' }) } else { print(); await cho(1500) } }
+      if (APP) { const k = await APP.in(giay, khoCua(giay) || khay); if (k.giu === 'hong' && !giuHong) { giuHong = true; hoiGiu('doc'); APP.bao('Không nạp được cài đặt chất lượng đã lưu. Mở Trạm in để chọn lại.') } if (!k.ok) throw Object.assign(Error(k.loi), { k: 'in', loi: LOI_IN[k.loi] || 'Máy in không nhận bản in. Kiểm tra máy in đã bật và cắm dây.' }) } else { print(); await cho(1500) } }
     finally { o.replaceChildren(); u.forEach(v => URL.revokeObjectURL(v)) }
   }
   async function thuNho(x) { const im = await createImageBitmap(x.b, { resizeWidth: 160, resizeQuality: 'medium' }), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close(); return c.convertToBlob({ type: 'image/jpeg', quality: .8 }) }
@@ -119,12 +148,16 @@
   /* ---- mã nhân viên và cài đặt ---- */
   function hoiMa(t = '') { ma = ''; ghi('ma', ''); $('chinh').hidden = true; $('nhap').hidden = false; $('nhapLoi').textContent = t; tt('Chưa kết nối'); $('ma').value = ''; $('ma').focus() }
   $('nhap').onsubmit = async e => { e.preventDefault(); const b = $('nhap').querySelector('button'); ma = $('ma').value.trim(); if (!ma) return; b.disabled = true; $('nhapLoi').textContent = ''; try { await Cau.goi('/tt'); ghi('ma', ma); vao() } catch (l) { ma = ''; $('nhapLoi').textContent = l.k === 401 ? 'Mã nhân viên chưa đúng.' : 'Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.' } b.disabled = false };
-  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); mayDung().catch(() => 0).then(noi) }
+  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); mayDung().catch(() => 0).then(() => { hoiGiu('doc'); return noi() }); banMoi() }
+  async function banMoi() { // app cài trên laptop cũ hơn bản đang có trên trang
+    if (!APP || !CAU_HINH.banTram) return; const so = v => v.split('.').reduce((s, x) => s * 1000 + +x, 0), { phienBan } = await APP.cai(); if (so(phienBan) >= so(CAU_HINH.banTram)) return;
+    const o = $('taiApp'); o.querySelector('h2').textContent = `Có app Trạm in mới ${CAU_HINH.banTram}`; o.querySelector('p').textContent = `Laptop đang dùng bản ${phienBan}. Bản mới chọn được loại giấy, chất lượng và giữ nguyên cho mọi lần in. Tải về rồi mở tệp để cài đè, mã nhân viên và máy in giữ nguyên.`; o.querySelector('a').textContent = 'Tải bản mới'; o.querySelector('a').href = CAU_HINH.taiTram; o.hidden = false;
+  }
   $('tuIn').onchange = e => { tu = e.target.checked; ghi('tu', tu); lam() };
   $('donCu').onclick = async () => { if (!confirm('Xóa danh sách đã in? Các bản này sẽ không in lại được.')) return; for (const b of cu) await bo(b.id); cu = []; ve() };
   async function docApp() { const c = await APP.cai(); $('khoIn').value = c.kho; $('tuChay').checked = c.tuChay; $('phienApp').textContent = `App Trạm in ${c.phienBan}` }
   if (!APP && CAU_HINH.taiTram && /Windows NT/.test(navigator.userAgent)) { $('taiApp').hidden = false; $('taiApp').querySelector('a').href = CAU_HINH.taiTram }
-  if (APP) { $('caiApp').hidden = $('mayO').hidden = false; $('caiWeb').hidden = true; addEventListener('focus', () => { if (ma) mayDung().then(sanSang).catch(() => 0) }); $('mayIn').onchange = async e => { await APP.dat({ mayIn: e.target.value }); await mayDung().catch(() => 0); loiIn.clear(); sanSang(); lam() }; $('khoIn').onchange = e => APP.dat({ kho: e.target.value }); $('tuChay').onchange = e => APP.dat({ tuChay: e.target.checked }) }
+  if (APP) { $('caiApp').hidden = $('mayO').hidden = false; $('caiWeb').hidden = true; addEventListener('focus', () => { if (ma) mayDung().then(sanSang).catch(() => 0) }); $('mayIn').onchange = async e => { await APP.dat({ mayIn: e.target.value }); await mayDung().catch(() => 0); hoiGiu('doc'); loiIn.clear(); sanSang(); lam() }; $('khoIn').onchange = e => APP.dat({ kho: e.target.value }); $('tuChay').onchange = e => APP.dat({ tuChay: e.target.checked }) }
   $('moCai').onclick = () => { if (APP) docApp().catch(() => 0); $('dCai').showModal() }; $('dongCai').onclick = () => $('dCai').close();
   $('thoat').onclick = () => { if (!confirm('Xóa mã nhân viên trên laptop này? Trạm in ngừng nhận bản in cho tới khi nhập lại mã.')) return; $('dCai').close(); const w = ws; ws = null; w?.close(); hoiMa() };
   $('thu').onclick = async () => { // tờ thử: khung cách mép 1 cm và thước 10 cm để đo

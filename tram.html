@@ -17,6 +17,7 @@
   <main id="chinh" hidden>
     <section id="mayO" hidden><div><h2><label for="mayIn">Máy in mặc định của trạm</label></h2><p id="mayMo" role="status"></p></div><select id="mayIn"></select></section>
     <section id="khay"><div><h2>Giấy đang có trong khay</h2><p id="khayMo"></p></div><div class="doan" id="giay" role="group" aria-label="Giấy đang có trong khay"></div></section>
+    <section id="chatO" hidden><div class="dauM"><h2>Chất lượng in cho giấy <span id="chatKho"></span></h2><button type="button" id="moBang" class="chu">Bảng cài đặt của máy in</button></div><div class="haiO"><label>Loại giấy<select id="loaiGiay"></select></label><label>Chất lượng<select id="chatIn"></select></label></div><p id="chatMo" role="status"></p></section>
     <section><div class="dauM"><h2>Đang chờ in</h2><label class="gat"><input type="checkbox" id="tuIn"> Tự in khi có bản mới</label></div><ul id="cho"></ul><p id="trong">Chưa có bản in nào. Trên điện thoại, bấm <b>In</b> là bản in tự về đây.</p></section>
     <section><div class="dauM"><h2>Đã gửi máy in</h2><button type="button" id="donCu" class="chu">Xóa danh sách</button></div><ul id="xong"></ul><p id="xongTrong">Bản đã in được giữ trên laptop 12 giờ để in lại khi kẹt giấy hoặc hết mực.</p></section>
   </main>
@@ -24,9 +25,9 @@
 <dialog id="dCai"><h2>Cài đặt trạm in</h2>
   <div id="caiApp" hidden>
     <label>Khổ giấy khi in<select id="khoIn"><option value="ban">Tự theo từng bản in</option><option value="may">Theo cài đặt của máy in</option></select></label>
-    <p>Chọn "Theo cài đặt của máy in" khi muốn in không viền: vào Printing preferences của máy in, chọn sẵn khổ giấy không viền.</p>
+    <p>Chọn "Theo cài đặt của máy in" khi muốn in không viền: mở bảng cài đặt của máy in, chọn sẵn khổ giấy không viền.</p>
     <label class="gat"><input type="checkbox" id="tuChay"> Tự chạy khi mở máy</label>
-    <p>Loại giấy ảnh và chất lượng lấy theo Printing preferences của máy in. Đóng cửa sổ thì trạm in vẫn chạy cạnh đồng hồ. <span id="phienApp"></span></p>
+    <p><span id="chatCu">Loại giấy ảnh và chất lượng lấy theo Printing preferences của máy in. </span>Đóng cửa sổ thì trạm in vẫn chạy cạnh đồng hồ. <span id="phienApp"></span></p>
   </div>
   <ol id="caiWeb">
     <li>Cắm máy in vào laptop bằng dây USB, cài driver HP, đặt máy in này làm <b>máy in mặc định</b>.</li>

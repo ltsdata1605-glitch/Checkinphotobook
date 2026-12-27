@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.7.1';
+  const PHIEN = '2.7.2';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -484,8 +484,8 @@ const App = {}; // phần dùng chung cho tienich.js
       try { for (const [i, t] of tr.entries()) { // ảnh giống trang trước thì dùng lại
         $('lMsg').textContent = `Đang dựng trang ${i + 1}/${tr.length}...`; await cho(20); const a = anhTrang(t); if (giu !== a) { bo(nho); nho = null; nho = Ve.net(await anhSach(a, 8192), .7); giu = a } if (thoi()) return;
         const o = oLich(t, nho), [w, h] = Lich.co(o), k = dai / 1000, x = await Xuat.dung(Math.round(w * k), Math.round(h * k), dpi, c => Lich.ve(c, o), thoi); if (!x || thoi()) return; r.push(x) } } finally { bo(nho) }
-      const day = Array.from({ length: L.so }, () => r).flat(), trang = Xuat.xepA4(Xuat.chong(day, L.n), L.n), ten = (t, i) => `lich-${L.nam}-${t === 'nam' ? 'ca-nam' : t ? 'thang-' + String(t).padStart(2, '0') : '00-bia'}.jpg`;
-      lSan = { luu: r.map((x, i) => new File([x.b], ten(tr[i]), { type: 'image/jpeg' })), inF: [new File([await Xuat.pdf(trang)], `lich-${L.nam}-A4.pdf`, { type: 'application/pdf' })], trang }; if (thoi()) return lSan = null;
+      const day = Array.from({ length: L.so }, () => r).flat(), trang = Xuat.xepA4(Xuat.chong(day, L.n), L.n), air = Xuat.iOS ? await Xuat.toAir(trang, thoi) : 0, ten = (t, i) => `lich-${L.nam}-${t === 'nam' ? 'ca-nam' : t ? 'thang-' + String(t).padStart(2, '0') : '00-bia'}.jpg`;
+      lSan = { luu: r.map((x, i) => new File([x.b], ten(tr[i]), { type: 'image/jpeg' })), inF: air ? air.map((b, i) => new File([b], `lich-${L.nam}-A4-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })) : [new File([await Xuat.pdf(trang)], `lich-${L.nam}-A4.pdf`, { type: 'application/pdf' })], trang }; if (thoi()) return lSan = null;
       $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false;
     } catch { if (!thoi()) { ttLich(); $('lMsg').textContent = 'Chưa dựng được. Đóng bớt app khác hoặc chọn khổ nhỏ hơn rồi thử lại.' } }
   };

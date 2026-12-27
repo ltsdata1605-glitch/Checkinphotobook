@@ -58,6 +58,20 @@ const Xuat = (() => {
     }
     return r;
   }
+  /* AirPrint tới máy HP Smart Tank: lịch in dở, đứt đúng chỗ mảng trắng bắt đầu, còn ảnh kín màu và in qua laptop thì đủ.
+     Nên mỗi tờ gửi thành một ảnh JPEG như ảnh khung, nền phủ hạt xám cực nhạt để không còn mảng trắng tuyệt đối. Chưa rõ lỗi trong máy in, đây là cách tránh. */
+  async function toAir(tr0, thoi = () => false) {
+    const { giay, trang, vien } = await Cau.gon(tr0), H = Math.round(giay[1] / 25.4 * Cau.NET), W = Math.round(H * giay[0] / giay[1]), r = [], hat = document.createElement('canvas'), cv = document.createElement('canvas');
+    hat.width = Math.ceil(W / 6); hat.height = Math.ceil(H / 6); { const c = hat.getContext('2d'), d = c.createImageData(hat.width, hat.height); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 249 + Math.random() * 6 | 0; d.data[i + 3] = 255 } c.putImageData(d, 0, 0) }
+    try {
+      for (const tr of trang) {
+        if (thoi()) return null; cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(hat, 0, 0, hat.width * 6, hat.height * 6); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalCompositeOperation = 'multiply'; c.scale(W / giay[0], W / giay[0]);
+        for (const q of tr) { const im = new Image(), l = URL.createObjectURL(q.x.b), w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; try { im.src = l; await im.decode(); c.save(); c.translate(q.l + q.w / 2, q.t + q.h / 2); if (q.xoay) c.rotate(-Math.PI / 2); c.drawImage(im, -w / 2, -h / 2, w, h); if (vien) { c.strokeStyle = '#bfbfbf'; c.lineWidth = .1; c.strokeRect(-w / 2, -h / 2, w, h) } c.restore() } finally { URL.revokeObjectURL(l); im.src = '' } }
+        const b = await new Promise(k => cv.toBlob(k, 'image/jpeg', .95)); if (!b || b.type !== 'image/jpeg') throw Error('jpeg'); const u = new Uint8Array(await b.arrayBuffer()); if (u[6] === 74 && u[7] === 70) { u[13] = 1; u[14] = u[16] = Cau.NET >> 8; u[15] = u[17] = Cau.NET & 255 } r.push(new Blob([u], { type: 'image/jpeg' })); // ghi đúng số điểm mỗi inch
+      }
+      return r;
+    } finally { cv.width = cv.height = hat.width = hat.height = 0 }
+  }
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   const chiaDuoc = fs => { try { return !!navigator.canShare?.({ files: fs }) } catch { return false } };
   async function chia(fs) { try { await navigator.share({ files: fs }); return true } catch (e) { if (e.name === 'AbortError') return false; throw e } }
@@ -70,5 +84,5 @@ const Xuat = (() => {
     await Promise.all([...o.querySelectorAll('img')].map(i => i.decode())); print(); setTimeout(() => u.forEach(v => URL.revokeObjectURL(v)), 12e4);
   }
   function oAnh(q, src, g) { const im = new Image(), w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; im.alt = ''; im.src = src; Object.assign(im.style, { left: (q.l + q.w / 2) / g[0] * 100 + '%', top: (q.t + q.h / 2) / g[1] * 100 + '%', width: w / g[0] * 100 + '%', height: h / g[1] * 100 + '%', transform: `translate(-50%,-50%)${q.xoay ? ' rotate(-90deg)' : ''}` }); return im }
-  return { KHO, co, roi, xepA4, chong, pdf, dung, anhTo, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
+  return { KHO, co, roi, xepA4, chong, pdf, dung, anhTo, toAir, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
 })();

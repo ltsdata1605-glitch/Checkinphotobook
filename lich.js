@@ -106,6 +106,11 @@ const Lich = (() => {
   const nenVe = (c, M, W, H, o) => { const n = M.nen || T4[(o.thang || 1) - 1]; c.fillStyle = lin(c, 0, 0, 0, H, n[0], n[1]); c.fillRect(0, 0, W, H); if (n !== M.nen) M = { ...M, nhan: n[2], tren: n[2] }; c.save(); M.ve(c, W, H, o); c.restore(); return M };
   const the = (c, M, x, y, w, h) => { if (M.phang) return; c.save(); c.shadowColor = '#3a08081f'; c.shadowBlur = 14 * c._k; c.shadowOffsetY = 3 * c._k; c.fillStyle = M.khung.slice(0, 7); box(c, x, y, w, h, 6); c.fill(); c.restore(); if (M.vien) { c.strokeStyle = M.vien; c.lineWidth = 1.2; box(c, x, y, w, h, 6); c.stroke() } };
   const vienAnh = (c, M, x, y, w, h, r) => { if (M.phang) return; c.strokeStyle = M.vien; c.lineWidth = 1.5; box(c, x, y, w, h, r); c.stroke() };
+  /* lời chúc theo kiểu chữ khách chọn (o.fc), không chọn thì chữ thường của mẫu. Phông viết tay nét thấp nên phóng lên cho dễ đọc */
+  const loi = (c, o, px) => {
+    const f = o.fc && Ve.phong(o.fc), t = (o.chuc || '').trim(); if (!f) return { t, px, F: {}, dat: p => { c.font = `600 ${p}px ${PHU}` } };
+    c.font = `${f.w} 100px "${f.n}",${PHU}`; const cao = c.measureText('n').actualBoundingBoxAscent || 52; return { t: Ve.tx(f, t), px: Math.round(px * Math.min(1.75, Math.max(1, 58 / cao))), F: { f: f.n, w: f.w }, dat: p => { c.font = `${f.w} ${p}px "${f.n}",${PHU}` } };
+  };
   const ten = (c, t, f, x, y, w, px, k, a = 'center') => { if (!t.trim()) return; f = Ve.phong(f); const s = Ve.tx(f, t.trim()); c.font = `${f.w} ${px}px "${f.n}","Charm",cursive`; const l = c.measureText(s).width; if (l > w) c.font = `${f.w} ${px * w / l}px "${f.n}","Charm",cursive`; c.fillStyle = k; c.textAlign = a; c.textBaseline = 'alphabetic'; c.fillText(s, x, y) };
 
   const pha = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -126,9 +131,9 @@ const Lich = (() => {
     } else if (o.loai === 'bia') {
       const phai = o.bo !== 'phai', aw = 520, ax = phai ? W - 36 - aw : 36, tr = o.bo === 'tran', x = phai ? tr ? 20 : 36 : ax + aw + 14, w = tr ? 330 : W - aw - 86, X = x + w / 2, T = 46, h = H - 46 - 40, vom = 0, F = { f: M.f[0], w: M.f[1] };
       if (o.bo === 'tran') { anh(c, o.anh, 340, 0, W - 340, H, 0); const g = c.createLinearGradient(330, 0, 520, 0), n = M.phang ? '#111114' : (M.nen || T4[0])[1]; g.addColorStop(0, n); g.addColorStop(.08, n); g.addColorStop(1, n + '00'); c.fillStyle = g; c.fillRect(0, 0, 520, H); if (M.phang) M = { ...M, tren: '#fff', nhan: '#fff' } } else { anh(c, o.anh, ax, T, aw, h, vom); vienAnh(c, M, ax, T, aw, h, vom) }
-      const vang = M.id === 'tetdo' || M.id === 'phucloc', so = vang ? '#ffd36b' : M.nhan; at(c, X, 250, 0, () => { ten(c, 'Chúc mừng năm mới', o.font, 0, -74, w, 50, M.tren); chu(c, String(o.nam), 0, 58, 150, so, { ...F, r: w }) });
+      const vang = M.id === 'tetdo' || M.id === 'phucloc', so = vang ? '#ffd36b' : M.nhan; at(c, X, 250, 0, () => { ten(c, o.tua ?? 'Chúc mừng năm mới', o.font, 0, -74, w, 50, M.tren); chu(c, String(o.nam), 0, 58, 150, so, { ...F, r: w }) });
       c.fillStyle = so; box(c, X - 104, 334, 208, 40, M.phang ? 0 : 20); c.fill(); chu(c, `Xuân ${canChi(o.nam)}`, X, 361.5, 22, vang ? '#8f0b15' : M.phang && o.bo === 'tran' ? '#111' : '#fff', { w: 800, r: 190 });
-      if (o.chuc.trim()) { const q = o.chuc.trim().split(/\s+/); let px = 23, d; for (; px > 12; px--) { c.font = `600 ${px}px ${PHU}`; d = ['']; for (const t of q) { const s = d.at(-1) ? d.at(-1) + ' ' + t : t; c.measureText(s).width > w - 10 && d.at(-1) ? d.push(t) : d[d.length - 1] = s } if (d.length * px * 1.45 < 118) break } if (d.length > 1) { const xep = m => { const e = ['']; for (const t of q) { const s = e.at(-1) ? e.at(-1) + ' ' + t : t; c.measureText(s).width > m && e.at(-1) ? e.push(t) : e[e.length - 1] = s } return e }; for (let m = w - 10; m > 60; m -= 6) { const e = xep(m); if (e.length > d.length || e.some(t => c.measureText(t).width > m)) break; d = e } } d.forEach((t, i) => chu(c, t, X, 414 + i * px * 1.45, px, M.tren)) }
+      if (o.chuc.trim()) { const l = loi(c, o, 23), q = l.t.split(/\s+/); let px = l.px, d; for (; px > 12; px--) { l.dat(px); d = ['']; for (const t of q) { const s = d.at(-1) ? d.at(-1) + ' ' + t : t; c.measureText(s).width > w - 10 && d.at(-1) ? d.push(t) : d[d.length - 1] = s } if (d.length * px * 1.45 < 118) break } if (d.length > 1) { const xep = m => { const e = ['']; for (const t of q) { const s = e.at(-1) ? e.at(-1) + ' ' + t : t; c.measureText(s).width > m && e.at(-1) ? e.push(t) : e[e.length - 1] = s } return e }; for (let m = w - 10; m > 60; m -= 6) { const e = xep(m); if (e.length > d.length || e.some(t => c.measureText(t).width > m)) break; d = e } } d.forEach((t, i) => chu(c, t, X, 414 + i * px * 1.45, px, M.tren, l.F)) }
       ten(c, o.ten, o.font, X, 574, w, 50, so); if (o.chan) chu(c, o.chan, X, H - 58, 14, M.tren, { r: w }); lo(X - 28 * 1.75, H - 48, 28); if (o.bo !== 'tran') M.sau?.(c, W, H, { ...o });
     } else {
       const hA = 372; anh(c, o.anh, o.bo === 'tran' ? 0 : 28, o.bo === 'tran' ? 0 : 40, o.bo === 'tran' ? W : W - 56, o.bo === 'tran' ? hA + 30 : hA - 10, o.bo === 'tran' ? 0 : r); if (o.bo !== 'tran') vienAnh(c, M, 28, 40, W - 56, hA - 10, r);
@@ -143,5 +148,5 @@ const Lich = (() => {
       khoi(c, lon, 36, y0 + ch * 4 + 6, W - 72, 46, 11, 7.5, 1.26, 1);
     }
   }
-  return { am, thang, canChi, docRieng, MAU, BO, co, ve, cong: { chu, khoi, anh, logo, ten, ht, PHU, TEN_AM, cham } };
+  return { am, thang, canChi, docRieng, MAU, BO, co, ve, loi, cong: { chu, khoi, loi, anh, logo, ten, ht, PHU, TEN_AM, cham } };
 })();

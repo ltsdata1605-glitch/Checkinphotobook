@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.7.4';
+  const PHIEN = '2.7.5';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -430,18 +430,19 @@ const App = {}; // phần dùng chung cho tienich.js
   $('xIn').onclick = () => gui(sanSang, 'inF', xMsg, 'Trong bảng Chia sẻ, kéo xuống và chọn "In".');
 
   /* ---- lịch ---- */
-  const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 1, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
+  const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', tua: 'Chúc mừng năm mới', font: '', logo: true, n: 1, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
   let lTr = 0, lHinh = new Map(), luotL = 0, lSan = null, lRaf = 0;
   const LL = () => khach.lich ||= structuredClone(LICH0), lichTrang = () => LL().loai === 'nam' ? ['nam'] : Array.from({ length: 13 }, (_, i) => i);
   const anhTrang = i => { const L = LL(), c = ds.find(a => a.id === L.anh[i]), n = ds.length; if (c) return c; return i === 'nam' || i === 0 ? ds[0] : ds[(n >= 13 ? i : i - 1) % n] };
-  const fontLich = () => { const f = phongCua(F_CHUC, cai.fontChuc); return ['Be Vietnam Pro', 'Baloo 2', 'Lora', 'Mali', 'Grandstander'].includes(f.n) ? { n: 'TP Thien An', w: 400 } : f };
-  const oLich = (i, im) => { const L = LL(), a = anhTrang(i); return { loai: i === 'nam' ? 'nam' : i ? 'thang' : 'bia', thang: +i || 0, nam: L.nam, mau: L.mau, bo: L.bo, ten: L.ten, chuc: L.chuc, chan: CHAN, logo: L.logo, rieng: Lich.docRieng(L.rieng), font: fontLich(), anh: a && { im, rot: a.st.rot, mat: a.mat, keo: L.keo[i] } } };
+  const fontChon = () => { const n = LL().font; return n && F_CHUC.some(f => f[0] === n) ? phongCua(F_CHUC, n) : null };
+  const fontLich = () => { const c = fontChon(); if (c) return c; const f = phongCua(F_CHUC, cai.fontChuc); return ['Be Vietnam Pro', 'Baloo 2', 'Lora', 'Mali', 'Grandstander'].includes(f.n) ? { n: 'TP Thien An', w: 400 } : f };
+  const oLich = (i, im) => { const L = LL(), a = anhTrang(i); return { loai: i === 'nam' ? 'nam' : i ? 'thang' : 'bia', thang: +i || 0, nam: L.nam, mau: L.mau, bo: L.bo, ten: L.ten, tua: L.tua, chuc: L.chuc, fc: fontChon(), chan: CHAN, logo: L.logo, rieng: Lich.docRieng(L.rieng), font: fontLich(), anh: a && { im, rot: a.st.rot, mat: a.mat, keo: L.keo[i] } } };
   async function hinhNho(a) { const k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat]); let o = lHinh.get(a.id); if (o?.k === k) return o.p;
     const san = a === A() && xuly && (a.mat || !depOn(a.st.dep)) && (() => { const z = Math.min(1, 1100 / Math.max(xuly.width, xuly.height)), c = ve2d(xuly.width * z, xuly.height * z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(xuly, 0, 0, c.width, c.height); return c })(); // ảnh đang mở ở màn hình chính đã làm xong, dùng lại ngay
     o = { k, p: san ? Promise.resolve(san) : anhSach(a, 1100) }; o.p.catch(() => lHinh.get(a.id) === o && lHinh.delete(a.id)); o.k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat || !!depOn(a.st.dep)]); lHinh.set(a.id, o); return o.p }
   /* chỉ nạp phông của mẫu sắp vẽ, mỗi phông một lần. Nạp phông của cả 60 mẫu một lượt làm iPhone đứng lâu */
   const daNap = new Map(), napMot = (n, w, t) => { const k = [w, n, t].join('|'); if (!daNap.has(k)) daNap.set(k, document.fonts.load(`${w} 40px "${n}"`, t).then(() => daNap.set(k, 0), () => daNap.delete(k))); return daNap.get(k) };
-  const phongLich = (m = mauL()) => { const f = fontLich(); return Promise.all([napMot(f.n, f.w, LL().ten + 'Chúc mừng năm mới'), ...[['Be Vietnam Pro', 600], ['Be Vietnam Pro', 800], ['Lora', 700], ['Charm', 700], m.f, m.fs].filter(Boolean).map(([n, w]) => napMot(n, w, 'Tháng Giêng Chạp ợửữ 0123♥'))]) };
+  const phongLich = (m = mauL()) => { const f = fontLich(); return Promise.all([napMot(f.n, f.w, LL().ten + LL().tua + LL().chuc), ...[['Be Vietnam Pro', 600], ['Be Vietnam Pro', 800], ['Lora', 700], ['Charm', 700], m.f, m.fs].filter(Boolean).map(([n, w]) => napMot(n, w, 'Tháng Giêng Chạp ợửữ 0123♥'))]) };
   let lOut = null; async function veLich() {
     if (!$('dLich').open) return; const me = ++luotL, i = lichTrang()[lTr] ?? lichTrang()[lTr = 0], a = anhTrang(i); if (a && !lHinh.has(a.id)) $('lMsg').textContent = 'Đang chuẩn bị ảnh'; let im; try { [im] = await Promise.all([a && hinhNho(a), phongLich()]) } catch { return } if (me !== luotL) return;
     const o = oLich(i, im), [W, H] = Lich.co(o), r = $('lSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('lCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Lich.ve(c, o); lOut = o; if (!lSan) ttLich();
@@ -460,7 +461,7 @@ const App = {}; // phần dùng chung cho tienich.js
   const nhomL = []; function pickL(id, muc, k, sau) { const l = nhom.length; pick(id, muc, () => khach?.lich?.[k], v => { LL()[k] = v; doiLich(); sau?.() }); nhomL.push(nhom.splice(l, 1)[0]) }
   function doiLich() { lSan = null; luotX++; dongLich(); henLich(); clearTimeout(tLuu); tLuu = setTimeout(() => { Kho.luuKhach(khach).catch(() => 0); luuNgay() }, 700) }
   function dongLich() {
-    const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; $('lSo').textContent = L.so; $('lPhamO').hidden = L.loai === 'nam'; $('lTrang').hidden = tr.length < 2;
+    const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lTua', L.tua], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; $('lSo').textContent = L.so; $('lPhamO').hidden = $('lChucO').hidden = L.loai === 'nam'; for (const [id, v] of [['lFont', L.font], ['lTuaC', L.tua], ['lCau', L.chuc]]) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b._v === v); $('lTrang').hidden = tr.length < 2;
     [...$('lTrang').children].forEach((b, i) => b.setAttribute('aria-pressed', i === lTr)); const dung = anhTrang(tr[lTr])?.id; $('lAnhT').textContent = tr[lTr] === 'nam' ? 'Ảnh trên lịch' : tr[lTr] ? `Ảnh tháng ${tr[lTr]}` : 'Ảnh bìa';
     [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lBo').hidden = !!mauL().kieu; $('lDem').textContent = `${ds.length} ảnh`;
   }
@@ -474,16 +475,28 @@ const App = {}; // phần dùng chung cho tienich.js
   $('lNhom').replaceChildren(...Lich.NHOM.map(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b._n = n; b.onclick = () => { nhomLich(n); veMauLich() }; return b }));
   function nhomLich(n) { // chỉ dựng hình của thể loại đang xem
     lNh = n; for (const b of $('lNhom').children) b.setAttribute('aria-pressed', b._n === n); $('lMau').replaceChildren(...Lich.MAU.filter(m => m.nhom === n).map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; b._m = m; [c.width, c.height] = LL().loai === 'nam' ? [212, 300] : [300, 212]; b.append(c, m.ten); b.setAttribute('aria-pressed', m.id === LL().mau); b.onclick = () => { LL().mau = m.id; doiLich() }; return b })); $('lMau').scrollLeft = 0 }
+  /* chữ chọn sẵn: tiêu đề, câu chúc theo nhóm, kiểu chữ. Tiêu đề và câu chúc chỉ có ở bìa nên chọn xong thì đưa về bìa */
+  const nutL = (v, t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b._v = v; b.onclick = f; return b }, chonChu = (k, v) => { LL()[k] = v; if (k !== 'font') lTr = 0; doiLich(); henMauL() };
+  $('lTuaC').replaceChildren(...['Chúc mừng năm mới', 'Cung chúc tân xuân', 'An khang thịnh vượng', 'Xuân sum vầy', 'Tết đoàn viên', 'Vạn sự như ý', 'Gia đình là tất cả', 'Bên nhau trọn năm', 'Yêu thương mỗi ngày', 'Con yêu lớn khôn', 'Happy New Year'].map(t => nutL(t, t, () => chonChu('tua', t))));
+  const CAU_L = new Map(); for (const [k, [ten, l]] of Object.entries(LOICHUC)) CAU_L.set(ten, [...(CAU_L.get(ten) || k === 'chung' && [LICH0.chuc] || []), ...l]);
+  let lDip = ''; function nhomCau(n, het) {
+    lDip = n; for (const b of $('lDip').children) b.setAttribute('aria-pressed', b._v === n); const l = CAU_L.get(n), o = b => { const li = document.createElement('li'); li.append(b); return li }, chon = LL().chuc; het ||= l.indexOf(chon) > 3;
+    $('lCau').replaceChildren(...(het ? l : l.slice(0, 4)).map(t => { const b = nutL(t, t, () => chonChu('chuc', t)); b.setAttribute('aria-pressed', t === chon); return o(b) }), ...(het || l.length < 5 ? [] : [(() => { const b = nutL(null, `Xem thêm ${l.length - 4} câu`, () => nhomCau(n, true)); b.className = 'them2'; return o(b) })()]));
+  }
+  $('lDip').replaceChildren(...[...CAU_L.keys()].map(n => nutL(n, n, () => nhomCau(n))));
+  /* 40 phông chỉ nạp khi cuộn tới hàng Kiểu chữ */
+  const veFontL = () => $('lFont').replaceChildren(...F_CHUC.map((f, i) => { const v = i ? f[0] : '', b = nutL(v, i ? chuP(f, 'Chúc Xuân') : 'Theo mẫu', () => chonChu('font', v)); if (i) { b.style.fontFamily = `"${f[0]}","Charm",cursive`; b.style.fontWeight = f[1]; b.setAttribute('aria-label', f[2] || f[0]) } b.setAttribute('aria-pressed', v === LL().font); return b }));
+  new IntersectionObserver(l => { if (l.at(-1).isIntersecting && khach && !$('lFont').children.length) { veFontL(); hienChon('lFont') } }).observe($('lFont'));
   pickL('lLoai', [['bo', 'Bìa và 12 tháng'], ['nam', 'Cả năm một tờ']], 'loai', () => { lTr = 0; dongLich(); setTimeout(veMauLich, 300) }); pickL('lBo', Lich.BO, 'bo', () => setTimeout(veMauLich, 300)); pickL('lNam', [[2027, '2027'], [2028, '2028']], 'nam'); pickL('lPham', [['bo', 'Cả bộ'], ['nay', 'Trang đang xem']], 'pham'); pickL('lKho', [[1, 'A4 · 1 trang'], [2, 'A5 · 2 trang'], [4, 'A6 · 4 trang'], [8, 'A7 · 8 trang']], 'n');
-  for (const [id, k] of [['lTenL', 'ten'], ['lChuc', 'chuc'], ['lRieng', 'rieng']]) $(id).oninput = e => { LL()[k] = e.target.value; doiLich() }; $('lLogo').onchange = e => { LL().logo = e.target.checked; doiLich() };
+  for (const [id, k] of [['lTenL', 'ten'], ['lTua', 'tua'], ['lChuc', 'chuc'], ['lRieng', 'rieng']]) $(id).oninput = e => { LL()[k] = e.target.value; if (k === 'tua' || k === 'chuc') lTr = 0; doiLich(); henMauL() }; $('lLogo').onchange = e => { LL().logo = e.target.checked; doiLich() };
   $('lBot').onclick = () => { LL().so = Math.max(1, LL().so - 1); doiLich() }; $('lThem').onclick = () => { LL().so = Math.min(30, LL().so + 1); doiLich() };
-  $('lDatLai').onclick = async () => { if (!await hoi('Đặt lại lịch?', 'Mẫu, chữ, ngày riêng và cách xếp ảnh của lịch trở về mặc định. Ảnh của khách vẫn còn.', [['Đặt lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; khach.lich = null; lTr = 0; LL().ten = tenLich(); nhomLich(mauL().nhom); doiLich(); veMauLich() };
+  $('lDatLai').onclick = async () => { if (!await hoi('Đặt lại lịch?', 'Mẫu, chữ, ngày riêng và cách xếp ảnh của lịch trở về mặc định. Ảnh của khách vẫn còn.', [['Đặt lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; khach.lich = null; lTr = 0; LL().ten = tenLich(); nhomCau('Mọi người'); nhomLich(mauL().nhom); doiLich(); veMauLich() };
   { const cv = $('lCv'); let o = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); o = [e.clientX, e.clientY] }; // kéo để dời ảnh trong ô
     cv.onpointermove = e => { const l = lOut?.anh?.lech; if (!o || !l) return; const [W] = Lich.co(lOut), k = W / cv.getBoundingClientRect().width, t = lichTrang()[lTr]; l.px += (e.clientX - o[0]) * k; l.py += (e.clientY - o[1]) * k; o = [e.clientX, e.clientY]; const K = [l.sx > .5 ? kep(l.px / l.sx, -1, 1) : 0, l.sy > .5 ? kep(l.py / l.sy, -1, 1) : 0]; LL().keo[t] = K; lOut.anh.keo = K; Lich.ve(cv, lOut) };
     cv.onpointerup = cv.onpointercancel = () => { if (o && LL().keo[lichTrang()[lTr]]) doiLich(); o = null } }
   new ResizeObserver(() => henLich()).observe($('lSan'));
   const tenLich = () => khach.ten || tenAnh();
-  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); nhomLich(mauL().nhom); $('dLich').showModal(); document.activeElement?.blur(); veLich().then(sanAnh); veMauLich() }
+  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); khach.lich = { ...structuredClone(LICH0), ...khach.lich }; $('lFont').replaceChildren(); nhomCau([...CAU_L].find(([, l]) => l.includes(LL().chuc))?.[0] || 'Mọi người'); lTr = 0; lSan = null; dungLich(); nhomLich(mauL().nhom); $('dLich').showModal(); document.activeElement?.blur(); veLich().then(sanAnh); veMauLich() }
   $('dLich').onclose = async () => { KhoMau.thoi($('lMau')); clearTimeout(hML); luotS++; luotL++; luotX++; lSan = null; for (const o of lHinh.values()) o.p.then(bo, () => 0); lHinh.clear(); await Kho.luuKhach(khach).catch(() => 0) };
   $('lTao').onclick = async () => {
     const L = LL(), me = ++luotX, thoi = () => me !== luotX, tr = L.pham === 'nay' && L.loai !== 'nam' ? [lichTrang()[lTr]] : lichTrang(), dai = Math.round(Xuat.K8 / Math.sqrt(L.n)), dpi = Math.round(Xuat.K8 / 297 * 25.4), r = []; $('lTao').hidden = true;

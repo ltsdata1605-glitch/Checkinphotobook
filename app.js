@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.7.2';
+  const PHIEN = '2.7.3';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -430,7 +430,7 @@ const App = {}; // phần dùng chung cho tienich.js
   $('xIn').onclick = () => gui(sanSang, 'inF', xMsg, 'Trong bảng Chia sẻ, kéo xuống và chọn "In".');
 
   /* ---- lịch ---- */
-  const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 2, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
+  const LICH0 = { loai: 'bo', nam: 2027, mau: 'hd2', bo: 'trai', ten: '', chuc: 'An khang thịnh vượng, vạn sự như ý, cả nhà bình an', rieng: '', logo: true, n: 1, so: 1, pham: 'bo', anh: {}, keo: {} }, CHAN = 'Điện Máy Xanh 99 Hùng Vương';
   let lTr = 0, lHinh = new Map(), luotL = 0, lSan = null, lRaf = 0;
   const LL = () => khach.lich ||= structuredClone(LICH0), lichTrang = () => LL().loai === 'nam' ? ['nam'] : Array.from({ length: 13 }, (_, i) => i);
   const anhTrang = i => { const L = LL(), c = ds.find(a => a.id === L.anh[i]), n = ds.length; if (c) return c; return i === 'nam' || i === 0 ? ds[0] : ds[(n >= 13 ? i : i - 1) % n] };

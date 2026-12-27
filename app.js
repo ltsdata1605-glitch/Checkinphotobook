@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.4.3';
+  const PHIEN = '2.5.0';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -196,11 +196,11 @@ const App = {}; // phần dùng chung cho tienich.js
   /* ---- Claude xem ảnh: chọn mẫu, viết lời chúc, chỉnh màu ---- */
   const coClaude = () => !!(CAU_HINH.mayChu && chung.claude && chung.ma);
   const LOI = { 401: 'Mã nhân viên chưa đúng. Vào Cài đặt để nhập lại.', 429: 'Claude đang bận. App dùng mẫu và câu có sẵn.' };
-  async function hoiMayChu(o) {
-    viec++; try { return await goiMayChu(o) } finally { viec--; dungApp() }
+  async function hoiMayChu(o, duong = '/doc') {
+    viec++; try { return await goiMayChu(o, duong) } finally { viec--; dungApp() }
   }
-  async function goiMayChu(o) {
-    const r = await fetch(CAU_HINH.mayChu + '/doc', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ma': encodeURIComponent(chung.ma) }, body: JSON.stringify(o), signal: AbortSignal.timeout(45000) });
+  async function goiMayChu(o, duong) {
+    const r = await fetch(CAU_HINH.mayChu + duong, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ma': encodeURIComponent(chung.ma) }, body: JSON.stringify(o), signal: AbortSignal.timeout(45000) });
     if (!r.ok) throw Object.assign(Error('may chu'), { ma: r.status }); return r.json();
   }
   async function claudeDoc(a, them) { // them: nhân viên bấm viết lại
@@ -564,6 +564,7 @@ const App = {}; // phần dùng chung cho tienich.js
   $('xoaHet').onclick = async () => { if (!await hoi('Xóa toàn bộ khách?', 'Mọi ảnh, tên và số điện thoại trên máy này sẽ mất hẳn, không lấy lại được.', [['Xóa toàn bộ', 'do', true], ['Giữ lại', 'phu', false]])) return; clearTimeout(tLuu); ds.forEach(a => { a.ban = true }); await Kho.xoaHet(); App.veCho?.(); xuatCu.clear(); ds = []; cur = -1; $('dCai').close(); await khachTrong(); bao('Đã xóa toàn bộ') };
 
   Object.assign(App, {
+    coClaude, loiClaude: ma => LOI[ma], hoiCau: (chu, tranh) => hoiMayChu({ chu, tranh }, '/cau'),
     $, cho, kep, bao, hoi, ve2d, bo, moAnh, jpg, urlNho, chung, nhoCai, gui, nhan, luuNgay, anhSach, timMat, anhNet, homNay, ngau, moLich, moThiep, F_CHUC, phongCua, chuP, CUOI, doiMua, xMsg,
     khach: () => khach, ds: () => ds, dangMo: () => A(), banXuat: () => ds.flatMap(a => dem.get(a.id) > 0 ? [[a, dem.get(a.id)]] : []), batDau: () => ++luotX, luotNay: () => luotX, dungLai: () => chuanBi(), ten: () => khach.ten || tenAnh(),
     luuKhach: () => Kho.luuKhach(khach).catch(() => 0), co: (chude, i) => LOICHUC['g_' + chude] || LOICHUC[{ do: 'chung', tet: 'giadinh' }[chude] || chude],

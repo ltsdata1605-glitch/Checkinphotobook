@@ -205,7 +205,9 @@
     <h3 id="pNhomT">Loại tranh</h3><div class="hang cuon" id="pNhom" role="group" aria-labelledby="pNhomT"></div>
     <h3>Mẫu<button type="button" class="tatCa" id="pTatCa"></button></h3><div class="cuon dayMau" id="pMau" role="group" aria-label="Mẫu"></div>
     <h3 id="pChuT">Chữ lớn</h3><div class="hang cuon" id="pGoi" role="group" aria-label="Chữ gợi ý"></div><textarea id="pChu" rows="2" maxlength="80" aria-labelledby="pChuT"></textarea>
-    <div id="pCauO"><h3 id="pCauT">Câu nhỏ</h3><textarea id="pCau" rows="2" maxlength="120" placeholder="Có thể để trống" aria-labelledby="pCauT"></textarea></div>
+    <div id="pCauO"><h3 id="pCauT">Câu nhỏ</h3><textarea id="pCau" rows="2" maxlength="120" placeholder="Có thể để trống" aria-labelledby="pCauT"></textarea>
+      <div id="pCauG"><div class="hang"><button type="button" class="nut phu nho" id="pCauMoi">Claude viết câu khác</button></div><p class="nhe" id="pCauMsg" role="status"></p><div class="dsCau" id="pCauC" role="group" aria-label="Câu Claude viết"></div>
+      <h4>Chọn nhanh theo chủ đề</h4><div class="hang cuon" id="pCd" role="group" aria-label="Chủ đề câu"></div><div class="dsCau dai" id="pCauDs" role="group" aria-label="Câu có sẵn"></div></div></div>
     <div id="pLacO"><h3>Lạc khoản và con dấu</h3><input type="text" id="pLac" maxlength="60" placeholder="Ví dụ: Kính tặng anh chị Minh Hằng" autocomplete="off" aria-label="Lạc khoản"><input type="text" id="pDau" maxlength="16" placeholder="Chữ trên con dấu, để trống thì không có dấu" autocomplete="off" aria-label="Chữ trên con dấu"></div>
     <h3>Kiểu chữ</h3><div class="hang cuon" id="pFont" role="group" aria-label="Kiểu chữ"></div>
     <h3>Khổ in</h3><div class="hang cuon" id="pKho" role="group" aria-label="Khổ in"></div>
@@ -303,6 +305,7 @@
 <script src="thiep.js"></script>
 <script src="maumoi.js"></script>
 <script src="tranh.js"></script>
+<script src="cautranh.js"></script>
 <script src="thiepmoi.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>

@@ -19,7 +19,8 @@ const Xuat = (() => {
   /* xếp để cắt cả chồng: cắt xong đặt các chồng nối nhau là đúng thứ tự trang */
   const chong = (ds, n) => { const t = Math.ceil(ds.length / n), r = []; for (let s = 0; s < t; s++) for (let j = 0; j < n; j++) r.push(ds[j * t + s] || null); return r };
   /* PDF: mỗi ảnh nhúng một lần, giữ nguyên JPEG nên nét như ảnh gốc */
-  async function pdf({ giay, trang, vien }) {
+  async function pdf(tr0) {
+    const { giay, trang, vien } = await Cau.gon(tr0); // ảnh 8K nặng làm điện thoại và máy in dễ đứt giữa chừng, in chỉ cần đúng cỡ in
     const p = [], off = [0]; let dai = 0; const enc = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
     const ghi = s => { const b = typeof s === 'string' ? enc(s) : s; p.push(b); dai += b.size ?? b.length }, obj = (i, ...s) => { off[i] = dai; ghi(`${i} 0 obj\n`); s.forEach(ghi); ghi('\nendobj\n') }, f = v => (v * 72 / 25.4).toFixed(2);
     const anh = [...new Set(trang.flat().map(o => o.x))], N = anh.length, oTr = i => 3 + N + i * 2;
@@ -61,7 +62,8 @@ const Xuat = (() => {
   const chiaDuoc = fs => { try { return !!navigator.canShare?.({ files: fs }) } catch { return false } };
   async function chia(fs) { try { await navigator.share({ files: fs }); return true } catch (e) { if (e.name === 'AbortError') return false; throw e } }
   function tai(fs) { fs.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4) }, i * 350)) }
-  async function inTrang({ giay, trang }) { // máy tính và Android: mở thẳng hộp thoại in
+  async function inTrang(tr0) { // máy tính và Android: mở thẳng hộp thoại in
+    const { giay, trang } = await Cau.gon(tr0);
     const o = document.getElementById('print'), u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
     document.getElementById('trangIn').textContent = `@page{size:${giay[0]}mm ${giay[1]}mm;margin:0}@media print{#print .to{width:${giay[0]}mm;height:${giay[1] - .3}mm}}`;
     o.replaceChildren(...trang.map(tr => { const d = document.createElement('div'); d.className = 'to'; d.append(...tr.map(q => oAnh(q, url(q.x), giay))); return d }));

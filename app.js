@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.7.3';
+  const PHIEN = '2.7.4';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -436,14 +436,22 @@ const App = {}; // phần dùng chung cho tienich.js
   const anhTrang = i => { const L = LL(), c = ds.find(a => a.id === L.anh[i]), n = ds.length; if (c) return c; return i === 'nam' || i === 0 ? ds[0] : ds[(n >= 13 ? i : i - 1) % n] };
   const fontLich = () => { const f = phongCua(F_CHUC, cai.fontChuc); return ['Be Vietnam Pro', 'Baloo 2', 'Lora', 'Mali', 'Grandstander'].includes(f.n) ? { n: 'TP Thien An', w: 400 } : f };
   const oLich = (i, im) => { const L = LL(), a = anhTrang(i); return { loai: i === 'nam' ? 'nam' : i ? 'thang' : 'bia', thang: +i || 0, nam: L.nam, mau: L.mau, bo: L.bo, ten: L.ten, chuc: L.chuc, chan: CHAN, logo: L.logo, rieng: Lich.docRieng(L.rieng), font: fontLich(), anh: a && { im, rot: a.st.rot, mat: a.mat, keo: L.keo[i] } } };
-  async function hinhNho(a) { const k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat]); let o = lHinh.get(a.id); if (o?.k === k) return o.p; o = { k, p: anhSach(a, 1100) }; o.k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, true]); lHinh.set(a.id, o); return o.p }
-  const phongLich = () => Promise.all([[fontLich(), LL().ten + 'Chúc mừng năm mới'], ...['Playfair Display:800', 'Lora:700', 'Baloo 2:700', 'Be Vietnam Pro:600', 'Be Vietnam Pro:800', 'Charm:700', ...new Set(Lich.MAU.flatMap(m => [m.f, m.fs].filter(Boolean).map(f => f.join(':'))))].map(x => { const [n, w] = x.split(':'); return [{ n, w }, 'Tháng Giêng Chạp ợửữ 0123♥'] })].map(([f, t]) => document.fonts.load(`${f.w} 40px "${f.n}"`, t).catch(() => 0)));
+  async function hinhNho(a) { const k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat]); let o = lHinh.get(a.id); if (o?.k === k) return o.p;
+    const san = a === A() && xuly && (a.mat || !depOn(a.st.dep)) && (() => { const z = Math.min(1, 1100 / Math.max(xuly.width, xuly.height)), c = ve2d(xuly.width * z, xuly.height * z), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(xuly, 0, 0, c.width, c.height); return c })(); // ảnh đang mở ở màn hình chính đã làm xong, dùng lại ngay
+    o = { k, p: san ? Promise.resolve(san) : anhSach(a, 1100) }; o.p.catch(() => lHinh.get(a.id) === o && lHinh.delete(a.id)); o.k = JSON.stringify([a.st.dep, a.st.mau, a.st.sangAnh, a.st.cham, !!a.mat || !!depOn(a.st.dep)]); lHinh.set(a.id, o); return o.p }
+  /* chỉ nạp phông của mẫu sắp vẽ, mỗi phông một lần. Nạp phông của cả 60 mẫu một lượt làm iPhone đứng lâu */
+  const daNap = new Map(), napMot = (n, w, t) => { const k = [w, n, t].join('|'); if (!daNap.has(k)) daNap.set(k, document.fonts.load(`${w} 40px "${n}"`, t).then(() => daNap.set(k, 0), () => daNap.delete(k))); return daNap.get(k) };
+  const phongLich = (m = mauL()) => { const f = fontLich(); return Promise.all([napMot(f.n, f.w, LL().ten + 'Chúc mừng năm mới'), ...[['Be Vietnam Pro', 600], ['Be Vietnam Pro', 800], ['Lora', 700], ['Charm', 700], m.f, m.fs].filter(Boolean).map(([n, w]) => napMot(n, w, 'Tháng Giêng Chạp ợửữ 0123♥'))]) };
   let lOut = null; async function veLich() {
     if (!$('dLich').open) return; const me = ++luotL, i = lichTrang()[lTr] ?? lichTrang()[lTr = 0], a = anhTrang(i); if (a && !lHinh.has(a.id)) $('lMsg').textContent = 'Đang chuẩn bị ảnh'; let im; try { [im] = await Promise.all([a && hinhNho(a), phongLich()]) } catch { return } if (me !== luotL) return;
     const o = oLich(i, im), [W, H] = Lich.co(o), r = $('lSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('lCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Lich.ve(c, o); lOut = o; if (!lSan) ttLich();
   }
   const henLich = () => { cancelAnimationFrame(lRaf); lRaf = requestAnimationFrame(veLich) };
-  let lVe = 0; async function veMauLich() { const me = ++lVe, i = lichTrang()[lTr], a = anhTrang(i); let im; try { im = a && await hinhNho(a) } catch { return } await phongLich(); for (const b of $('lMau').children) { if (!$('dLich').open || me !== lVe) return; const c = b.firstChild, o = { ...oLich(i, im), mau: b._v }, [W, H] = Lich.co(o); c.width = W * .3; c.height = H * .3; Lich.ve(c, o); await cho(0) } }
+  /* hình mẫu: chỉ vẽ mẫu đang nằm trong màn hình */
+  const veNhoL = async (c, m) => { const i = lichTrang()[lTr], a = anhTrang(i), [im] = await Promise.all([a && hinhNho(a), phongLich(m)]); if (!$('dLich').open) return; const o = { ...oLich(i, im), mau: m.id }, [W, H] = Lich.co(o); c.width = W * .3; c.height = H * .3; Lich.ve(c, o) };
+  let hML = 0; const veMauLich = () => { clearTimeout(hML); if ($('dLich').open) KhoMau.dan($('lMau'), veNhoL) }, henMauL = () => { clearTimeout(hML); hML = setTimeout(veMauLich, 250) };
+  /* làm sẵn các ảnh khác lúc rảnh để bấm chọn là hiện ngay */
+  let luotS = 0; async function sanAnh() { const me = ++luotS; for (const a of ds.slice(0, 13)) { await cho(120); if (me !== luotS || !$('dLich').open || $('lTao').hidden) return; if (!lHinh.has(a.id) && (a.mat || !depOn(a.st.dep))) await hinhNho(a).catch(() => 0) } }
   const nGiay = () => ({ 1: 'A4', 2: 'A5', 4: 'A6', 8: 'A7' })[LL().n];
   function ttLich() {
     const L = LL(), n = ds.length, t = L.pham === 'nay' || L.loai === 'nam' ? 1 : 13, to = Math.ceil(t * L.so / L.n);
@@ -457,15 +465,15 @@ const App = {}; // phần dùng chung cho tienich.js
     [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lBo').hidden = !!mauL().kieu; $('lDem').textContent = `${ds.length} ảnh`;
   }
   function dungLich() {
-    $('lTrang').replaceChildren(...Array.from({ length: 13 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i ? `T${i}` : 'Bìa'; b.setAttribute('aria-label', i ? `Tháng ${i}` : 'Bìa'); b.onclick = () => { lTr = i; dongLich(); henLich() }; return b }));
-    const them = document.createElement('label'), f = document.createElement('input'); them.className = 'them'; them.textContent = '+'; f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.setAttribute('aria-label', 'Thêm ảnh cho lịch'); f.onchange = async () => { const l = [...f.files]; f.value = ''; $('lMsg').textContent = `Đang thêm ${l.length} ảnh`; await nhan(l); if ($('dLich').open) { lSan = null; dungLich(); henLich() } }; them.append(f);
-    $('lAnh').replaceChildren(...ds.map((a, i) => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; b.dataset.v = a.id; b.setAttribute('aria-label', `Dùng ảnh ${i + 1}`); im.alt = ''; im.src = urlNho(a); b.append(im); b.onclick = () => { const t = lichTrang()[lTr]; LL().anh[t] = a.id; delete LL().keo[t]; doiLich() }; return b }), them); dongLich();
+    $('lTrang').replaceChildren(...Array.from({ length: 13 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i ? `T${i}` : 'Bìa'; b.setAttribute('aria-label', i ? `Tháng ${i}` : 'Bìa'); b.onclick = () => { lTr = i; dongLich(); henLich(); henMauL() }; return b }));
+    const them = document.createElement('label'), f = document.createElement('input'); them.className = 'them'; them.textContent = '+'; f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.setAttribute('aria-label', 'Thêm ảnh cho lịch'); f.onchange = async () => { const l = [...f.files]; f.value = ''; $('lMsg').textContent = `Đang thêm ${l.length} ảnh`; await nhan(l); if ($('dLich').open) { lSan = null; dungLich(); henLich(); henMauL(); sanAnh() } }; them.append(f);
+    $('lAnh').replaceChildren(...ds.map((a, i) => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; b.dataset.v = a.id; b.setAttribute('aria-label', `Dùng ảnh ${i + 1}`); im.alt = ''; im.src = urlNho(a); b.append(im); b.onclick = () => { const t = lichTrang()[lTr]; LL().anh[t] = a.id; delete LL().keo[t]; doiLich(); henMauL() }; return b }), them); dongLich();
   }
   let lNh = ''; const mauL = () => Lich.MAU.find(m => m.id === LL().mau) || Lich.MAU[0];
-  $('lTatCa').textContent = `Xem tất cả ${Lich.MAU.length} mẫu`; $('lTatCa').onclick = async () => { const i = lichTrang()[lTr], a = anhTrang(i); let im; try { im = a && await hinhNho(a) } catch { return } await phongLich(); KhoMau.mo({ ten: 'Mẫu lịch', nhom: Lich.NHOM.map(n => [n, n]), mau: Lich.MAU, co: m => Lich.co({ ...oLich(i, im), mau: m.id }).map(v => v * .3), ve: (c, m) => Lich.ve(c, { ...oLich(i, im), mau: m.id }), chon: LL().mau, dat: m => { LL().mau = m.id; nhomLich(m.nhom); doiLich(); veMauLich(); $('lMau').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) } }) };
+  $('lTatCa').textContent = `Xem tất cả ${Lich.MAU.length} mẫu`; $('lTatCa').onclick = () => { const i = lichTrang()[lTr]; KhoMau.mo({ ten: 'Mẫu lịch', nhom: Lich.NHOM.map(n => [n, n]), mau: Lich.MAU, co: m => Lich.co({ ...oLich(i), mau: m.id }).map(v => v * .3), ve: veNhoL, chon: LL().mau, dat: m => { LL().mau = m.id; nhomLich(m.nhom); doiLich(); veMauLich(); $('lMau').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) } }) };
   $('lNhom').replaceChildren(...Lich.NHOM.map(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b._n = n; b.onclick = () => { nhomLich(n); veMauLich() }; return b }));
   function nhomLich(n) { // chỉ dựng hình của thể loại đang xem
-    lNh = n; for (const b of $('lNhom').children) b.setAttribute('aria-pressed', b._n === n); $('lMau').replaceChildren(...Lich.MAU.filter(m => m.nhom === n).map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; [c.width, c.height] = LL().loai === 'nam' ? [212, 300] : [300, 212]; b.append(c, m.ten); b.setAttribute('aria-pressed', m.id === LL().mau); b.onclick = () => { LL().mau = m.id; doiLich() }; return b })); $('lMau').scrollLeft = 0 }
+    lNh = n; for (const b of $('lNhom').children) b.setAttribute('aria-pressed', b._n === n); $('lMau').replaceChildren(...Lich.MAU.filter(m => m.nhom === n).map(m => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b._v = m.id; b._m = m; [c.width, c.height] = LL().loai === 'nam' ? [212, 300] : [300, 212]; b.append(c, m.ten); b.setAttribute('aria-pressed', m.id === LL().mau); b.onclick = () => { LL().mau = m.id; doiLich() }; return b })); $('lMau').scrollLeft = 0 }
   pickL('lLoai', [['bo', 'Bìa và 12 tháng'], ['nam', 'Cả năm một tờ']], 'loai', () => { lTr = 0; dongLich(); setTimeout(veMauLich, 300) }); pickL('lBo', Lich.BO, 'bo', () => setTimeout(veMauLich, 300)); pickL('lNam', [[2027, '2027'], [2028, '2028']], 'nam'); pickL('lPham', [['bo', 'Cả bộ'], ['nay', 'Trang đang xem']], 'pham'); pickL('lKho', [[1, 'A4 · 1 trang'], [2, 'A5 · 2 trang'], [4, 'A6 · 4 trang'], [8, 'A7 · 8 trang']], 'n');
   for (const [id, k] of [['lTenL', 'ten'], ['lChuc', 'chuc'], ['lRieng', 'rieng']]) $(id).oninput = e => { LL()[k] = e.target.value; doiLich() }; $('lLogo').onchange = e => { LL().logo = e.target.checked; doiLich() };
   $('lBot').onclick = () => { LL().so = Math.max(1, LL().so - 1); doiLich() }; $('lThem').onclick = () => { LL().so = Math.min(30, LL().so + 1); doiLich() };
@@ -475,8 +483,8 @@ const App = {}; // phần dùng chung cho tienich.js
     cv.onpointerup = cv.onpointercancel = () => { if (o && LL().keo[lichTrang()[lTr]]) doiLich(); o = null } }
   new ResizeObserver(() => henLich()).observe($('lSan'));
   const tenLich = () => khach.ten || tenAnh();
-  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); nhomLich(mauL().nhom); $('dLich').showModal(); document.activeElement?.blur(); await veLich(); veMauLich() }
-  $('dLich').onclose = async () => { luotL++; luotX++; lSan = null; for (const o of lHinh.values()) o.p.then(bo, () => 0); lHinh.clear(); await Kho.luuKhach(khach).catch(() => 0) };
+  async function moLich() { if (!ds.length) return; await luuNgay(); if (!khach.lich) LL().ten = tenLich(); lTr = 0; lSan = null; dungLich(); nhomLich(mauL().nhom); $('dLich').showModal(); document.activeElement?.blur(); veLich().then(sanAnh); veMauLich() }
+  $('dLich').onclose = async () => { KhoMau.thoi($('lMau')); clearTimeout(hML); luotS++; luotL++; luotX++; lSan = null; for (const o of lHinh.values()) o.p.then(bo, () => 0); lHinh.clear(); await Kho.luuKhach(khach).catch(() => 0) };
   $('lTao').onclick = async () => {
     const L = LL(), me = ++luotX, thoi = () => me !== luotX, tr = L.pham === 'nay' && L.loai !== 'nam' ? [lichTrang()[lTr]] : lichTrang(), dai = Math.round(Xuat.K8 / Math.sqrt(L.n)), dpi = Math.round(Xuat.K8 / 297 * 25.4), r = []; $('lTao').hidden = true;
     try {
@@ -517,7 +525,8 @@ const App = {}; // phần dùng chung cho tienich.js
   async function veThiep() { if (!$('dThiep').open) return; const me = ++tVe; await phongThiep([mauT()]); if (me !== tVe) return; const o = oThiep(tNguoi()[tNg] ?? ''), [W, H] = Thiep.co(o), r = $('tSan').getBoundingClientRect(), k = Math.min((r.width - 24) / W, (r.height - 16) / H), c = $('tCv'), z = 1300 / Math.max(W, H); c.width = W * z; c.height = H * z; c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; Thiep.ve(c, o) }
   const henThiep = () => { cancelAnimationFrame(tRaf); tRaf = requestAnimationFrame(veThiep) };
   const veNhoT = (c, m) => Thiep.ve(c, oThiep(tNguoi()[0], 0, m.id)), coNhoT = () => Thiep.co({ khuon: T.khuon, xem: 0 }).map(v => v * .32), mauDip = () => Thiep.MAU.filter(m => m.dip === T.dip);
-  let tHinh = 0; async function hinhThiep() { const me = ++tHinh; await phongThiep(mauDip()); if (me === tHinh && $('dThiep').open) KhoMau.dan($('tMau'), veNhoT) }
+  const veNhoT2 = async (c, m) => { await phongThiep([m]); veNhoT(c, m) };
+  let tHinh = 0; async function hinhThiep() { const me = ++tHinh; await phongThiep([mauT()]); if (me === tHinh && $('dThiep').open) KhoMau.dan($('tMau'), veNhoT2) }
   let tHen = 0; function doiThiep(hinh) { tSan = null; tLuot++; dongThiep(); henThiep(); clearTimeout(tGhi); tGhi = setTimeout(() => { try { localStorage.setItem('anhxuan-thiep', JSON.stringify(T)) } catch { } }, 400); if (hinh) { clearTimeout(tHen); tHen = setTimeout(hinhThiep, hinh === 1 ? 60 : 900) } }
   const nutT = (id, l, lay, dat) => { $(id).replaceChildren(...l.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b._v = v; b.onclick = () => dat(v); return b })); $(id).lay = lay };
   const cauT = () => { T.chuc = Thiep.cau(T.dip, T.nhan); T.tay = false };
@@ -531,7 +540,7 @@ const App = {}; // phần dùng chung cho tienich.js
   }
   function mauThiep() { $('tMau').replaceChildren(...mauDip().map(m => KhoMau.the(m, coNhoT(), m.id === T.mau, () => { T.mau = m.id; doiThiep() }))); $('tTatCa').textContent = `Xem tất cả ${mauDip().length} mẫu`; $('tMau').scrollLeft = 0 }
   const hienChon = id => $(id).querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  $('tTatCa').onclick = async () => { await phongThiep(mauDip()); KhoMau.mo({ ten: `Mẫu thiệp ${Thiep.DIP.find(d => d[0] === T.dip)[1].toLowerCase()}`, nhom: Thiep.NHOM, mau: mauDip(), co: coNhoT, ve: veNhoT, chon: T.mau, dat: m => { T.mau = m.id; doiThiep(); hienChon('tMau') } }) };
+  $('tTatCa').onclick = () => { KhoMau.mo({ ten: `Mẫu thiệp ${Thiep.DIP.find(d => d[0] === T.dip)[1].toLowerCase()}`, nhom: Thiep.NHOM, mau: mauDip(), co: coNhoT, ve: veNhoT2, chon: T.mau, dat: m => { T.mau = m.id; doiThiep(); hienChon('tMau') } }) };
   nutT('tDip', Thiep.DIP, () => T.dip, v => { if (v === T.dip) return; const cu = T.dip; T.dip = v; T.mau = v + '0'; T.tieu = Thiep.TIEU[v][0]; if (T.phude === Thiep.PHUDE[cu]) T.phude = Thiep.PHUDE[v]; if (!T.tay) cauT(); mauThiep(); doiThiep(1) });
   nutT('tNhan', Thiep.NHAN, () => T.nhan, v => { T.nhan = v; if (!T.tay) cauT(); doiThiep(1) });
   nutT('tKhuon', Object.entries(Thiep.KHUON).map(([k, v]) => [k, v[0]]), () => T.khuon, v => { T.khuon = v; const l = Thiep.KHUON[v][3]; if (!l.some(x => x[0] === T.n)) T.n = (l[1] || l[0])[0]; tXem = 0; mauThiep(); doiThiep(1) });

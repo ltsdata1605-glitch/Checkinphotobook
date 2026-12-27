@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.4.0';
+  const PHIEN = '2.4.1';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -413,8 +413,13 @@ const App = {}; // phần dùng chung cho tienich.js
       const dungHet = async (dai, ten) => { const r = new Map(); for (const [i, a] of l.entries()) { const k = khoaX(a) + dai, c = `${a.id}|${dai}`; if (xuatCu.get(c)?.k !== k) { xMsg(`${ten} ${i + 1}/${l.length}...`); await cho(20); if (thoi()) return null; const x = await anhNet(a, dai, thoi); if (!x || thoi()) return null; xuatCu.set(c, { ...x, k: khoaX(a) + dai }) } r.set(a.id, xuatCu.get(c)) } return r };
       const o = await dungHet(daiIn, nho ? 'Đang dựng bản in' : 'Đang dựng ảnh 8K'); if (!o) return; const day = l.flatMap(a => Array(dem.get(a.id)).fill(o.get(a.id))), trang = a4 ? Xuat.xepA4(day, chung.n) : Xuat.roi(day, chung.kho);
       const inF = a4 ? [new File([await Xuat.pdf(trang)], 'photogif-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang, giay: a4 ? 'A4' : Xuat.KHO[chung.kho][0] }); $('xIn').disabled = false;
+      const sl = `${a4 ? `${trang.trang.length} tờ A4, ` : ''}${day.length} bản ${cat}`;
+      if (nho && day.length > 1) { // đã chọn ghép thì lưu cả tờ, không lưu từng tấm
+        xMsg('In được rồi. Đang ghép tờ A4 để lưu...'); await cho(20); const to = await Xuat.anhTo(trang, thoi); if (!to || thoi()) return;
+        sanSang.luu = to.map((x, i) => new File([x.b], tenTep(i).replace('photogif-', 'photogif-A4-'), { type: 'image/jpeg' })); $('xLuu').disabled = false; return xMsg(`Sẵn sàng: ${sl}. Bấm lưu ra ${to.length} ảnh tờ A4 đã ghép. Muốn lưu từng tấm thì chọn "Mỗi tờ một ảnh".`);
+      }
       const o8 = nho ? await dungHet(Xuat.K8, 'In được rồi. Đang dựng ảnh 8K để lưu') : o; if (!o8 || thoi()) return; sanSang.luu = l.map((a, i) => new File([o8.get(a.id).b], tenTep(i), { type: 'image/jpeg' })); $('xLuu').disabled = false; const x = o8.get(l[0].id);
-      xMsg(`Sẵn sàng: ${a4 ? `${trang.trang.length} tờ A4, ` : ''}${day.length} bản ${cat}. Ảnh lưu ${x.w} × ${x.h}.`);
+      xMsg(`Sẵn sàng: ${sl}. Ảnh lưu ${x.w} × ${x.h}.`);
     } catch { if (me === luotX) xMsg('Chưa dựng được ảnh. Đóng bớt app khác rồi thử lại.') }
   }
   const nhomX = []; { const p = (id, m, k, moi) => { const l = nhom.length; pick(id, m, () => chung[k], v => { chung[k] = v; nhoCai(); veX(); if (moi) { ve(); henKhung(); hen() } chuanBi() }); nhomX.push(nhom.splice(l, 1)[0]) };

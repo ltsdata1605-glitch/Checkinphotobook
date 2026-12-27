@@ -43,6 +43,20 @@ const Xuat = (() => {
       await cho; return { b: (await hoi({ xong: 1 })).b, w: W, h: H };
     } finally { w.terminate() }
   }
+  /* mỗi tờ đã xếp thành một ảnh JPEG, giống hệt tờ in ra. Máy yếu thì tự hạ xuống 4K */
+  async function anhTo({ giay, trang, vien }, thoi = () => false) {
+    const r = [];
+    for (const tr of trang) {
+      const u = [], im = new Map(); try {
+        for (const q of tr) if (!im.has(q.x)) { const i = new Image(), l = URL.createObjectURL(q.x.b); u.push(l); i.src = l; await i.decode(); im.set(q.x, i) }
+        const ve = W => cv => { const c = cv.getContext('2d'), k = W / giay[0]; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high'; c.scale(k, k);
+          for (const q of tr) { const w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; c.save(); c.translate(q.l + q.w / 2, q.t + q.h / 2); if (q.xoay) c.rotate(-Math.PI / 2); c.drawImage(im.get(q.x), -w / 2, -h / 2, w, h); if (vien) { c.strokeStyle = '#bfbfbf'; c.lineWidth = .1; c.strokeRect(-w / 2, -h / 2, w, h) } c.restore() } };
+        let x; for (const D of [K8, 3840]) { const W = Math.round(D * giay[0] / giay[1]); try { x = await dung(W, D, Math.round(D / giay[1] * 25.4), ve(W), thoi); break } catch (e) { if (D === 3840) throw e } }
+        if (!x) return null; r.push(x);
+      } finally { u.forEach(l => URL.revokeObjectURL(l)); im.forEach(i => { i.src = '' }) }
+    }
+    return r;
+  }
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   const chiaDuoc = fs => { try { return !!navigator.canShare?.({ files: fs }) } catch { return false } };
   async function chia(fs) { try { await navigator.share({ files: fs }); return true } catch (e) { if (e.name === 'AbortError') return false; throw e } }
@@ -54,5 +68,5 @@ const Xuat = (() => {
     await Promise.all([...o.querySelectorAll('img')].map(i => i.decode())); print(); setTimeout(() => u.forEach(v => URL.revokeObjectURL(v)), 12e4);
   }
   function oAnh(q, src, g) { const im = new Image(), w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; im.alt = ''; im.src = src; Object.assign(im.style, { left: (q.l + q.w / 2) / g[0] * 100 + '%', top: (q.t + q.h / 2) / g[1] * 100 + '%', width: w / g[0] * 100 + '%', height: h / g[1] * 100 + '%', transform: `translate(-50%,-50%)${q.xoay ? ' rotate(-90deg)' : ''}` }); return im }
-  return { KHO, co, roi, xepA4, chong, pdf, dung, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
+  return { KHO, co, roi, xepA4, chong, pdf, dung, anhTo, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
 })();

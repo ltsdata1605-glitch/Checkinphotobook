@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '2.7.5';
+  const PHIEN = '2.7.6';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -461,7 +461,7 @@ const App = {}; // phần dùng chung cho tienich.js
   const nhomL = []; function pickL(id, muc, k, sau) { const l = nhom.length; pick(id, muc, () => khach?.lich?.[k], v => { LL()[k] = v; doiLich(); sau?.() }); nhomL.push(nhom.splice(l, 1)[0]) }
   function doiLich() { lSan = null; luotX++; dongLich(); henLich(); clearTimeout(tLuu); tLuu = setTimeout(() => { Kho.luuKhach(khach).catch(() => 0); luuNgay() }, 700) }
   function dongLich() {
-    const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lTua', L.tua], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; $('lSo').textContent = L.so; $('lPhamO').hidden = $('lChucO').hidden = L.loai === 'nam'; for (const [id, v] of [['lFont', L.font], ['lTuaC', L.tua], ['lCau', L.chuc]]) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b._v === v); $('lTrang').hidden = tr.length < 2;
+    const L = LL(), tr = lichTrang(); nhomL.forEach(f => f()); for (const [id, v] of [['lTenL', L.ten], ['lTua', L.tua], ['lChuc', L.chuc], ['lRieng', L.rieng]]) if ($(id).value !== v) $(id).value = v; $('lLogo').checked = L.logo; { const sai = L.rieng.split('\n').filter(l => l.trim() && !Lich.docRieng(l).length); $('lRiengM').hidden = !sai.length; $('lRiengM').textContent = sai.length ? `Chưa đọc được: "${sai[0].trim().slice(0, 40)}". Ghi ngày/tháng trước, ví dụ: 12/5 Sinh nhật bé Na` : '' } $('lSo').textContent = L.so; $('lPhamO').hidden = $('lChucO').hidden = L.loai === 'nam'; for (const [id, v] of [['lFont', L.font], ['lTuaC', L.tua], ['lCau', L.chuc]]) for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b._v === v); $('lTrang').hidden = tr.length < 2;
     [...$('lTrang').children].forEach((b, i) => b.setAttribute('aria-pressed', i === lTr)); const dung = anhTrang(tr[lTr])?.id; $('lAnhT').textContent = tr[lTr] === 'nam' ? 'Ảnh trên lịch' : tr[lTr] ? `Ảnh tháng ${tr[lTr]}` : 'Ảnh bìa';
     [...$('lAnh').children].forEach(b => b.dataset.v && b.setAttribute('aria-pressed', b.dataset.v === dung)); for (const b of $('lMau').children) b.setAttribute('aria-pressed', b._v === L.mau); $('lBo').hidden = !!mauL().kieu; $('lDem').textContent = `${ds.length} ảnh`;
   }

@@ -1,4 +1,4 @@
-/* 50 mẫu lịch hiện đại. Mỗi mẫu = một kiểu dàn trang (KIEU) + bảng màu + phông + họa tiết.
+/* 74 mẫu lịch, từ hiện đại tới giấy cũ thập niên 90. Mỗi mẫu = một kiểu dàn trang (KIEU) + bảng màu + phông + họa tiết.
    Thêm mẫu: thêm một dòng vào DS. Ảnh luôn vuông góc, không viền dày. */
 {
   const { at, box, lin, dot, branch, goat, lantern, rng, petal } = Ve.cong, { chu, khoi, anh, logo, ten, ht, PHU, TEN_AM, cham } = Lich.cong, PI = Math.PI, W = 1000, H = 707;
@@ -96,8 +96,10 @@
     khoi(c, l, 36, H - 50, W - 72, 40, 10.5, 7, 1.26, 1);
   }
 
-  /* ---- 50 mẫu ---- */
-  const BV = ['Be Vietnam Pro', 800], PF = ['Playfair Display', 800], CG = ['Cormorant Garamond', 600], MO = ['Montserrat', 800], MM = ['Montserrat', 300], AN = ['Anton', 400], OS = ['Oswald', 600], JO = ['Josefin Sans', 600], UN = ['Unbounded', 700], LO = ['Lora', 700], BA = ['Baloo 2', 700], MA = ['Mali', 700], GR = ['Grandstander', 700], PA = ['Patrick Hand', 400];
+  /* ---- các mẫu ---- */
+  const BV = ['Be Vietnam Pro', 800], PF = ['Playfair Display', 800], CG = ['Cormorant Garamond', 600], MO = ['Montserrat', 800], MM = ['Montserrat', 300], AN = ['Anton', 400], OS = ['Oswald', 600], JO = ['Josefin Sans', 600], UN = ['Unbounded', 700], LO = ['Lora', 700], BA = ['Baloo 2', 700], MA = ['Mali', 700], GR = ['Grandstander', 700], PA = ['Patrick Hand', 400], AL = ['Alfa Slab One', 400], BE = ['Bevan', 400], CB = ['Chonburi', 400], OL = ['Old Standard TT', 700], PR = ['Prata', 400], YE = ['Yeseva One', 400], DE = ['Dela Gothic One', 400], LE = ['Lemonada', 700];
+  /* nền giấy có sớ, hai đường chỉ quanh trang */
+  const giay = (ma, k) => (c, w, h) => { Bloc.giay(c, ma, 0, 0, w, h); if (k) { c.strokeStyle = k; c.lineWidth = 1.6; c.strokeRect(12, 12, w - 24, h - 24) } };
   const canh = (n, s) => (c, x, y, trai) => { branch(c, trai ? -10 : x + 48, -8, trai ? PI - 2.5 : 2.5, 118, n, s) }, hh = (n, s, ...k) => (c, x, y, trai) => ht(c, n, x + (trai ? s : -s) * .8, y, s, 0, ...k), long = (c, x, y) => lantern(c, x - 16, y - 4, 40, .8);
   const mua = ['#c8243f', '#c65a0d', '#3f7d2e', '#b42a5c', '#c2331c', '#0f6f96', '#147060', '#5d3da0', '#a34f0c', '#a1430f', '#7d3b22', '#a3202c'];
   /* [id, tên, kiểu, nền, chữ, phụ, nhấn, nhấn 2, phông, thêm] */
@@ -163,6 +165,36 @@
       ['tn3', 'Lá non', 'doip', '#eef4e4', '#2c4322', '#75896a', '#4f8a2f', '#d3e4bd', JO, { hoa: 1, hh: hh('truc', 26) }],
       ['tn4', 'Đất nung', 'tren', '#f3dfd0', '#4d2718', '#95705d', '#b8492a', '#2f5d57', PF, {}],
       ['tn5', 'Mười hai sắc', 'cot', '#ffffff', '#2a2a30', '#777780', '#c8243f', '#ffffff', MO, { mua: 1 }],
+    ],
+    'Lịch xưa': [
+      ['lx1', 'Giấy bổi 1990', 'doi', '#eddfc0', '#2f2416', '#7a6444', '#b3221c', '#2f2416', AL, { fs: OL, ve: giay('do') }],
+      ['lx2', 'Bìa đỏ 1992', 'khoi', '#f6ead0', '#33211a', '#806650', '#b01e22', '#e3b23c', AL, { fs: AL, ve: giay('co') }],
+      ['lx3', 'Ảnh treo phòng khách', 'trien', '#f3e7cb', '#3a2a1a', '#84694a', '#7d1f1a', '#c79a55', OL, { fs: OL, ve: giay('co'), le: 'gach' }],
+      ['lx4', 'Phim nhựa cũ', 'phim', '#eadfc6', '#2a241c', '#766a55', '#a8441f', '#c98a2b', DE, { ve: giay('do') }],
+      ['lx5', 'Báo xuân 1992', 'tapchi', '#efe4c8', '#1f1a14', '#6d604a', '#b3221c', '#1f1a14', BE, { fs: OL, hoa: 1, ve: giay('do') }],
+      ['lx6', 'Album dán tay', 'polaroid', '#d9c39a', '#3a2814', '#7a5f3a', '#8a3a1a', '#efe0ba', PR, { fs: OL, ve: giay('cod') }],
+      ['lx7', 'Áp phích cũ', 'solon', '#f2dfb4', '#24303a', '#7b6a4c', '#c0391f', '#24303a', BE, { fs: AL, hoa: 1, ve: giay('hoe') }],
+      ['lx8', 'Lịch tường xanh', 'cot', '#f1ecd6', '#1d3a36', '#6b7a68', '#1f5b50', '#d9b04a', AL, { fs: OL, tn: '#f7e7b4', ve: giay('mong') }],
+    ],
+    'Cổ điển': [
+      ['cd1', 'Xanh rêu chỉ vàng', 'doi', '#24382e', '#f4ecd6', '#b9bda0', '#d8b465', '#d8b465', PR, { fs: PR, do: '#ff9a80', ve: c => { o4(c, '#d8b465', 520, 24, 1.2, H - 48); c.strokeStyle = '#d8b46566'; c.lineWidth = 1.2; c.strokeRect(520, 24, W - 544, H - 48) } }],
+      ['cd2', 'Rượu vang', 'mo', '#3f1019', '#fbeadb', '#cda292', '#e8bd77', '#e8bd77', YE, { fs: PR }],
+      ['cd3', 'Kem vàng đồng', 'trien', '#fbf6ea', '#3c3021', '#8c7a5c', '#9a7434', '#d9c08a', OL, { fs: OL, le: 'gach', ve: c => { c.strokeStyle = '#c9a862'; c.lineWidth = 1.4; c.strokeRect(16, 16, W - 32, H - 32); c.strokeRect(22, 22, W - 44, H - 44) } }],
+      ['cd4', 'Sứ thanh hoa', 'tren', '#f7f9fb', '#17305c', '#6b7c9b', '#1f4a94', '#a9bfe0', PR, { fs: PR, ve: c => Ve.N.song(c, W, H, 9, '#1f4a9414') }],
+      ['cd5', 'Đen chỉ vàng', 'doip', '#131110', '#f3ead7', '#a89d88', '#d4ab56', '#d4ab56', CG, { le: 'gach', do: '#ff8f7a' }],
+      ['cd6', 'Hồng đất', 'cheo', '#f8ece6', '#4d2a24', '#957066', '#a2503f', '#e2b7a3', YE, { fs: PR }],
+      ['cd7', 'Thư viện gỗ', 'ghep', '#4a2f1d', '#3b2413', '#8b6a4b', '#8a4b1f', '#d3a45c', OL, { fs: OL, the: '#f8eed8', toi: false, do: '#b3221c', dn: '#ffffff', rieng: '#a01840', tn2: '#3b2413', ve: giay('god') }],
+      ['cd8', 'Lụa ngà', 'duoi', '#f6f0e2', '#33302a', '#857c6b', '#6d5a3a', '#cbb88f', CG, { le: 'gach' }],
+    ],
+    'Màu xưa': [
+      ['mx1', 'Cam cháy', 'cheo', '#fbe9cf', '#43210f', '#93684a', '#c9501c', '#2f6f6a', LE, { fs: BA }],
+      ['mx2', 'Xanh cổ vịt', 'khoi', '#f4ecd8', '#123c40', '#66807d', '#17616a', '#e08a3c', DE, { fs: OS }],
+      ['mx3', 'Vàng mù tạt', 'solon', '#f0c75a', '#3a2510', '#7d5c26', '#8a2f16', '#3a2510', BE, { fs: OS, hoa: 1 }],
+      ['mx4', 'Hồng gạch', 'doi', '#f3cfc0', '#4a1f1a', '#96645a', '#a83a2c', '#f5e6d2', CB, { fs: LO }],
+      ['mx5', 'Xanh bạc hà', 'polaroid', '#cfe3d3', '#21443a', '#658578', '#3a7a62', '#f0b95e', LE, { fs: BA }],
+      ['mx6', 'Nâu cà phê', 'doip', '#e9dac6', '#3a2619', '#89705a', '#7a4524', '#d9a566', YE, { fs: LO, ve: giay('kem') }],
+      ['mx7', 'Tím hoài niệm', 'mo', '#ece2ee', '#3d2848', '#83708e', '#74417f', '#e2a24d', CB, { fs: LO }],
+      ['mx8', 'Bảng hiệu phố cũ', 'cot', '#fdf3dc', '#1f2f4a', '#6e7888', '#c0322b', '#f2c14b', CB, { fs: OS, tn: '#fbe3a4' }],
     ],
     'Công việc': [
       ['cv1', 'Sổ việc xanh', 'ghi', '#ffffff', '#12304a', '#6a7f90', '#0072c6', '#ffd400', BV, {}],

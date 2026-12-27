@@ -42,7 +42,7 @@ const Ghep = (() => {
         const h = o.logo ? 42 : 0, lw = h * 3.5, g = h && dong.length ? 16 : 0; let px = [23, 18.5]; const f = i => { c.font = `600 ${px[i]}px "Be Vietnam Pro",sans-serif` }, r = () => Math.max(0, ...dong.map((t, i) => (f(i), c.measureText(t).width))); let d = r(); if (d > w - lw - g) { const q = (w - lw - g) / d; px = px.map(v => v * q); d = r() }
         const X = a === 'center' ? x + (w - lw - g - d) / 2 : x; if (h) Lich.cong.logo(c, X, y - h / 2, h); c.fillStyle = chu; c.textAlign = 'left'; c.textBaseline = 'middle'; dong.forEach((t, i) => { f(i); c.globalAlpha = i ? .8 : 1; c.fillText(t, X + lw + g, dong.length < 2 ? y : y + (i ? 13 : -12)) }); c.globalAlpha = 1;
       };
-      const tua = (x, y, w, px, a) => { let t = o.tua.trim(); if (!t) return 0; if (['Anton', 'Oswald'].includes(M.f1[0])) t = t.toUpperCase(); px *= { Anton: .86, Oswald: .92, Unbounded: .7, Montserrat: .84 }[M.f1[0]] || 1; const f = p => { c.font = `${M.f1[1]} ${p}px "${M.f1[0]}","Charm","Be Vietnam Pro",sans-serif` }; f(px); let m = c.measureText(t).width; if (m > w) { px *= w / m; f(px); m = w } c.fillStyle = nhan; c.textAlign = a; c.textBaseline = 'alphabetic'; c.fillText(t, x, y); return m };
+      const F1 = o.font ? [o.font.n, o.font.w] : M.f1, tua = (x, y, w, px, a) => { let t = o.tua.trim(); if (!t) return 0; if (['Anton', 'Oswald'].includes(F1[0])) t = t.toUpperCase(); px *= { Anton: .86, Oswald: .92, Unbounded: .7, Montserrat: .84, 'Dela Gothic One': .72, Bungee: .72, 'Sigmar One': .74, 'Alfa Slab One': .84, Lemonada: .74 }[F1[0]] || 1; const f = p => { c.font = `${F1[1]} ${p}px "${F1[0]}","Charm","Be Vietnam Pro",sans-serif` }; f(px); let m = c.measureText(t).width; if (m > w) { px *= w / m; f(px); m = w } c.fillStyle = nhan; c.textAlign = a; c.textBaseline = 'alphabetic'; c.fillText(t, x, y); return m };
       const nho = (t, x, y, a) => { c.font = '600 21px "Be Vietnam Pro",sans-serif'; c.letterSpacing = '4px'; c.fillStyle = chu; c.globalAlpha = .82; c.textAlign = a; c.textBaseline = 'alphabetic'; let s = t.toUpperCase(); c.fillText(s, x + (a === 'center' ? 2 : 0), y, W - 120); c.globalAlpha = 1; c.letterSpacing = '0px' }, f2 = o.font || { n: M.f2[0], w: M.f2[1] };
       const ht = (n, x, y, r) => { c.save(); c.translate(x, y); c.scale(r, r); Ve.O[n](c); c.restore() };
       if (!o.chu) chan(50, H - (o.kieu === 'lien' || o.kieu === 'sat' ? 42 : 46), W - 100, 'center');
@@ -99,5 +99,5 @@ const Ghep = (() => {
   }
   /* khổ thật khi xếp chung tờ: A4, A5, A6 thu 3% để còn lề máy in và vừa 1, 2, 4 tấm mỗi tờ */
   const mm = (kho, ngang) => { const [, , , w, h] = Xuat.KHO[kho], q = kho[0] === 'A' ? .967 : 1; return ngang ? [h * q, w * q] : [w * q, h * q] };
-  return { BO, KIEU, co, khuon, ve, mauCua, THE, dau, canThe, veThe, xep, mm };
+  return { BO, KIEU, anh, co, khuon, ve, mauCua, THE, dau, canThe, veThe, xep, mm };
 })();

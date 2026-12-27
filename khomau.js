@@ -6,7 +6,7 @@ const KhoMau = (() => {
   function dan(goc, ve) {
     thoi(goc); const o = { tat: false, q: [], ban: false }; io.set(goc, o);
     const chay = async () => { if (o.ban) return; o.ban = true; while (o.q.length && !o.tat) { const b = o.q.shift(); if (b.isConnected) try { await ve(b.firstChild, b._m); b.firstChild.dataset.xong = 1 } catch (e) { console.error(e) } await new Promise(r => setTimeout(r)) } o.ban = false };
-    o.i = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { o.i.unobserve(e.target); o.q.push(e.target) } chay() }, { root: goc, rootMargin: '160px' }); for (const b of goc.children) o.i.observe(b);
+    o.i = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { o.i.unobserve(e.target); o.q.push(e.target) } chay() }, { root: goc, rootMargin: '120px' }); for (const b of goc.children) if (b._m) o.i.observe(b);
   }
   const the = (m, [w, h], bat, chon) => { const b = nut('', chon), c = document.createElement('canvas'); c.width = w; c.height = h; b._m = m; b._v = m.id; b.setAttribute('aria-pressed', bat); b.append(c, m.ten); return b };
   /* k: {ten, nhom: [[mã, tên]], mau, co: mẫu => [rộng, cao], ve, chon: mã mẫu, dat(mẫu), nhomNay} */

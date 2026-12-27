@@ -36,13 +36,19 @@ const Xuat = (() => {
     return new Blob(p, { type: 'application/pdf' });
   }
   /* dựng ảnh W x H theo từng dải rồi nén ở luồng riêng. ve(cv): hàm vẽ cả bức lên một canvas */
-  async function dung(W, H, dpi, ve, dung_ = () => false) {
+  async function dung(W, H, dpi, ve, dung_ = () => false, lan = 1) { // lan: số bức đang dựng cùng lúc, dải nhỏ lại để bộ nhớ không tăng
     const w = new Worker('nen.js'), hoi = (m, t) => new Promise((ok, k) => { w.onmessage = e => e.data.loi ? k(Error(e.data.loi)) : ok(e.data); w.onerror = () => k(Error('nen')); w.postMessage(m, t || []) });
     try {
-      w.postMessage({ mo: 1, w: W, h: H, q: 95, dpi }); const D = Math.max(8, Math.floor(7.5e6 / W / 8) * 8); let cho = null;
+      w.postMessage({ mo: 1, w: W, h: H, q: 95, dpi }); const D = Math.max(8, Math.floor(7.5e6 / lan / W / 8) * 8); let cho = null;
       for (let y = 0; y < H; y += D) { const h = Math.min(D, H - y), m = Ve.manh(W, H, y, h); ve(m); const p = m.getContext().getImageData(0, 0, W, h).data.buffer; m.cv.width = m.cv.height = 0; await cho; if (dung_()) return null; cho = hoi({ p, h }, [p]); await new Promise(r => setTimeout(r)) }
       await cho; return { b: (await hoi({ xong: 1 })).b, w: W, h: H };
     } finally { w.terminate() }
+  }
+  /* dựng n bức theo lam(i, lan). Máy từ 4 nhân dựng hai bức cùng lúc, lỡ thiếu bộ nhớ thì làm nốt từng bức một */
+  async function nhieu(n, lam, thoi = () => false) {
+    const r = Array(n).fill(null); let i = 0, hong = n < 2 || (navigator.hardwareConcurrency || 2) < 4;
+    const lan = async () => { while (i < n && !hong && !thoi()) { const j = i++; try { r[j] = await lam(j, 2) } catch { hong = true } } }; await Promise.all([lan(), lan()]);
+    for (let j = 0; j < n && !thoi(); j++) r[j] ||= await lam(j, 1); return thoi() ? null : r;
   }
   /* mỗi tờ đã xếp thành một ảnh JPEG, giống hệt tờ in ra. Máy yếu thì tự hạ xuống 4K */
   async function anhTo({ giay, trang, vien }, thoi = () => false) {
@@ -84,5 +90,5 @@ const Xuat = (() => {
     await Promise.all([...o.querySelectorAll('img')].map(i => i.decode())); print(); setTimeout(() => u.forEach(v => URL.revokeObjectURL(v)), 12e4);
   }
   function oAnh(q, src, g) { const im = new Image(), w = q.xoay ? q.h : q.w, h = q.xoay ? q.w : q.h; im.alt = ''; im.src = src; Object.assign(im.style, { left: (q.l + q.w / 2) / g[0] * 100 + '%', top: (q.t + q.h / 2) / g[1] * 100 + '%', width: w / g[0] * 100 + '%', height: h / g[1] * 100 + '%', transform: `translate(-50%,-50%)${q.xoay ? ' rotate(-90deg)' : ''}` }); return im }
-  return { KHO, co, roi, xepA4, chong, pdf, dung, anhTo, toAir, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
+  return { KHO, co, roi, xepA4, chong, pdf, dung, nhieu, anhTo, toAir, K8, iOS, chiaDuoc, chia, tai, inTrang, oAnh };
 })();

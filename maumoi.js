@@ -153,6 +153,12 @@
       });
     }
   });
-  Ve.CHUDE = LOAI;
+  Ve.boMoi = bo; /* chủ đề chỉ dùng cho khung ghép nhiều ảnh, mẫu ảnh đơn cùng tên nằm ở mauxua.js */
+  Ve.CHUDE = [...LOAI, ...[
+    ['tetxua', 'Tết xưa', [[['Alfa Slab One', 400], ['Charm', 700], DA], [['Bevan', 400], LO, DA]], ['Tết Xưa', 'Cung Chúc Tân Xuân', 'Vạn Sự Như Ý', 'Xuân Sum Vầy', 'Phúc Lộc Thọ'], ['Hương vị Tết ngày xưa', 'Mùa xuân 1990', 'Tết của ông bà mình'], ['chung', 'dao', 'li', 'hoa', 'xu'], [['#f6ead0', '#3a1c12', '#b01e22', '#eed6a0', '#7c1a14'], ['#fbe6c4', '#4a1a10', '#c4382c', '#f2c04a', '#5a1010'], ['#eef0dc', '#22382a', '#2f6b3c', '#d8dfae', '#1d4028'], ['#f7dfd4', '#4a1c22', '#b3344a', '#f0b9ae', '#6a1626'], ['#ede1c5', '#2f2416', '#7a4a1a', '#d9c08a', '#33211a']]],
+    ['coxua', 'Cổ xưa', [[['Old Standard TT', 700], ['Old Standard TT', 700], GV], [['Prata', 400], CG, GV]], ['Ngày Xưa', 'Ký Ức', 'Năm Tháng', 'Nếp Nhà', 'Một Thời'], ['Ảnh cũ nhà mình', 'Giữ lại một thời', 'Chuyện ngày xưa'], ['la', 'hoad', 'mau', 'khoa'], [['#efe4c8', '#2f2416', '#7a5a2c', '#d9c49a', '#3a2814'], ['#e9dcc4', '#33261c', '#6b4a34', '#cdb794', '#2f2018'], ['#ecebe4', '#26282a', '#55585a', '#cfd0cc', '#1e2022'], ['#e6ddc2', '#2c3022', '#5c6236', '#c6c596', '#2c301c'], ['#f1e2d4', '#40231c', '#8a4634', '#dcb9a2', '#4a2018']]],
+    ['codien', 'Cổ điển', [[['Playfair Display', 800], ['Prata', 400], GV], [['Yeseva One', 400], CG, GV]], ['Thanh Lịch', 'Vẻ Đẹp Vĩnh Cửu', 'Dịu Dàng', 'Kỷ Niệm', 'Duyên Dáng'], ['Đẹp theo năm tháng', 'Một nét duyên xưa', 'Giữ mãi khoảnh khắc này'], ['hoad', 'hong', 'nhan', 'la'], [['#fbf6ea', '#3c3021', '#9a7434', '#ecdcb4', '#24382e'], ['#f8f3ee', '#3f1019', '#7d2436', '#e9ccc6', '#3f1019'], ['#f7f9fb', '#17305c', '#1f4a94', '#cddaf0', '#122a56'], ['#f6f3ea', '#22332a', '#3c5f4a', '#cfdcc8', '#1c3428'], ['#faf6f0', '#171412', '#8a6a2c', '#e6d8b8', '#151210']]],
+    ['mauxua', 'Màu ảnh xưa', [[['Lemonada', 700], BA, PH], [['Dela Gothic One', 400], BV, PH]], ['Thanh Xuân', 'Mùa Hè Ấy', 'Ngày Nắng', 'Tuổi Trẻ', 'Những Năm 90'], ['Màu nắng cũ', 'Phim nhựa ngày hè', 'Một thời để nhớ'], ['mayanh', 'sao5', 'tim', 'fw'], [['#fbe9cf', '#43210f', '#c9501c', '#f4c48a', '#7a2c10'], ['#eef0de', '#123c40', '#17616a', '#bcd8cc', '#0f4048'], ['#fbeecb', '#3a2510', '#8a5a10', '#f0c75a', '#5a3608'], ['#f8e2d8', '#4a1f1a', '#a83a2c', '#f0b8a4', '#6a2018'], ['#f0e8f2', '#3d2848', '#74417f', '#dcc4e4', '#40204a']]],
+  ]];
   Ve.LOAI = LOAI.filter(l => !['do', 'tet', 'valentine', 'ongba'].includes(l[0])).map(l => [l[0], l[1]]);
 }

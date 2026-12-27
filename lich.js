@@ -4,14 +4,15 @@ const Lich = (() => {
   const { TAU, at, dot, box, lin, rng, flower, branch, lantern, goat, coin, lixi } = Ve.cong, SIN = Math.sin, PI = Math.PI;
   /* ---- dương sang âm ---- */
   const jd = (d, m, y) => { const a = (14 - m) / 12 | 0, Y = y + 4800 - a, M = m + 12 * a - 3; return d + ((153 * M + 2) / 5 | 0) + 365 * Y + (Y / 4 | 0) - (Y / 100 | 0) + (Y / 400 | 0) - 32045 };
-  const soc = k => { // ngày bắt đầu tháng âm thứ k
+  const nhoSo = f => { const m = new Map(); return k => { let v = m.get(k); if (v === undefined) m.set(k, v = f(k)); return v } }; // phép tính thiên văn chỉ làm một lần cho mỗi tháng
+  const soc = nhoSo(k => { // ngày bắt đầu tháng âm thứ k
     const T = k / 1236.85, T2 = T * T, T3 = T2 * T, r = PI / 180; let j = 2415020.75933 + 29.53058868 * k + .0001178 * T2 - .000000155 * T3 + .00033 * SIN((166.56 + 132.87 * T - .009173 * T2) * r);
     const M = (359.2242 + 29.10535608 * k - .0000333 * T2 - .00000347 * T3) * r, N = (306.0253 + 385.81691806 * k + .0107306 * T2 + .00001236 * T3) * r, F = (21.2964 + 390.67050646 * k - .0016528 * T2 - .00000239 * T3) * r;
     const c = (.1734 - .000393 * T) * SIN(M) + .0021 * SIN(2 * M) - .4068 * SIN(N) + .0161 * SIN(2 * N) - .0004 * SIN(3 * N) + .0104 * SIN(2 * F) - .0051 * SIN(M + N) - .0074 * SIN(M - N) + .0004 * SIN(2 * F + M) - .0004 * SIN(2 * F - M) - .0006 * SIN(2 * F + N) + .001 * SIN(2 * F - N) + .0005 * SIN(2 * N + M);
     j += c - (T < -11 ? .001 + .000839 * T + .0002261 * T2 - .00000845 * T3 - .000000081 * T * T3 : -.000278 + .000265 * T + .000262 * T2); return Math.floor(j + .5 + 7 / 24);
-  };
-  const troi = n => { const T = (n - .5 - 7 / 24 - 2451545) / 36525, r = PI / 180, M = (357.5291 + 35999.0503 * T - .0001559 * T * T) * r; let L = (280.46645 + 36000.76983 * T + .0003032 * T * T + (1.9146 - .004817 * T) * SIN(M) + (.019993 - .000101 * T) * SIN(2 * M) + .00029 * SIN(3 * M)) * r; L -= TAU * Math.floor(L / TAU); return Math.floor(L / PI * 6) };
-  const mot11 = y => { const k = Math.floor((jd(31, 12, y) - 2415021) / 29.530588853), n = soc(k); return troi(n) >= 9 ? soc(k - 1) : n };
+  });
+  const troi = nhoSo(n => { const T = (n - .5 - 7 / 24 - 2451545) / 36525, r = PI / 180, M = (357.5291 + 35999.0503 * T - .0001559 * T * T) * r; let L = (280.46645 + 36000.76983 * T + .0003032 * T * T + (1.9146 - .004817 * T) * SIN(M) + (.019993 - .000101 * T) * SIN(2 * M) + .00029 * SIN(3 * M)) * r; L -= TAU * Math.floor(L / TAU); return Math.floor(L / PI * 6) });
+  const mot11 = nhoSo(y => { const k = Math.floor((jd(31, 12, y) - 2415021) / 29.530588853), n = soc(k); return troi(n) >= 9 ? soc(k - 1) : n });
   function am(d, m, y) { // [ngày, tháng, năm, nhuận]
     const n = jd(d, m, y), k = Math.floor((n - 2415021.076998695) / 29.530588853); let dau = soc(k + 1); if (dau > n) dau = soc(k);
     let a = mot11(y), b = a, Y; if (a >= dau) { Y = y; a = mot11(y - 1) } else { Y = y + 1; b = mot11(y + 1) }
@@ -26,11 +27,15 @@ const Lich = (() => {
   const LE_A = { '1/1': ['Mùng 1 Tết', 1], '2/1': ['Mùng 2 Tết', 1], '3/1': ['Mùng 3 Tết', 1], '10/1': ['Vía Thần Tài'], '15/1': ['Rằm tháng Giêng'], '3/3': ['Tết Hàn thực'], '10/3': ['Giỗ Tổ Hùng Vương', 1], '15/4': ['Lễ Phật Đản'], '5/5': ['Tết Đoan Ngọ'], '15/7': ['Vu Lan'], '15/8': ['Tết Trung thu'], '23/12': ['Ông Công, Ông Táo'] };
   const soNgay = (m, y) => new Date(y, m, 0).getDate();
   /* rieng: [{d, m, t}] ngày của khách. Trả về từng ngày trong tháng */
+  const nhoThang = new Map(); // tờ lịch vẽ lại nhiều lần, ngày âm và ngày lễ của tháng thì không đổi
   function thang(m, y, rieng = []) {
+    const k = m + '/' + y; if (!nhoThang.has(k)) nhoThang.set(k, tinhThang(m, y)); return nhoThang.get(k).map(o => ({ ...o, rieng: rieng.filter(r => r.d === o.d && r.m === m).map(r => r.t) }));
+  }
+  function tinhThang(m, y) {
     return Array.from({ length: soNgay(m, y) }, (_, i) => {
       const d = i + 1, a = am(d, m, y), le = [], x = LE_D[`${d}/${m}`], z = !a[3] && LE_A[`${a[0]}/${a[1]}`]; let nghi = !!(x?.[1] || z?.[1]);
       const s = new Date(y, m - 1, d + 1), b = am(s.getDate(), s.getMonth() + 1, s.getFullYear()); if (b[0] === 1 && b[1] === 1) { le.push('Giao thừa'); nghi = true }
-      if (z) le.push(z[0]); if (x) le.push(x[0]); return { d, am: a, thu: (new Date(y, m - 1, d).getDay() + 6) % 7, le, nghi, rieng: rieng.filter(r => r.d === d && r.m === m).map(r => r.t) };
+      if (z) le.push(z[0]); if (x) le.push(x[0]); return { d, am: a, thu: (new Date(y, m - 1, d).getDay() + 6) % 7, le, nghi };
     });
   }
   const docRieng = s => s.split('\n').map(l => l.match(/^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:[\/\-.]\d{2,4})?\s*[:\-,]?\s*(.*)$/)).filter(r => r && +r[2] >= 1 && +r[2] <= 12 && +r[1] >= 1 && +r[1] <= soNgay(+r[2], 2028)).map(r => ({ d: +r[1], m: +r[2], t: r[3].trim().slice(0, 40) || 'Ngày của tôi' }));
@@ -148,5 +153,5 @@ const Lich = (() => {
       khoi(c, lon, 36, y0 + ch * 4 + 6, W - 72, 46, 11, 7.5, 1.26, 1);
     }
   }
-  return { am, thang, canChi, docRieng, MAU, BO, co, ve, loi, cong: { chu, khoi, loi, anh, logo, ten, ht, PHU, TEN_AM, cham } };
+  return { jd, am, thang, canChi, LE_D, LE_A, docRieng, MAU, BO, co, ve, loi, cong: { chu, khoi, loi, anh, logo, ten, ht, PHU, TEN_AM, cham } };
 })();

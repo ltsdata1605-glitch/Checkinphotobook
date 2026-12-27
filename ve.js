@@ -126,6 +126,15 @@ const Ve = (() => {
   function thuPhap(c, t, x, y, px, w, mau) { // vẽ được cả khi hệ tọa độ đang phóng
     c.save(); c.translate(x, y); c.scale(px / 100, px / 100); const f = phong(OD); t = tx(f, t); setFont(c, f, 100); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const m = c.measureText(t), cao = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(1.15, w * 100 / px / m.width, 105 / cao); c.scale(k, k); c.fillStyle = mau; c.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); c.restore();
   }
+  /* ---- nhớ sẵn: lớp tĩnh của bức xem trước (nền, viền, cành hoa) và cỡ chữ đã tính. Kéo ảnh hay gõ chữ không phải vẽ lại từ đầu ---- */
+  const lopTinh = new Map(), nhoChu = new Map(); let khungTrong = null;
+  const boLop = () => { for (const v of lopTinh.values()) v.width = v.height = 0; lopTinh.clear() }, xoaNho = () => { boLop(); nhoChu.clear() };
+  document.fonts?.addEventListener?.('loadingdone', xoaNho); // phông vừa tải xong thì chữ đã vẽ không còn đúng
+  const duocNho = cv => cv.y0 === undefined && cv.width * cv.height > 3e5 && cv.width * cv.height < 2.3e6; // hình nhỏ và bản in không giữ lại
+  function tinh(k, w, h, ve) {
+    let v = lopTinh.get(k); if (v) { lopTinh.delete(k); lopTinh.set(k, v); return v } while (lopTinh.size > 3) { const [q, o] = lopTinh.entries().next().value; o.width = o.height = 0; lopTinh.delete(q) }
+    v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); ve(v.getContext('2d')); lopTinh.set(k, v); return v;
+  }
   const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", ${f.n.startsWith('TP ') ? '"Charm", ' : ''}"Be Vietnam Pro", sans-serif` };
   function wrap(c, text, w) {
     const out = [];
@@ -140,12 +149,13 @@ const Ve = (() => {
     const tp = f.n.startsWith('TP '), lh = tp ? f.n === 'TP Thien An' ? 1.36 : 1.2 : 1.28; if (tp) b = { ...b, h: b.h * .92 }; // chừa khoảng cách với tên cửa hàng
     // thư pháp có nét bay cao thấp khác nhau: đo nét mực thật để vừa khung và canh giữa
     const muc = () => { let a = 1e9, z = -1e9; c.textBaseline = 'middle'; lines.forEach((l, i) => { const m = c.measureText(l), y = (i - (lines.length - 1) / 2) * px * lh; a = Math.min(a, y - m.actualBoundingBoxAscent); z = Math.max(z, y + m.actualBoundingBoxDescent) }); return [a, z] };
-    let px = b.max * (tp ? 1.35 : 1), lines, dy = 0;
+    let px = b.max * (tp ? 1.35 : 1), lines, dy = 0; const khoa = [f.n, f.w, text, b.w, b.h, b.max, o.tren ? 1 : 0].join('|'), cu = nhoChu.get(khoa); if (cu) { [px, lines, dy] = cu; setFont(c, f, px) } else {
     for (; px > b.max * .25; px *= .95) { setFont(c, f, px); lines = wrap(c, text, b.w); if ((tp ? (([a, z]) => z - a <= b.h * 1.04)(muc()) : lines.length * px * lh <= b.h) && lines.every(l => c.measureText(l).width <= b.w)) break }
     // cân độ dài các dòng
     if (lines.length > 1 && !text.includes('\n')) { let lo = b.w * .4, hi = b.w; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, t = wrap(c, text, m); if (t.length <= lines.length && t.every(l => c.measureText(l).width <= m)) hi = m; else lo = m } lines = wrap(c, text, hi) }
     if (tp) { const [a, z] = muc(); dy = -(a + z) / 2 }
-    const a = o.a || 'center'; if (o.tren) dy = -b.h / 2 + (tp ? -muc()[0] : lines.length * px * lh / 2);
+    if (o.tren) dy = -b.h / 2 + (tp ? -muc()[0] : lines.length * px * lh / 2); if (nhoChu.size > 500) nhoChu.clear(); nhoChu.set(khoa, [px, lines, dy]) }
+    const a = o.a || 'center';
     c.save(); c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = color;
     if (o.shadow) { c.shadowColor = o.shadow; c.shadowBlur = px * .25; c.shadowOffsetY = px * .04 }
     lines.forEach((l, i) => c.fillText(l, a === 'left' ? b.x : a === 'right' ? b.x + b.w : b.x + b.w / 2, b.y + b.h / 2 + dy + (i - (lines.length - 1) / 2) * px * lh)); c.restore();
@@ -252,12 +262,12 @@ const Ve = (() => {
     at(c, x + w / 2, y + h / 2, -.06, () => { c.translate(-w / 2, -h / 2); c.fillStyle = c.strokeStyle = ink; c.shadowColor = g.mau === 'do' ? '#ffffffee' : '#3a0008cc'; c.shadowBlur = 1.3 * u; c.shadowOffsetY = .2 * u; paint(); if (g.mau === 'do') paint() });
   }
 
-  /* viền đỏ cành đào mai bọc ngoài cả khung */
+  let dauLogo = null;
   function logo(c, W, H, u, s) { // nhãn logo cửa hàng, đặt ở dải viền nên không che mặt
     const h = 5.8 * u * (s.logoCo || 1), w = h * 3.5, x = s.logoO === 'a' ? 2.6 * u : W - 2.6 * u - w, y = s.logoO === 'a' || !s.vien ? 2.6 * u : H - 2.6 * u - h, k = h / 150;
     c.save(); c.shadowColor = '#0005'; c.shadowBlur = u; c.fillStyle = '#fff'; box(c, x, y, w, h, h * .24); c.fill(); c.shadowColor = 'transparent';
     c.fillStyle = LOGO.nen; box(c, x + .3 * u, y + .3 * u, w - .6 * u, h - .6 * u, h * .2); c.fill();
-    c.translate(x + w / 2, y + h / 2); c.scale(k * .7, k * .7); c.translate(-386, -116); c.fillStyle = '#fff200'; c.fill(new Path2D(LOGO.vang), 'evenodd'); c.fillStyle = '#000'; c.fill(new Path2D(LOGO.den)); c.restore();
+    c.translate(x + w / 2, y + h / 2); c.scale(k * .7, k * .7); c.translate(-386, -116); c.fillStyle = '#fff200'; dauLogo ||= [new Path2D(LOGO.vang), new Path2D(LOGO.den)]; c.fill(dauLogo[0], 'evenodd'); c.fillStyle = '#000'; c.fill(dauLogo[1]); c.restore();
   }
   /* một dải ngang của bức vẽ W x H: mã vẽ vẫn dùng tọa độ của cả bức, chỉ phần trong dải được ghi ra */
   function manh(W, H, y0, h0) {
@@ -275,22 +285,28 @@ const Ve = (() => {
     const m = KHUNG.find(x => x.id === s.khung); if (m?.moi) return veMoi(cv, s, m);
     const r = veKhungNgoai(cv, s); if (s.logo) logo(cv.getContext('2d'), cv.width, cv.height, Math.min(cv.width, cv.height) / 100, s); return r;
   }
+  const HOA_GOC = [[1, -6, 7, 5.4, 'dao', .2], [1, -14.5, 5, 3.8, 'dao', .9], [1, -5, 16, 3.6, 'dao', .5], [1, -21, 4.4, 2.4, 'dao', .1], [0, 6, -7, 5.4, 'mai', .3], [0, 14.5, -5, 3.8, 'mai', .7], [0, 5, -16, 3.6, 'mai', 0], [0, 21, -4.4, 2.4, 'mai', .5]];
   function veKhungNgoai(cv, s) {
     if (!s.vien) return veTrong(cv, s);
-    const W = cv.width, H = cv.height, u = Math.min(W, H) / 100, m = Math.round(7.5 * u), w = Math.round(W - 2 * m), h = Math.round(H - 2 * m), t0 = cv.y0 === undefined ? 0 : Math.max(0, Math.floor(cv.y0 - m - 9 * u)), t1 = cv.y0 === undefined ? h : Math.min(h, Math.ceil(cv.y0 + cv.h0 - m + 9 * u)), o = manh(w, h, t0, Math.max(1, t1 - t0));
-    const slack = veTrong(o, s), c = cv.getContext('2d'); slack.m = m; c.setTransform(1, 0, 0, 1, 0, 0); fill(c, W, H, lin(c, 0, 0, 0, H, '#c8171c', '#b01118'));
-    branch(c, W + u, -u, 2.35, 62 * u, 'dao', 21); branch(c, -u, H - 3 * u, -.75, 56 * u, 'mai', 12);
-    c.save(); c.shadowColor = '#4a0005aa'; c.shadowBlur = 3 * u; c.shadowOffsetY = u; if (t1 > t0) c.drawImage(o.cv, m, m + t0); c.restore(); o.cv.width = o.cv.height = 0;
-    for (const [x, y, r, k, a] of [[W - 6 * u, 7 * u, 5.4, 'dao', .2], [W - 14.5 * u, 5 * u, 3.8, 'dao', .9], [W - 5 * u, 16 * u, 3.6, 'dao', .5], [W - 21 * u, 4.4 * u, 2.4, 'dao', .1], [6 * u, H - 7 * u, 5.4, 'mai', .3], [14.5 * u, H - 5 * u, 3.8, 'mai', .7], [5 * u, H - 16 * u, 3.6, 'mai', 0], [21 * u, H - 4.4 * u, 2.4, 'mai', .5]]) flower(c, x, y, r * u, k, a);
-    return slack;
+    const W = cv.width, H = cv.height, u = Math.min(W, H) / 100, m = Math.round(7.5 * u), w = Math.round(W - 2 * m), h = Math.round(H - 2 * m), nho = duocNho(cv), c = cv.getContext('2d');
+    const nen = c => { fill(c, W, H, lin(c, 0, 0, 0, H, '#c8171c', '#b01118')); branch(c, W + u, -u, 2.35, 62 * u, 'dao', 21); branch(c, -u, H - 3 * u, -.75, 56 * u, 'mai', 12) }, bong = c => { c.shadowColor = '#4a0005aa'; c.shadowBlur = 3 * u; c.shadowOffsetY = u };
+    const hoa = (c, phai, x0 = 0, y0 = 0) => { for (const [p, x, y, r, k, a] of HOA_GOC) if (phai === undefined || phai === p) flower(c, (p ? W : 0) + x * u - x0, (y < 0 ? H : 0) + y * u - y0, r * u, k, a) };
+    if (nho) { // xem trước: viền, bóng và hoa góc chỉ vẽ một lần
+      khungTrong ||= document.createElement('canvas'); if (khungTrong.width !== w || khungTrong.height !== h) { khungTrong.width = w; khungTrong.height = h }
+      const o = { width: w, height: h, nho: 1, getContext: () => khungTrong.getContext('2d') }, slack = veTrong(o, s), k = `${W}x${H}`, g = 25 * u, d = 21 * u; slack.m = m; c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(tinh('vien' + k, W, H, q => { nen(q); q.save(); bong(q); q.fillStyle = '#b01118'; q.fillRect(m, m, w, h); q.restore() }), 0, 0); c.drawImage(khungTrong, m, m);
+      c.drawImage(tinh('hoa' + k, 2 * g, d, q => { q.save(); q.beginPath(); q.rect(0, 0, g, d); q.clip(); hoa(q, 0, 0, H - d); q.restore(); q.beginPath(); q.rect(g, 0, g, d); q.clip(); hoa(q, 1, W - 2 * g, 0) }), 0, 0, g, d, 0, H - d, g, d); c.drawImage(lopTinh.get('hoa' + k), g, 0, g, d, W - g, 0, g, d); return slack;
+    }
+    const t0 = cv.y0 === undefined ? 0 : Math.max(0, Math.floor(cv.y0 - m - 9 * u)), t1 = cv.y0 === undefined ? h : Math.min(h, Math.ceil(cv.y0 + cv.h0 - m + 9 * u)), o = manh(w, h, t0, Math.max(1, t1 - t0));
+    const slack = veTrong(o, s); slack.m = m; c.setTransform(1, 0, 0, 1, 0, 0); nen(c);
+    c.save(); bong(c); if (t1 > t0) c.drawImage(o.cv, m, m + t0); c.restore(); o.cv.width = o.cv.height = 0; hoa(c); return slack;
   }
   function veTrong(cv, s) {
     const W = cv.width, H = cv.height, c = cv.getContext('2d'), u = Math.min(W, H) / 100, k = KHUNG.find(x => x.id === s.khung) || KHUNG[0], L = k.lay(W, H, u);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
-    c.save(); k.bg(c, W, H, u); c.restore();
-    const slack = photo(c, s, L.p);
-    c.save(); k.over(c, W, H, u, L); c.restore();
-    effect(c, W, H, u, L, s.fx === 'theo' ? k.fx : s.fx, s.fxN, s.seed);
+    const nho = cv.nho || duocNho(cv), fx = s.fx === 'theo' ? k.fx : s.fx, khoa = `${k.id}|${W}x${H}`, tren = c => { c.save(); k.over(c, W, H, u, L); c.restore(); effect(c, W, H, u, L, fx, s.fxN, s.seed) }; let slack;
+    if (nho) { c.drawImage(tinh('nen' + khoa, W, H, q => { q.save(); k.bg(q, W, H, u); q.restore() }), 0, 0); slack = photo(c, s, L.p); c.drawImage(tinh(`tren${khoa}|${fx}|${s.fxN}|${s.seed}`, W, H, tren), 0, 0) }
+    else { c.save(); k.bg(c, W, H, u); c.restore(); slack = photo(c, s, L.p); tren(c) }
     if (s.logo && (s.logoO === 'a' || !s.vien)) { const n = s.vien ? u / .85 : u, l = s.vien ? 7.5 : 0, k = s.logoCo || 1; L.lg = { trai: s.logoO === 'a', x: (3.4 + 20.3 * k - l) * n, y: (4.6 + 5.8 * k - l) * n } }
     sign(c, s, L, W, H, u);
     const cuoi = s.cuoi.trim(), hai = cuoi.includes('\n');
@@ -301,21 +317,24 @@ const Ve = (() => {
   }
 
   /* ---- màu ảnh ---- */
+  /* màu xưa: [phần trộn về xám, đường cong đỏ, xanh lá, xanh dương]. Mỗi đường cong là giá trị tại 0, 64, 128, 192, 255 */
+  const PHA = {
+    phim: [0, [14, 75, 136, 196, 256], [10, 70, 129, 189, 247], [22, 77, 132, 187, 241]], dentrang: [1, [-9, 62, 132, 202, 272], [-9, 62, 132, 202, 272], [-9, 62, 132, 202, 272]],
+    nau: [1, [38, 106, 168, 219, 252], [22, 78, 139, 198, 240], [12, 50, 103, 162, 214]], studio: [1, [12, 58, 134, 206, 250], [11, 55, 130, 202, 246], [10, 51, 124, 195, 238]],
+    phai: [.3, [58, 112, 164, 211, 246], [40, 92, 148, 200, 236], [46, 88, 132, 176, 208]], tay: [.5, [34, 98, 166, 222, 254], [26, 84, 146, 204, 243], [24, 76, 130, 186, 226]],
+    kodak: [.06, [16, 78, 148, 214, 255], [14, 68, 134, 198, 246], [26, 66, 116, 172, 220]], chieu: [.12, [30, 92, 162, 220, 255], [16, 66, 128, 188, 236], [20, 54, 98, 148, 196]],
+  };
+  const TONE = [['sang', 'Trắng sáng'], ['hong', 'Hồng xuân'], ['goc', 'Màu gốc'], ['kodak', 'Phim 1990'], ['phai', 'Ảnh phai màu'], ['nau', 'Nâu xưa'], ['tay', 'Tô màu tay'], ['chieu', 'Nắng chiều'], ['studio', 'Đen trắng hiệu ảnh'], ['phim', 'Phim cũ'], ['dentrang', 'Đen trắng']];
   function tone(src, id, light) {
     const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const c = cv.getContext('2d', { willReadFrequently: src.width * src.height > 4e6 }); c.drawImage(src, 0, 0);
-    if (id === 'goc' && !light) return cv;
-    const g = Math.pow(2, -light / 45) * ({ sang: .8, hong: .86, phim: .95 }[id] || 1);
-    const lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = 255 * Math.pow(i / 255, g);
-    for (let y = 0; y < cv.height; y += 512) { const im = c.getImageData(0, y, cv.width, Math.min(512, cv.height - y)), d = im.data; // từng dải để đỡ tốn bộ nhớ
-    for (let i = 0; i < d.length; i += 4) {
-      let r = lut[d[i]], G = lut[d[i + 1]], b = lut[d[i + 2]];
-      if (id === 'sang') { const m = Math.min(r, G); if (b < m) b += (m - b) * .18; b *= 1.02 }
-      else if (id === 'hong') { r = r * 1.02 + 5; b = b * 1.03 + 6; const m = Math.min(r, G); if (b < m) b += (m - b) * .15 }
-      else if (id === 'phim') { r = 14 + r * .95; G = 10 + G * .93; b = 22 + b * .86 }
-      else if (id === 'dentrang') r = G = b = (.3 * r + .59 * G + .11 * b - 128) * 1.1 + 132;
-      d[i] = r; d[i + 1] = G; d[i + 2] = b;
-    }
-    c.putImageData(im, 0, y) } return cv;
+    if (id === 'goc' && !light) return cv; const g = Math.pow(2, -light / 45) * ({ sang: .8, hong: .86, phim: .95, tay: .9 }[id] || 1), lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = 255 * Math.pow(i / 255, g);
+    const P = PHA[id], cong = p => { const t = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) { const x = i / 64, j = Math.min(3, x | 0); t[i] = p[j] + (p[j + 1] - p[j]) * (x - j) } return t }, [A, B, C] = P ? P.slice(1).map(cong) : [], a = P ? Math.round(P[0] * 256) : 0, z = 256 - a;
+    for (let y = 0; y < cv.height; y += 512) { const im = c.getImageData(0, y, cv.width, Math.min(512, cv.height - y)), d = im.data, n = d.length; // từng dải để đỡ tốn bộ nhớ
+      if (P) for (let i = 0; i < n; i += 4) { const r = lut[d[i]], G = lut[d[i + 1]], b = lut[d[i + 2]], l = r * 77 + G * 150 + b * 29 >> 8; d[i] = A[r * z + l * a >> 8]; d[i + 1] = B[G * z + l * a >> 8]; d[i + 2] = C[b * z + l * a >> 8] }
+      else if (id === 'sang') for (let i = 0; i < n; i += 4) { const r = d[i] = lut[d[i]], G = d[i + 1] = lut[d[i + 1]], m = r < G ? r : G; let b = lut[d[i + 2]]; if (b < m) b += (m - b) * .18; d[i + 2] = b * 1.02 }
+      else if (id === 'hong') for (let i = 0; i < n; i += 4) { const r = lut[d[i]] * 1.02 + 5, G = lut[d[i + 1]], m = r < G ? r : G; let b = lut[d[i + 2]] * 1.03 + 6; if (b < m) b += (m - b) * .15; d[i] = r; d[i + 1] = G; d[i + 2] = b }
+      else for (let i = 0; i < n; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]] }
+      c.putImageData(im, 0, y) } return cv;
   }
   /* làm rõ nét chi tiết thật của ảnh (tóc, mắt, vải), chừa vùng phẳng để không nổi hạt */
   function net(cv, muc) {
@@ -356,6 +375,6 @@ const Ve = (() => {
     at(c, 770, 1290, .16, () => { c.fillStyle = '#20252e'; box(c, -62, -125, 124, 250, 24); c.fill(); c.fillStyle = lin(c, 0, -110, 0, 110, '#7fd8f2', '#ffd0dc'); box(c, -52, -114, 104, 228, 16); c.fill(); flower(c, 0, 0, 34, 'dao', .2) }); dot(c, 715, 1360, 38, '#ffe0c8');
     return cv;
   }
-  const V = { KHUNG, FX, draw, chuVua: fitText, manh, net, tone, mau, branch, rng, tx, phong, od: false, cong: { TAU, at, dot, box, lin, rng, flower, petal, branch, lantern, firework, coin, lixi, waves, goat, thuPhap } };
+  const V = { KHUNG, FX, TONE, xoaNho, draw, chuVua: fitText, manh, net, tone, mau, branch, rng, tx, phong, od: false, cong: { TAU, at, dot, box, lin, rng, flower, petal, branch, lantern, firework, coin, lixi, waves, goat, thuPhap } };
   return V;
 })();

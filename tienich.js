@@ -26,16 +26,18 @@
   const tenNgay = () => new Date().toLocaleDateString('sv').replace(/-/g, '');
   const tepAnh = (x, t) => new File([x.b], t, { type: 'image/jpeg' });
   const tepPdf = async (t, ten) => new File([await Xuat.pdf(t)], ten, { type: 'application/pdf' });
+  Object.assign(App, { hinhCua, donHinh, dayAnh, keoTha, canKhung, tepAnh, tepPdf });
 
   /* ================= ghép nhiều ảnh ================= */
   const cauGhep = (chude, tranh) => { const l = App.co(chude)[1].filter(t => t.length <= 70 && t !== tranh); return ngau(l.length ? l : App.co(chude)[1]) };
-  const ghepMoi = () => { const n = kep(DS().length, 2, 9), chude = 'giadinh'; return { so: n, bo: Ghep.BO[n][0], kieu: 'vien', chude, mau: 0, chu: true, tua: Ve.CHUDE.find(l => l[0] === chude)[3][0], chuc: cauGhep(chude), tay: false, ten: App.ten(), logo: true, kho: '10x15', ngang: false, ban: 1, anh: {}, keo: {} } };
+  const ghepMoi = () => { const n = kep(DS().length, 2, 9), chude = 'giadinh'; return { so: n, bo: Ghep.BO[n][0], kieu: 'vien', chude, mau: 0, chu: true, tua: Ve.CHUDE.find(l => l[0] === chude)[3][0], chuc: cauGhep(chude), tay: false, ten: App.ten(), logo: true, font: '', kho: '10x15', ngang: false, ban: 1, anh: {}, keo: {} } };
   const G = () => KH().ghep ||= ghepMoi();
   let gO = 0, gSan = null, gVe = 0, gRaf = 0, gHinh = 0, gRa = null;
   const anhO = i => DS().find(a => a.id === G().anh[i]) || DS()[i % DS().length];
-  const phongG = () => { const l = Ve.CHUDE.find(l => l[0] === G().chude); return Promise.all([...new Set([...l[2].flat(), ['Be Vietnam Pro', 600]].filter(f => Array.isArray(f)).map(f => `${f[1]} 40px "${f[0]}"`))].map(f => document.fonts.load(f, 'Aấợửđ' + G().tua + G().chuc).catch(() => 0))) };
+  const fontG = () => G().font ? App.phongCua(App.F_CHUC, G().font) : null;
+  const phongG = () => { const l = Ve.CHUDE.find(l => l[0] === G().chude), f = fontG(); return Promise.all([...new Set([...l[2].flat(), ['Be Vietnam Pro', 600], ...(f ? [[f.n, f.w]] : [])].filter(f => Array.isArray(f)).map(f => `${f[1]} 40px "${f[0]}"`))].map(f => document.fonts.load(f, 'Aấợửđ' + G().tua + G().chuc).catch(() => 0))) };
   const cuoiG = () => { const c = G().chude; return App.doiMua(App.CUOI, c === 'valentine' ? c : ['do', 'tet', 'ongba'].includes(c) ? 'tet' : 'g_' + c, App.homNay()) };
-  const oGhep = (im, them) => { const g = G(); return { ...g, cuoi: cuoiG(), anh: Array.from({ length: g.so }, (_, i) => { const a = anhO(i); return a && { im: im.get(a.id), rot: a.st.rot, mat: a.mat, keo: g.keo[i] } }), ...them } };
+  const oGhep = (im, them) => { const g = G(); return { ...g, font: fontG(), cuoi: cuoiG(), anh: Array.from({ length: g.so }, (_, i) => { const a = anhO(i); return a && { im: im.get(a.id), rot: a.st.rot, mat: a.mat, keo: g.keo[i] } }), ...them } };
   async function hinhG() { const l = [...new Set(Array.from({ length: G().so }, (_, i) => anhO(i)))].filter(Boolean), m = new Map(); for (const [i, a] of l.entries()) { if (!hinh.has(a.id)) $('gMsg').textContent = l.length > 1 ? `Đang chuẩn bị ảnh ${i + 1}/${l.length}` : 'Đang chuẩn bị ảnh'; m.set(a.id, await hinhCua(a)) } return m }
   async function veGhep() {
     if (!$('dGhep').open || !DS().length) return; const me = ++gVe; let im; try { [im] = await Promise.all([hinhG(), phongG()]) } catch { $('gMsg').textContent = 'Không mở được một ảnh. Bỏ ảnh đó rồi thử lại.'; return } if (me !== gVe || !$('dGhep').open) return;
@@ -52,7 +54,7 @@
     day('gSo', [2, 3, 4, 5, 6, 7, 8, 9].map(n => [n, n]), g.so, v => { gO = 0; doiG({ so: v, bo: Ghep.BO[v][0] }); boG(); veMauG() }); for (const b of $('gBo').children) b.setAttribute('aria-pressed', b._v === g.bo);
     day('gKieu', Ghep.KIEU, g.kieu, v => doiG({ kieu: v }, 1)); const cu = $('gChude').scrollLeft; day('gChude', Ve.CHUDE.map(l => [l[0], l[1]]), g.chude, v => { const M = Ve.CHUDE.find(l => l[0] === v); doiG({ chude: v, mau: 0, tua: M[3][0], ...(g.tay ? {} : { chuc: cauGhep(v) }) }, 1) }); $('gChude').scrollLeft = cu;
     $('gMau').replaceChildren(...L[6].map((m, i) => { const b = nut('', () => doiG({ mau: i }, 1), i === g.mau); b.style.setProperty('--c', g.kieu === 'dam' ? m[4] : m[0]); b.style.setProperty('--c2', m[2]); b.setAttribute('aria-label', `Màu ${i + 1}`); return b }));
-    day('gTuaC', L[3].map(t => [t, t]), g.tua, v => doiG({ tua: v }, 2)); $('gChuO').hidden = !g.chu; $('gChu').checked = g.chu; $('gLogo').checked = g.logo; for (const [id, v] of [['gTua', g.tua], ['gTen', g.ten], ['gChuc', g.chuc]]) if ($(id).value !== v) $(id).value = v;
+    [...$('gFont').children].forEach(b => b.setAttribute('aria-pressed', b._v === (g.font || 'theo'))); day('gTuaC', L[3].map(t => [t, t]), g.tua, v => doiG({ tua: v }, 2)); $('gChuO').hidden = !g.chu; $('gChu').checked = g.chu; $('gLogo').checked = g.logo; for (const [id, v] of [['gTua', g.tua], ['gTen', g.ten], ['gChuc', g.chuc]]) if ($(id).value !== v) $(id).value = v;
     day('gKho', Object.entries(Xuat.KHO).map(([k, v]) => [k, v[0]]), g.kho, v => doiG({ kho: v }, 1)); day('gNgang', [[false, 'Dọc'], [true, 'Ngang']], g.ngang, v => doiG({ ngang: v }, 1)); $('gBan').textContent = g.ban; if (!gSan) { $('gTao').hidden = false; $('gXong').hidden = true }
   }
   function boG() { $('gBo').replaceChildren(...Ghep.BO[G().so].map((v, i) => { const b = nut('', () => doiG({ bo: v })), c = document.createElement('canvas'); [c.width, c.height] = G().ngang ? [156, 104] : [70, 104]; b._v = v; b.setAttribute('aria-label', `Cách xếp ${i + 1}`); b.append(c); return b })); $('gBo').scrollLeft = 0; dongG() }
@@ -66,7 +68,7 @@
   keoTha($('gCv'), ([x, y]) => { if (!gRa) return; const z = $('gCv').width / Ghep.co(gRa)[0], i = Ghep.khuon(gRa).o.findIndex(p => x / z >= p.x && x / z <= p.x + p.w && y / z >= p.y && y / z <= p.y + p.h); if (i >= 0 && (i !== gO || gSan)) { gO = i; dongG(); henGhep() } },
     (dx, dy, t) => { const a = gRa?.anh[gO], l = a?.lech; if (!l) return; const z = $('gCv').width / Ghep.co(gRa)[0], cu = a.keo?.[2] || 1, m = kep(cu * t, 1, 4), p = Ghep.khuon(gRa).o[gO], sx = (l.sx + p.w / 2) * m / cu - p.w / 2, sy = (l.sy + p.h / 2) * m / cu - p.h / 2; a.keo = G().keo[gO] = [sx > .5 ? kep((l.px * m / cu + dx / z) / sx, -1, 1) : 0, sy > .5 ? kep((l.py * m / cu + dy / z) / sy, -1, 1) : 0, m]; if (gSan) doiG({}); gRa.chon = gO; Ghep.ve($('gCv'), gRa) }, di => { if (di) doiG({}, 2) });
   new ResizeObserver(henGhep).observe($('gSan'));
-  async function moGhep() { if (!DS().length) return; await App.luuNgay(); if (!KH().ghep) G(); else if (!G().ten) G().ten = App.ten(); gO = 0; gSan = null; dayG(); $('dGhep').showModal(); document.activeElement?.blur(); $('dGhep').querySelector('.than').scrollTop = 0; boG(); await veGhep(); veMauG() }
+  async function moGhep() { if (!DS().length) return; await App.luuNgay(); if (!KH().ghep) G(); else if (!G().ten) G().ten = App.ten(); gO = 0; gSan = null; dayG(); App.hangPhong($('gFont'), App.F_CHUC, v => doiG({ font: v === 'theo' ? '' : v }, 1), G().font); $('dGhep').showModal(); document.activeElement?.blur(); $('dGhep').querySelector('.than').scrollTop = 0; boG(); await veGhep(); veMauG() }
   $('dGhep').onclose = () => { gVe++; gHinh++; App.batDau(); gSan = null; clearTimeout(tLuu); App.luuKhach(); donHinh() };
   $('gTao').onclick = async () => {
     const g = G(), me = App.batDau(), thoi = () => me !== App.luotNay(), msg = t => $('gMsg').textContent = t; $('gTao').hidden = true; let net = new Map();

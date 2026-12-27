@@ -53,6 +53,18 @@ const LOICHUC = {
     'Khỏe hơn hôm qua là đã chiến thắng rồi', 'Mồ hôi hôm nay, nụ cười ngày mai', 'Không bỏ cuộc, đó là cách mình về đích', 'Chơi đẹp, hết mình, và cười thật tươi', 'Kỷ luật mỗi ngày, bứt phá mỗi năm', 'Chạy chậm cũng được, miễn là đừng dừng lại', 'Cùng đội là cùng thắng, cùng thua, cùng tiến lên', 'Sức khỏe là tài sản lớn nhất']],
   g_amthuc: ['Ẩm thực', [
     'Món ngon nhất là món được ăn cùng nhau', 'Bữa cơm đủ người, căn nhà đủ ấm', 'Ăn no, cười nhiều, thương nhau thật lâu', 'Ly cà phê thơm, câu chuyện dài, bạn bè ngồi lại', 'Ngon từ gian bếp, ấm đến tận lòng', 'Hẹn nhau một bữa, nhớ nhau cả tuần', 'Cuộc sống ngon hơn khi có người cùng thưởng thức', 'Gắp cho nhau một miếng, thương nhau thêm một chút']],
+  g_codien: ['Cổ điển', [
+    'Đẹp như những điều đã cũ mà chẳng bao giờ phai', 'Thời gian trôi, nét duyên này ở lại', 'Một tấm hình, giữ cả một thời', 'Dịu dàng như một bản nhạc xưa', 'Có những vẻ đẹp càng ngắm càng thương', 'Chậm một chút để nhớ thật lâu', 'Thanh lịch từ ánh nhìn, ấm áp từ nụ cười', 'Mỗi khung hình là một lá thư gửi mai sau',
+  ]],
+  g_coxua: ['Cổ xưa', [
+    'Ngày xưa ơi, thương lắm những nụ cười', 'Bao nhiêu năm vẫn vẹn nguyên tình thân', 'Ảnh cũ người xưa, nghĩa tình còn mãi', 'Giữ lại hôm nay để mai sau con cháu nhớ', 'Nếp nhà xưa, tiếng cười nay', 'Gửi vào khung ảnh một chút thương nhớ', 'Càng lâu càng quý, càng cũ càng thương', 'Nhớ thuở áo dài, guốc mộc, nón lá nghiêng',
+  ]],
+  g_mauxua: ['Màu ảnh xưa', [
+    'Màu nắng cũ, nụ cười vẫn mới', 'Một chút hoài niệm cho ngày hôm nay', 'Thanh xuân như thước phim quay chậm', 'Mình của năm ấy, vẫn cười thật tươi', 'Rửa tấm hình, giữ một mùa thương', 'Phai màu ảnh, chẳng phai kỷ niệm', 'Cuộn phim này toàn những ngày vui', 'Nhớ hoài những ngày rong chơi',
+  ]],
+  g_hiendai: ['Hiện đại', [
+    'Cứ là mình, vậy là đẹp', 'Hôm nay rực rỡ theo cách của riêng mình', 'Sống trọn từng khoảnh khắc', 'Vui là chính, đẹp là đương nhiên', 'Tự tin bước, thế giới sẽ mỉm cười', 'Mỗi ngày một phiên bản vui hơn', 'Khoảnh khắc này xứng đáng được giữ lại', 'Cười lên, ngày mới bắt đầu rồi',
+  ]],
   g_giangsinh: ['Giáng sinh', [
     'Chúc một mùa Giáng sinh an lành và thật ấm áp', 'Đêm đông bớt lạnh vì có người thương ở bên', 'Noel vui vẻ, quà đầy tay, niềm vui đầy nhà', 'Mong mọi điều ước đêm nay đều thành sự thật', 'Chuông ngân vang, lòng bình an, nhà rộn tiếng cười', 'Giáng sinh này có nhau là món quà lớn nhất', 'Chúc gia đình một mùa lễ hội sum vầy và hạnh phúc', 'Gửi chút ấm áp đến bạn giữa mùa đông']],
 };

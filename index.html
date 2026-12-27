@@ -46,6 +46,8 @@
 <symbol id="i-the" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="9.800" r="2.800"/><path d="M7.500 17.800c.5-2.600 2.200-3.800 4.500-3.800s4 1.200 4.500 3.800"/></symbol>
 <symbol id="i-cho" viewBox="0 0 24 24"><path d="M7 8V3.500h13V17h-3.500M4 8h12.500v12.500H4zM7.500 12.500h5.500M7.500 16h3.500"/></symbol>
 <symbol id="i-them" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750h6.500"/></symbol>
+<symbol id="i-bloc" viewBox="0 0 24 24"><path d="M5 4.500h14V20H5zM5 8h14M8.500 3v3M15.500 3v3M10 12h3.500L11 17.500M15 20l4-4"/></symbol>
+<symbol id="i-lixi" viewBox="0 0 24 24"><rect x="6" y="2.500" width="12" height="19" rx="1.500"/><path d="M6 4l6 5 6-5"/><circle cx="12" cy="14.500" r="2.600"/></symbol>
 <symbol id="i-dau" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
 <symbol id="i-dong" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </defs></svg>
@@ -65,7 +67,7 @@
       <p>Chọn một hoặc nhiều ảnh. App tự chọn mẫu và viết lời chúc.</p>
       <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
       <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
-      <div class="bon" id="hai"><label class="nut phu"><svg><use href="#i-ghep"/></svg>Ghép ảnh<input type="file" id="tepGhep" accept="image/*" multiple></label><label class="nut phu"><svg><use href="#i-the"/></svg>Ảnh thẻ<input type="file" id="tepThe" accept="image/*"></label><label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch<input type="file" id="tepLich" accept="image/*" multiple></label><button type="button" class="nut phu" id="moThiep"><svg><use href="#i-qua"/></svg>Làm thiệp</button><button type="button" class="nut phu" id="moTranh"><svg><use href="#i-tranh"/></svg>Tranh chữ</button><button type="button" class="nut phu" id="moLien"><svg><use href="#i-lien"/></svg>Liễn Tết</button></div>
+      <div class="bon" id="hai"><label class="nut phu"><svg><use href="#i-ghep"/></svg>Ghép ảnh<input type="file" id="tepGhep" accept="image/*" multiple></label><label class="nut phu"><svg><use href="#i-the"/></svg>Ảnh thẻ<input type="file" id="tepThe" accept="image/*"></label><label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch<input type="file" id="tepLich" accept="image/*" multiple></label><button type="button" class="nut phu" id="moBloc"><svg><use href="#i-bloc"/></svg>Lịch bloc</button><button type="button" class="nut phu" id="moLixi"><svg><use href="#i-lixi"/></svg>Bao lì xì</button><button type="button" class="nut phu" id="moThiep"><svg><use href="#i-qua"/></svg>Làm thiệp</button><button type="button" class="nut phu" id="moTranh"><svg><use href="#i-tranh"/></svg>Tranh chữ</button><button type="button" class="nut phu" id="moLien"><svg><use href="#i-lien"/></svg>Liễn Tết</button><button type="button" class="nut phu" id="moViet"><svg><use href="#i-chuc"/></svg>Viết lời</button></div>
       <button type="button" class="nut phu" id="choBia" hidden><svg><use href="#i-cho"/></svg><span></span></button>
       <div id="taiTram" hidden><strong>Laptop này nối với máy in?</strong><p>Cài app Trạm in để nhận và in ảnh từ các điện thoại.</p><a class="nut phu" target="_blank" rel="noopener">Tải app Trạm in cho Windows</a><button type="button" class="chu">Đã cài rồi, ẩn đi</button></div>
       <button type="button" class="chu" id="nhacCai" hidden>Thêm app vào màn hình chính</button>
@@ -84,10 +86,11 @@
       </div>
       <div class="trang" data-t="chuc" hidden>
         <div class="hang cuon" id="dip" role="group" aria-label="Ai trong ảnh"></div>
-        <div class="o"><textarea id="chuc" maxlength="160" rows="2" aria-label="Câu chúc trên ảnh"></textarea><button type="button" class="nut phu nho" id="doiCau">Đổi câu</button></div>
+        <textarea id="chuc" maxlength="160" rows="2" aria-label="Câu chúc trên ảnh"></textarea><div class="hang" id="chucNut"><button type="button" class="nut phu nho" id="doiCau">Đổi câu</button></div>
         <div id="oTua" hidden><h3>Tiêu đề trên mẫu</h3><input type="text" id="tua" maxlength="24" autocomplete="off" aria-label="Tiêu đề trên mẫu, để trống thì dùng chữ có sẵn"></div>
+        <div id="oNgay" hidden><h3>Ngày trên mẫu</h3><input type="date" id="ngayLich" min="1900-01-01" max="2099-12-31" aria-label="Ngày trên mẫu lịch"></div>
         <div class="hang cuon" id="fontChuc" role="group" aria-label="Kiểu chữ câu chúc"></div>
-        <div id="hoiClaude"><h3>Nhờ Claude viết lại</h3><div class="o"><input type="text" id="nhac" maxlength="120" placeholder="Muốn nhắc tới: vừa cưới, sinh nhật mẹ..." autocomplete="off" aria-label="Điều muốn nhắc tới trong lời chúc"><button type="button" class="nut phu nho" id="vietLai">Viết lại</button></div></div>
+        <div id="hoiClaude"><h3>Nhờ Claude xem ảnh rồi viết</h3><div class="o"><input type="text" id="nhac" maxlength="120" placeholder="Muốn nhắc tới: vừa cưới, sinh nhật mẹ..." autocomplete="off" aria-label="Điều muốn nhắc tới trong lời chúc"><button type="button" class="nut phu nho" id="vietLai">Viết lại</button></div></div>
         <h3>Câu gợi ý</h3><ul id="goiY" class="nhomO"></ul>
       </div>
       <div class="trang" data-t="dep" hidden>
@@ -135,9 +138,12 @@
         <button type="button" data-mo="ghep"><svg><use href="#i-ghep"/></svg><b>Ghép ảnh</b><span>2 đến 9 ảnh một khung</span></button>
         <button type="button" data-mo="the"><svg><use href="#i-the"/></svg><b>Ảnh thẻ</b><span>3 × 4, 4 × 6, đổi nền</span></button>
         <button type="button" data-mo="lich"><svg><use href="#i-lich"/></svg><b>Lịch</b><span>Lịch năm 2027</span></button>
+        <button type="button" data-mo="bloc"><svg><use href="#i-bloc"/></svg><b>Lịch bloc</b><span>Tờ mỏng 1990</span></button>
+        <button type="button" data-mo="lixi"><svg><use href="#i-lixi"/></svg><b>Bao lì xì</b><span>In, cắt, dán</span></button>
         <button type="button" data-mo="thiep"><svg><use href="#i-qua"/></svg><b>Thiệp</b><span>Kèm quà tặng</span></button>
         <button type="button" data-mo="tranh"><svg><use href="#i-tranh"/></svg><b>Tranh chữ</b><span>100 mẫu thư pháp</span></button>
         <button type="button" data-mo="lien"><svg><use href="#i-lien"/></svg><b>Liễn Tết</b><span>13 hình dáng</span></button>
+        <button type="button" data-mo="viet"><svg><use href="#i-chuc"/></svg><b>Viết lời chúc</b><span>Gõ ý, ra câu</span></button>
         <button type="button" data-mo="cho"><svg><use href="#i-cho"/></svg><b>Hàng chờ in</b><span id="choDem"></span></button>
       </div></div>
     </section>
@@ -163,60 +169,79 @@
   <div class="chan"><p id="xMsg" role="status"></p><button type="button" class="nut phu" id="xCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button><div class="doi"><button type="button" class="nut phu" id="xLuu"><svg><use href="#i-luu"/></svg>Lưu về máy</button><button type="button" class="nut chinh" id="xIn"><svg><use href="#i-in"/></svg>In</button></div></div>
 </dialog>
 
-<dialog id="dLich" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Làm lịch</h2><button type="button" class="chu" id="lDatLai">Đặt lại</button></div>
+<dialog id="dLich" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Làm lịch</h2><button type="button" class="chu" id="lDatLai">Đặt lại</button></div>
   <div id="lSan"><canvas id="lCv" aria-label="Trang lịch xem trước. Kéo để dời ảnh."></canvas></div>
   <div class="cuon" id="lTrang" role="group" aria-label="Trang lịch"></div>
   <div class="than">
-    <h3><span id="lAnhT">Ảnh bìa</span><em id="lDem"></em></h3><div class="cuon" id="lAnh"></div>
+    <section data-buoc="Mẫu">
+    <h3>Loại lịch</h3><div class="doan" id="lLoai" role="group" aria-label="Loại lịch"></div>
     <h3>Mẫu lịch<button type="button" class="tatCa" id="lTatCa"></button></h3><div class="hang cuon" id="lNhom" role="group" aria-label="Thể loại lịch"></div><div class="cuon" id="lMau" role="group" aria-label="Mẫu lịch"></div>
     <div class="doan" id="lBo" role="group" aria-label="Bố cục"></div>
-    <h3>Loại lịch</h3><div class="doan" id="lLoai" role="group" aria-label="Loại lịch"></div>
+    </section>
+    <section data-buoc="Ảnh">
+    <h3><span id="lAnhT">Ảnh bìa</span><em id="lDem"></em></h3><div class="cuon" id="lAnh"></div>
+    </section>
+    <section data-buoc="Chữ">
     <h3>Tên trên lịch</h3><input type="text" id="lTenL" maxlength="40" placeholder="Tên khách, ví dụ: Gia đình Đăng Khoa" autocomplete="off" aria-label="Tên trên lịch">
-    <h3>Kiểu chữ</h3><div class="hang cuon" id="lFont" role="group" aria-label="Kiểu chữ trên lịch"></div>
     <div id="lChucO"><h3>Tiêu đề bìa</h3><div class="hang cuon" id="lTuaC" role="group" aria-label="Tiêu đề có sẵn"></div><input type="text" id="lTua" maxlength="32" placeholder="Để trống nếu không cần" autocomplete="off" aria-label="Tiêu đề ở bìa">
       <h3>Câu chúc ở bìa</h3><textarea id="lChuc" maxlength="120" rows="2" placeholder="Tự viết, hoặc chọn câu có sẵn bên dưới" aria-label="Câu chúc ở bìa"></textarea><div class="hang cuon" id="lDip" role="group" aria-label="Nhóm câu chúc"></div><ul class="nhomO goiY" id="lCau" aria-label="Câu chúc có sẵn"></ul></div>
     <h3>Ngày riêng của khách</h3><textarea id="lRieng" maxlength="600" rows="3" placeholder="Mỗi dòng một ngày, ví dụ:&#10;12/5 Sinh nhật bé Na&#10;20/11 Kỷ niệm ngày cưới" aria-label="Ngày riêng của khách"></textarea><p class="nhe" id="lRiengM" role="status" hidden></p>
+    <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="lFont" role="group" aria-label="Kiểu chữ trên lịch"></div>
+    </section>
+    <section data-buoc="In">
     <div class="nhomO"><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="lLogo"></label><div class="dong"><span>Năm</span><div class="doan" id="lNam" role="group" aria-label="Năm"></div></div></div>
     <h3>In trên giấy A4</h3><div class="doan" id="lKho" role="group" aria-label="Khổ lịch"></div>
     <div class="nhomO" id="lInO"><div class="dong" id="lPhamO"><span>Trang in</span><div class="doan" id="lPham" role="group" aria-label="Trang in"></div></div><div class="dong"><span>Số bộ</span><div class="buocSo"><button type="button" id="lBot" aria-label="Bớt một bộ">−</button><b id="lSo">1</b><button type="button" id="lThem" aria-label="Thêm một bộ">+</button></div></div></div>
+    </section>
   </div>
   <div class="chan"><p id="lMsg" role="status"></p><button type="button" class="nut chinh" id="lTao">Tạo bản in nét cao</button><div class="doi" id="lXong" hidden><button type="button" class="nut phu" id="lLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh lịch</button><button type="button" class="nut chinh" id="lIn"><svg><use href="#i-in"/></svg>In</button></div></div>
 </dialog>
 
-<dialog id="dThiep" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Thiệp tặng quà</h2><button type="button" class="chu" id="tDatLai">Thiệp mới</button></div>
+<dialog id="dThiep" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Thiệp tặng quà</h2><button type="button" class="chu" id="tDatLai">Thiệp mới</button></div>
   <div id="tSan"><canvas id="tCv" aria-label="Thiệp xem trước"></canvas></div>
   <div class="cuon" id="tTrang" role="group" aria-label="Trang thiệp"></div>
   <div class="than">
+    <section data-buoc="Mẫu">
     <h3>Dịp tặng</h3><div class="hang cuon" id="tDip" role="group" aria-label="Dịp tặng"></div>
     <h3>Mẫu thiệp<button type="button" class="tatCa" id="tTatCa"></button></h3><div class="cuon" id="tMau" role="group" aria-label="Mẫu thiệp"></div>
+    </section>
+    <section data-buoc="Chữ">
     <h3>Ai tặng ai</h3><input type="text" id="tTu" maxlength="60" placeholder="Người tặng, ví dụ: Gia đình Hải Yến" autocomplete="off" aria-label="Người tặng"><textarea id="tDen" rows="2" maxlength="2400" placeholder="Người nhận, ví dụ: Anh chị Minh Hằng&#10;Nhiều người nhận thì mỗi dòng một tên" aria-label="Người nhận, mỗi dòng một tên"></textarea>
     <p class="nhe">Để trống tên thì thiệp chừa dòng chấm để viết tay.</p>
     <h3>Người nhận là</h3><div class="hang cuon" id="tNhan" role="group" aria-label="Người nhận là"></div>
-    <h3>Lời chúc</h3><div class="o"><textarea id="tChuc" rows="4" maxlength="260" aria-label="Lời chúc trên thiệp"></textarea><button type="button" class="nut phu" id="tDoi">Đổi câu</button></div>
+    <h3>Lời chúc</h3><textarea id="tChuc" rows="4" maxlength="260" aria-label="Lời chúc trên thiệp"></textarea><div class="hang"><button type="button" class="nut phu nho" id="tDoi">Đổi câu</button></div>
     <h3>Tiêu đề</h3><div class="hang cuon" id="tTieuC" role="group" aria-label="Tiêu đề gợi ý"></div><input type="text" id="tTieu" maxlength="40" autocomplete="off" aria-label="Tiêu đề thiệp"><input type="text" id="tPhu" maxlength="50" placeholder="Dòng nhỏ, có thể để trống" autocomplete="off" aria-label="Dòng nhỏ trên tiêu đề">
-    <h3>Kiểu chữ</h3><div class="hang cuon" id="tFont" role="group" aria-label="Kiểu chữ"></div>
+    <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="tFont" role="group" aria-label="Kiểu chữ"></div>
+    </section>
+    <section data-buoc="In">
     <h3>Loại thiệp</h3><div class="hang cuon" id="tKhuon" role="group" aria-label="Loại thiệp"></div><div class="doan" id="tCo" role="group" aria-label="Cỡ thiệp"></div>
     <div class="nhomO"><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="tLogo"></label><div class="dong"><span>Số bản mỗi tên</span><div class="buocSo"><button type="button" id="tBot" aria-label="Bớt một bản">−</button><b id="tSo">1</b><button type="button" id="tThem" aria-label="Thêm một bản">+</button></div></div></div>
+    </section>
   </div>
-  <div class="chan"><p id="tMsg" role="status"></p><button type="button" class="nut chinh" id="tTao">Tạo bản in nét cao</button><div id="tXong" hidden><div class="doi"><button type="button" class="nut phu" id="tLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="tIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="tCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+  <div class="chan"><p id="tMsg" role="status"></p><button type="button" class="nut chinh" id="tTao">Tạo bản in nét cao</button><div id="tXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="tLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="tIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="tCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
 </dialog>
 
-<dialog id="dTranh" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2 id="pTen">Tranh thư pháp</h2><button type="button" class="chu" id="pDatLai">Làm lại</button></div>
-  <div id="pSan" class="sanX"><canvas id="pCv" aria-label="Bản xem trước"></canvas></div>
+<dialog id="dTranh" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2 id="pTen">Tranh thư pháp</h2><button type="button" class="chu" id="pDatLai">Làm lại</button></div>
+  <div id="pSan" class="sanX"><canvas id="pCv" aria-label="Bản xem trước"></canvas><div class="doan noi" id="pXem" role="group" aria-label="Cách xem trước"></div></div>
   <div class="than">
-    <div class="doan" id="pXem" role="group" aria-label="Cách xem trước"></div>
+    <section data-buoc="Mẫu">
     <h3 id="pNhomT">Loại tranh</h3><div class="hang cuon" id="pNhom" role="group" aria-labelledby="pNhomT"></div>
     <h3>Mẫu<button type="button" class="tatCa" id="pTatCa"></button></h3><div class="cuon dayMau" id="pMau" role="group" aria-label="Mẫu"></div>
-    <h3 id="pChuT">Chữ lớn</h3><div class="hang cuon" id="pGoi" role="group" aria-label="Chữ gợi ý"></div><textarea id="pChu" rows="2" maxlength="80" aria-labelledby="pChuT"></textarea>
-    <div id="pCauO"><h3 id="pCauT">Câu nhỏ</h3><textarea id="pCau" rows="2" maxlength="120" placeholder="Có thể để trống" aria-labelledby="pCauT"></textarea>
+    </section>
+    <section data-buoc="Chữ">
+    <h3><span id="pChuT">Chữ lớn</span></h3><div class="hang cuon" id="pGoi" role="group" aria-label="Chữ gợi ý"></div><textarea id="pChu" rows="2" maxlength="80" aria-labelledby="pChuT"></textarea>
+    <div id="pCauO"><h3><span id="pCauT">Câu nhỏ</span></h3><textarea id="pCau" rows="2" maxlength="120" placeholder="Có thể để trống" aria-labelledby="pCauT"></textarea>
       <div id="pCauG"><div class="hang"><button type="button" class="nut phu nho" id="pCauMoi">Claude viết câu khác</button></div><p class="nhe" id="pCauMsg" role="status"></p><div class="dsCau" id="pCauC" role="group" aria-label="Câu Claude viết"></div>
       <h4>Chọn nhanh theo chủ đề</h4><div class="hang cuon" id="pCd" role="group" aria-label="Chủ đề câu"></div><div class="dsCau dai" id="pCauDs" role="group" aria-label="Câu có sẵn"></div></div></div>
     <div id="pLacO"><h3>Lạc khoản và con dấu</h3><input type="text" id="pLac" maxlength="60" placeholder="Ví dụ: Kính tặng anh chị Minh Hằng" autocomplete="off" aria-label="Lạc khoản"><input type="text" id="pDau" maxlength="16" placeholder="Chữ trên con dấu, để trống thì không có dấu" autocomplete="off" aria-label="Chữ trên con dấu"></div>
-    <h3>Kiểu chữ</h3><div class="hang cuon" id="pFont" role="group" aria-label="Kiểu chữ"></div>
+    <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="pFont" role="group" aria-label="Kiểu chữ"></div>
+    </section>
+    <section data-buoc="In">
     <h3>Khổ in</h3><div class="hang cuon" id="pKho" role="group" aria-label="Khổ in"></div>
     <div class="nhomO caoLen"><label class="dong" id="pLoO"><span>Chấm trắng để bấm lỗ</span><input type="checkbox" role="switch" id="pLo"></label><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="pLogo"></label><div class="dong"><span>Số bản</span><div class="buocSo"><button type="button" id="pBot" aria-label="Bớt một bản">−</button><b id="pSo">1</b><button type="button" id="pThem" aria-label="Thêm một bản">+</button></div></div></div>
+    </section>
   </div>
-  <div class="chan"><p id="pMsg" role="status"></p><button type="button" class="nut chinh" id="pTao">Tạo bản in nét cao</button><div id="pXong" hidden><div class="doi"><button type="button" class="nut phu" id="pLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="pIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="pCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+  <div class="chan"><p id="pMsg" role="status"></p><button type="button" class="nut chinh" id="pTao">Tạo bản in nét cao</button><div id="pXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="pLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="pIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="pCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
 </dialog>
 
 <dialog id="dKho" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2 id="kTen">Tất cả mẫu</h2><span class="tron" aria-hidden="true"></span></div>
@@ -224,36 +249,116 @@
   <div id="kLuoi" role="group" aria-label="Các mẫu"></div>
 </dialog>
 
-<dialog id="dGhep" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Ghép nhiều ảnh</h2><button type="button" class="chu" id="gDatLai">Đặt lại</button></div>
+<dialog id="dGhep" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Ghép nhiều ảnh</h2><button type="button" class="chu" id="gDatLai">Đặt lại</button></div>
   <div id="gSan" class="sanX"><canvas id="gCv" aria-label="Bản ghép xem trước. Bấm vào ô để chọn, kéo để dời ảnh, chụm hai ngón để phóng."></canvas></div>
   <div class="than">
-    <h3><span id="gAnhT">Ảnh cho ô 1</span><em id="gDem"></em></h3><div class="cuon dayAnh" id="gAnh"></div>
+    <section data-buoc="Ảnh">
     <h3>Số ảnh trong khung</h3><div class="doan" id="gSo" role="group" aria-label="Số ảnh trong khung"></div>
     <h3>Cách xếp</h3><div class="cuon dayMau" id="gBo" role="group" aria-label="Cách xếp"></div>
-    <div class="hang cuon" id="gKieu" role="group" aria-label="Kiểu viền"></div>
+    <h3><span id="gAnhT">Ảnh cho ô 1</span><em id="gDem"></em></h3><div class="cuon dayAnh" id="gAnh"></div>
+    </section>
+    <section data-buoc="Mẫu">
     <h3>Chủ đề</h3><div class="hang cuon" id="gChude" role="group" aria-label="Chủ đề"></div><div class="hang" id="gMau" role="group" aria-label="Màu"></div>
-    <h3>Chữ trên khung</h3><div class="nhomO"><label class="dong"><span>Hiện tiêu đề và lời chúc</span><input type="checkbox" role="switch" id="gChu"></label><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="gLogo"></label></div>
-    <div id="gChuO"><div class="hang cuon" id="gTuaC" role="group" aria-label="Tiêu đề gợi ý"></div><input type="text" id="gTua" maxlength="28" autocomplete="off" placeholder="Tiêu đề" aria-label="Tiêu đề"><input type="text" id="gTen" maxlength="40" autocomplete="off" placeholder="Tên khách, ví dụ: Gia đình Đăng Khoa" aria-label="Tên khách trên khung"><div class="o"><textarea id="gChuc" rows="2" maxlength="120" aria-label="Lời chúc"></textarea><button type="button" class="nut phu nho" id="gDoi">Đổi câu</button></div></div>
+    <h3>Kiểu viền</h3><div class="hang cuon" id="gKieu" role="group" aria-label="Kiểu viền"></div>
+    </section>
+    <section data-buoc="Chữ">
+    <h3>Chữ trên khung</h3><div class="nhomO"><label class="dong"><span>Hiện tiêu đề và lời chúc</span><input type="checkbox" role="switch" id="gChu"></label></div>
+    <div id="gChuO"><h3>Tiêu đề</h3><div class="hang cuon" id="gTuaC" role="group" aria-label="Tiêu đề gợi ý"></div><input type="text" id="gTua" maxlength="28" autocomplete="off" placeholder="Tiêu đề" aria-label="Tiêu đề">
+      <h3>Tên khách</h3><input type="text" id="gTen" maxlength="40" autocomplete="off" placeholder="Ví dụ: Gia đình Đăng Khoa" aria-label="Tên khách trên khung">
+      <h3>Lời chúc</h3><div class="o"><textarea id="gChuc" rows="2" maxlength="120" aria-label="Lời chúc"></textarea><button type="button" class="nut phu nho" id="gDoi">Đổi câu</button></div>
+      <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="gFont" role="group" aria-label="Kiểu chữ"></div></div>
+    </section>
+    <section data-buoc="In">
     <h3>Khổ in (cm)</h3><div class="doan" id="gKho" role="group" aria-label="Khổ in"></div>
-    <div class="nhomO caoLen"><div class="dong"><span>Chiều khung</span><div class="doan" id="gNgang" role="group" aria-label="Chiều khung"></div></div><div class="dong"><span>Số tấm</span><div class="buocSo"><button type="button" id="gBot" aria-label="Bớt một tấm">−</button><b id="gBan">1</b><button type="button" id="gThem" aria-label="Thêm một tấm">+</button></div></div></div>
+    <div class="nhomO caoLen"><label class="dong"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="gLogo"></label><div class="dong"><span>Chiều khung</span><div class="doan" id="gNgang" role="group" aria-label="Chiều khung"></div></div><div class="dong"><span>Số tấm</span><div class="buocSo"><button type="button" id="gBot" aria-label="Bớt một tấm">−</button><b id="gBan">1</b><button type="button" id="gThem" aria-label="Thêm một tấm">+</button></div></div></div>
+    </section>
   </div>
-  <div class="chan"><p id="gMsg" role="status"></p><button type="button" class="nut chinh" id="gTao">Tạo bản in nét cao</button><div id="gXong" hidden><div class="doi"><button type="button" class="nut phu" id="gLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="gIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="gCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+  <div class="chan"><p id="gMsg" role="status"></p><button type="button" class="nut chinh" id="gTao">Tạo bản in nét cao</button><div id="gXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="gLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="gIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="gCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
 </dialog>
 
-<dialog id="dThe" class="day"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Ảnh thẻ</h2><button type="button" class="chu" id="eDatLai">Đặt lại</button></div>
+<dialog id="dThe" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Ảnh thẻ</h2><button type="button" class="chu" id="eDatLai">Đặt lại</button></div>
   <div id="eSan" class="sanX"><canvas id="eCv" aria-label="Ảnh thẻ xem trước. Kéo để dời ảnh, chụm hai ngón để phóng."></canvas><canvas id="eTo" aria-label="Tờ giấy in xem trước"></canvas></div>
   <div class="than">
+    <section data-buoc="Ảnh và nền">
     <h3>Ảnh dùng làm thẻ</h3><div class="cuon dayAnh" id="eAnh"></div>
     <div class="hang cuon" id="eNguoi" role="group" aria-label="Chọn người trong ảnh"></div>
     <h3>Màu nền</h3><div class="hang cuon" id="eNen" role="group" aria-label="Màu nền"></div>
     <div id="eSuaO"><div class="doan" id="eSua" role="group" aria-label="Sửa mép nền"></div><p class="nhe" id="eSuaMo"></p><div class="hang" id="eCoO"><button type="button" class="nut phu nho" id="eLui">Hoàn tác</button><label class="keoCo"><span>Cỡ cọ</span><input type="range" id="eCo" min="8" max="50" value="22"></label></div></div>
+    </section>
+    <section data-buoc="Canh mặt">
+    <h3>Canh khuôn mặt</h3><div class="nhomO"><label class="dong"><span>Phóng to</span><input type="range" id="eZ" min=".75" max="1.6" step=".01"></label><label class="dong"><span>Nghiêng đầu</span><input type="range" id="eGoc" min="-12" max="12" step=".5"></label></div>
+    <p class="nhe">App tự canh thẳng mắt và chừa khoảng trên đầu. Mỗi loại giấy tờ có quy định riêng, nên so với mẫu nơi nhận yêu cầu trước khi in.</p>
+    </section>
+    <section data-buoc="Cỡ và in">
     <h3>Cỡ ảnh (cm) và số tấm</h3><div class="nhomO" id="eCoAnh"></div>
     <button type="button" class="nut phu" id="eKin">Thêm cho kín tờ</button>
     <h3>Giấy in</h3><div class="doan" id="eGiay" role="group" aria-label="Giấy in"></div>
-    <h3>Canh khuôn mặt</h3><div class="nhomO"><label class="dong"><span>Phóng to</span><input type="range" id="eZ" min=".75" max="1.6" step=".01"></label><label class="dong"><span>Nghiêng đầu</span><input type="range" id="eGoc" min="-12" max="12" step=".5"></label></div>
-    <p class="nhe">App tự canh thẳng mắt và chừa khoảng trên đầu. Mỗi loại giấy tờ có quy định riêng, nên so với mẫu nơi nhận yêu cầu trước khi in.</p>
+    </section>
   </div>
-  <div class="chan"><p id="eMsg" role="status"></p><button type="button" class="nut chinh" id="eTao">Tạo bản in nét cao</button><div id="eXong" hidden><div class="doi"><button type="button" class="nut phu" id="eLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="eIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="eCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+  <div class="chan"><p id="eMsg" role="status"></p><button type="button" class="nut chinh" id="eTao">Tạo bản in nét cao</button><div id="eXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="eLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="eIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="eCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+</dialog>
+
+<dialog id="dBloc" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Lịch bloc xưa</h2><button type="button" class="chu" id="bDatLai">Làm lại</button></div>
+  <div id="bSan" class="sanX"><canvas id="bCv" aria-label="Tờ lịch xem trước. Kéo để dời ảnh, chụm hai ngón để phóng."></canvas></div>
+  <div class="than">
+    <section data-buoc="Ngày">
+    <h3>Ngày trên tờ lịch</h3><div class="hang cuon" id="bNhanh" role="group" aria-label="Ngày hay dùng"></div><input type="date" id="bNgay" min="1900-01-01" max="2099-12-31" aria-label="Ngày trên tờ lịch"><p class="nhe" id="bNgayM"></p>
+    <h3>Kiểu lịch</h3><div class="doan" id="bKieu" role="group" aria-label="Kiểu lịch"></div>
+    <div id="bAnhO"><h3>Ảnh của khách</h3><div class="cuon dayAnh" id="bAnh"></div></div>
+    </section>
+    <section data-buoc="Mẫu">
+    <h3>Mẫu lịch<button type="button" class="tatCa" id="bTatCa"></button></h3><div class="cuon dayMau" id="bMau" role="group" aria-label="Mẫu lịch"></div>
+    <h3>Độ cũ của giấy</h3><div class="doan" id="bCu" role="group" aria-label="Độ cũ của giấy"></div>
+    <div class="nhomO caoLen" id="bTrangO"><label class="dong"><span>Nền giấy trắng, đỡ tốn mực</span><input type="checkbox" role="switch" id="bTrang"></label></div>
+    </section>
+    <section data-buoc="Chữ">
+    <h3>Câu trên tờ lịch</h3><textarea id="bCau" rows="2" maxlength="110" placeholder="Để trống thì mỗi ngày một câu ca dao, tục ngữ" aria-label="Câu trên tờ lịch"></textarea>
+    <div id="bTuaO"><h3>Tiêu đề trên bìa</h3><input type="text" id="bTua" maxlength="32" placeholder="Để trống nếu không cần" autocomplete="off" aria-label="Tiêu đề trên bìa"></div>
+    <h3>Tên khách</h3><input type="text" id="bTen" maxlength="40" placeholder="Ví dụ: Bé Na chào đời" autocomplete="off" aria-label="Tên khách trên tờ lịch">
+    <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="bFont" role="group" aria-label="Kiểu chữ"></div>
+    </section>
+    <section data-buoc="In">
+    <div id="bPhamO"><h3>In mấy tờ</h3><div class="doan" id="bPham" role="group" aria-label="In mấy tờ"></div></div>
+    <h3>Khổ in</h3><div class="hang cuon" id="bKho" role="group" aria-label="Khổ in"></div>
+    <div class="nhomO caoLen"><label class="dong" id="bLogoO"><span>Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="bLogo"></label><div class="dong"><span>Số bản</span><div class="buocSo"><button type="button" id="bBot" aria-label="Bớt một bản">−</button><b id="bSo">1</b><button type="button" id="bThem" aria-label="Thêm một bản">+</button></div></div></div>
+    </section>
+  </div>
+  <div class="chan"><p id="bMsg" role="status"></p><button type="button" class="nut chinh" id="bTao">Tạo bản in nét cao</button><div id="bXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="bLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="bIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="bCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+</dialog>
+
+<dialog id="dLixi" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Bao lì xì</h2><button type="button" class="chu" id="qDatLai">Làm lại</button></div>
+  <div id="qSan" class="sanX"><canvas id="qCv" aria-label="Bao lì xì xem trước"></canvas><div class="doan noi" id="qXem" role="group" aria-label="Cách xem trước"></div></div>
+  <div class="than">
+    <section data-buoc="Mẫu">
+    <h3>Mẫu bao<button type="button" class="tatCa" id="qTatCa"></button></h3><div class="cuon dayMau" id="qMau" role="group" aria-label="Mẫu bao lì xì"></div>
+    <h3>Ảnh khách trên bao</h3><div class="cuon dayAnh" id="qAnh"></div>
+    </section>
+    <section data-buoc="Chữ">
+    <h3>Chữ lớn</h3><div class="hang cuon" id="qChuC" role="group" aria-label="Chữ lớn có sẵn"></div><input type="text" id="qChu" maxlength="14" autocomplete="off" aria-label="Chữ lớn">
+    <h3>Tiêu đề</h3><div class="hang cuon" id="qTuaC" role="group" aria-label="Tiêu đề có sẵn"></div><input type="text" id="qTua" maxlength="32" placeholder="Để trống nếu không cần" autocomplete="off" aria-label="Tiêu đề">
+    <h3>Lời chúc</h3><textarea id="qCau" rows="2" maxlength="80" placeholder="Ví dụ: chúc bé hay ăn chóng lớn" aria-label="Lời chúc trên bao"></textarea>
+    <h3>Người tặng</h3><input type="text" id="qTen" maxlength="40" placeholder="Ví dụ: Ông bà ngoại" autocomplete="off" aria-label="Người tặng">
+    <h3>Kiểu chữ</h3><div class="hang cuon hPhong" id="qFont" role="group" aria-label="Kiểu chữ"></div>
+    </section>
+    <section data-buoc="In">
+    <h3>Số bao</h3><div class="nhomO"><label class="dong"><span>Logo Điện Máy Xanh ở mặt sau</span><input type="checkbox" role="switch" id="qLogo"></label><div class="dong"><span>Số bao</span><div class="buocSo"><button type="button" id="qBot" aria-label="Bớt một bao">−</button><b id="qSo">1</b><button type="button" id="qThem" aria-label="Thêm một bao">+</button></div></div></div>
+    <h3>Cách làm</h3><ol class="nhomO buoc"><li>In trên giấy A4 thường hoặc giấy mỹ thuật, mỗi tờ được 2 bao.</li><li>Cắt theo viền ngoài.</li><li>Gấp hai tai bên vào trong theo nét đứt, bôi hồ lên tai.</li><li>Gấp mặt sau lên, ép cho dính. Bao gấp xong rộng 7,5 cm, cao 12,8 cm.</li></ol>
+    </section>
+  </div>
+  <div class="chan"><p id="qMsg" role="status"></p><button type="button" class="nut chinh" id="qTao">Tạo bản in nét cao</button><div id="qXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="qLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="qIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="qCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+</dialog>
+
+<dialog id="dViet" class="to"><div class="dau"><h2 id="vTen">Viết giúp</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
+  <div class="than">
+    <div id="vLoaiO" hidden><div class="hang cuon" id="vLoai" role="group" aria-label="Loại chữ"></div></div>
+    <input type="text" id="vY" maxlength="200" placeholder="Gõ vài chữ: mẹ 60 tuổi, bé Na thôi nôi..." autocomplete="off" enterkeyhint="done" aria-label="Ý của khách">
+    <div class="hang cuon" id="vGoi" role="group" aria-label="Ý hay dùng"></div>
+    <div class="hang cuon" id="vGiong" role="group" aria-label="Giọng văn"></div>
+    <h3>Chọn một câu<button type="button" class="tatCa" id="vKhac">Câu khác</button></h3><p class="nhe" id="vMsg" role="status"></p><ul class="nhomO goiY" id="vDs"></ul>
+  </div>
+  <div class="chan"><label id="vNhan" for="vChu"><span>Câu sẽ dùng, sửa được</span><em id="vDem"></em></label><textarea id="vChu" rows="2" aria-label="Câu sẽ dùng"></textarea>
+    <div class="doi" id="vXong"><button type="button" class="nut phu" id="vSua"><svg><use href="#i-dep"/></svg>Claude sửa lại</button><button type="button" class="nut chinh" id="vDung">Dùng câu này</button></div>
+    <div id="vRieng" hidden><div class="doi"><button type="button" class="nut phu" id="vGui">Gửi qua Zalo</button><button type="button" class="nut chinh" id="vChep">Chép câu này</button></div><div class="hang cuon" id="vDua" role="group" aria-label="Đưa câu này lên"></div></div></div>
 </dialog>
 
 <dialog id="dCho" class="to"><div class="dau"><h2>Hàng chờ in</h2><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></div>
@@ -310,6 +415,9 @@
 <script src="tranh.js"></script>
 <script src="cautranh.js"></script>
 <script src="thiepmoi.js"></script>
+<script src="bloc.js"></script>
+<script src="mauxua.js"></script>
+<script src="lixi.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>
 <script src="cau.js"></script><script src="xuat.js"></script>
@@ -319,5 +427,8 @@
 <script src="app.js"></script>
 <script src="tienich.js"></script>
 <script src="tranhui.js"></script>
+<script src="viet.js"></script>
+<script src="xuong.js"></script>
+<script src="buoc.js"></script>
 </body>
 </html>

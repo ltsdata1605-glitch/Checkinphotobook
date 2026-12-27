@@ -25,7 +25,7 @@
   /* ---- xem trước ---- */
   async function veP() {
     if (!$('dTranh').open) return; const me = ++luotVe; await phongP(); if (me !== luotVe) return; const o = oP(), treo = xem === 'treo', [W, H] = treo ? [1000, 1240] : D === 'tranh' ? Tranh.co() : Tranh.coLien(o), r = $('pSan').getBoundingClientRect(), c = $('pCv'), k = Math.min((r.width - 24) / W, (r.height - 16) / H), z = 1240 / Math.max(W, H);
-    c.width = Math.round(W * z); c.height = Math.round(H * z); treo ? (D === 'tranh' ? Tranh.veTuong : Tranh.veTreo)(c, o) : D === 'tranh' ? Tranh.ve(c, o) : Tranh.veLien(c, o); c.style.width = W * k + 'px'; c.style.height = H * k + 'px';
+    c.width = Math.round(W * z); c.height = Math.round(H * z); const v = () => (treo ? D === 'tranh' ? Tranh.veTuong : Tranh.veTreo : D === 'tranh' ? Tranh.ve : Tranh.veLien)(c, o), l = Tranh.nhanh(v); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; if (l.length) { await Tranh.bu(l, () => me !== luotVe); if (me === luotVe && $('dTranh').open) v() }
   }
   const henP = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(veP) };
   const coHinh = m => D === 'tranh' ? [212, 300] : [240, 298], veHinh = (c, m) => D === 'tranh' ? Tranh.ve(c, oP(m)) : Tranh.veTreo(c, oP(m));
@@ -60,10 +60,10 @@
     for (const b of $('pMau').children) b.setAttribute('aria-pressed', b._v === p.mau); $('pTatCa').textContent = `Xem tất cả ${(tr ? Tranh.MAU : Tranh.LIEN).length} mẫu`;
     const G = doi ? Tranh.CAU_DOI.map(t => [t, t.split('\n')[0]]) : (tr ? Tranh.CHU_TRANH : Tranh.CHU_LIEN).map(t => [t, t]); day('pGoi', G, doi ? p.doi : p.chu, v => tr ? doiChu(v) : doiP(doi ? { doi: v } : { chu: v, tay: true }, 1));
     for (const [id, v] of [['pChu', doi ? p.doi : p.chu], ['pCau', p.cau], ['pLac', p.lac ?? ''], ['pDau', p.dau ?? '']]) if ($(id).value !== v) $(id).value = v; $('pCauO').hidden = doi; $('pCauG').hidden = !tr; dongCauP(); $('pLacO').hidden = !tr; $('pLoO').hidden = tr; $('pLogo').checked = p.logo; $('pLo').checked = !!p.lo;
-    [...$('pFont').children].forEach(b => b.setAttribute('aria-pressed', b._v === p.font)); const K = tr ? Object.entries(KHO_TR).map(([k, v]) => [k, v[0]]) : khoL(); if (!K.some(k => k[0] === p.kho)) p.kho = K[0][0]; day('pKho', K, p.kho, v => doiP({ kho: v })); $('pSo').textContent = p.so;
+    [...$('pFont').children].forEach(b => b.setAttribute('aria-pressed', b._v === (p.font || 'theo'))); const K = tr ? Object.entries(KHO_TR).map(([k, v]) => [k, v[0]]) : khoL(); if (!K.some(k => k[0] === p.kho)) p.kho = K[0][0]; day('pKho', K, p.kho, v => doiP({ kho: v })); $('pSo').textContent = p.so;
     if (!pSan) { const { g } = cach(); $('pMsg').textContent = `${p.so} ${tr ? 'bức' : doi ? 'cặp' : 'tấm'}, in trên ${soTo()} tờ A4${g ? ', cắt mép rồi dán ghép' : ''}.`; $('pTao').hidden = false; $('pXong').hidden = true }
   }
-  function dayPhong() { $('pFont').replaceChildren(...[['', 700, 'Theo mẫu'], ...F_CHUC.slice(1)].map((f, i) => { const b = nut(i ? chuP(f, 'Chúc Xuân') : f[2], () => doiP({ font: f[0] }, 1)); b._v = f[0]; if (i) { b.style.fontFamily = `"${f[0]}","Charm",cursive`; b.style.fontWeight = f[1]; b.setAttribute('aria-label', f[2] || f[0]) } return b })) }
+  const dayPhong = () => App.hangPhong($('pFont'), F_CHUC, v => doiP({ font: v === 'theo' ? '' : v }, 1), P().font);
   $('pChu').oninput = e => D === 'tranh' ? doiChu(e.target.value, 1000) : doiP(laDoi() ? { doi: e.target.value } : { chu: e.target.value, tay: true }, 1); $('pCau').oninput = e => doiP({ cau: e.target.value, tay: true, cauTay: true }, 1); $('pLac').oninput = e => doiP({ lac: e.target.value }, 1); $('pDau').oninput = e => doiP({ dau: e.target.value }, 1);
   $('pLogo').onchange = e => doiP({ logo: e.target.checked }, 1); $('pLo').onchange = e => doiP({ lo: e.target.checked }); $('pBot').onclick = () => doiP({ so: Math.max(1, P().so - 1) }); $('pThem').onclick = () => doiP({ so: Math.min(50, P().so + 1) });
   $('pTatCa').onclick = async () => { await phongP(); const tr = D === 'tranh'; KhoMau.mo({ ten: tr ? 'Mẫu tranh thư pháp' : 'Mẫu liễn Tết', nhom: dsNhom(), mau: tr ? Tranh.MAU : Tranh.LIEN, co: coHinh, ve: veHinh, chon: P().mau, nhomNay: '', dat: chon }) };

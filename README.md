@@ -6,7 +6,7 @@ Web app ghép khung Tết, Valentine lên ảnh khách chụp tại cửa hàng 
 
 Settings > Pages > Source: "Deploy from a branch" > chọn nhánh mặc định, thư mục `/ (root)` > Save. Không cần build.
 
-Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân viên vẫn dùng bản cũ.
+Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân viên vẫn dùng bản cũ. Phông, thư viện và biểu tượng nằm ở kho riêng (`BEN`), không tải lại khi cập nhật. Thay nội dung một file trong `BEN` mà giữ nguyên tên thì tăng thêm `LAN`.
 
 ## Claude tự động
 
@@ -20,11 +20,25 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 ## Lịch
 
-`lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Mẫu cổ truyền ở `MAU`, 50 mẫu hiện đại ở `lichmoi.js` (mỗi mẫu một dòng trong `DS`).
+`lich.js` tính ngày âm (múi giờ Việt Nam), ngày lễ và vẽ trang lịch. Sửa tên lễ ở `LE_D` (dương lịch), `LE_A` (âm lịch); số 1 là ngày nghỉ. Mẫu cổ truyền ở `MAU`, 74 mẫu còn lại ở `lichmoi.js` (mỗi mẫu một dòng trong `DS`), gồm ba nhóm Lịch xưa, Cổ điển, Màu xưa.
 
 ## Mẫu ảnh
 
-`mau.js` và `ve.js` chứa mẫu Tết, Valentine, ông bà. `maumoi.js` chứa 50 kiểu dàn trang hiện đại (`KIEU`) và 15 thể loại đời sống (`LOAI`), mỗi thể loại 50 mẫu.
+`mau.js` và `ve.js` chứa mẫu Tết, Valentine, ông bà. `maumoi.js` chứa 50 kiểu dàn trang hiện đại (`KIEU`) và 15 thể loại đời sống (`LOAI`), mỗi thể loại 50 mẫu. `mauxua.js` thêm 134 mẫu: Lịch bloc xưa, Tết xưa, Cổ điển, Cổ xưa, Màu ảnh xưa, Hiện đại mới.
+
+## Lịch bloc xưa và bao lì xì
+
+- `bloc.js` vẽ tờ lịch bloc giấy mỏng kiểu 1990, 1992 cho bất kỳ ngày nào: 14 mẫu (`MAU`), ba kiểu là một tờ, tờ có ảnh khách, cả cuốn treo trên bìa. Mỗi ngày một câu ca dao, tục ngữ (`CAU`).
+- `lixi.js` vẽ bao lì xì 12 mẫu. Bản in là tờ trải phẳng 100 x 283 mm, mỗi tờ A4 được 2 bao: cắt theo viền, gấp theo nét đứt, dán hai tai.
+- `xuong.js` là khung chung cho hai màn hình này: xem trước, chọn mẫu, chữ, dựng bản in. Lựa chọn lần trước nằm trong localStorage.
+
+## Viết giúp
+
+`viet.js` gắn nút "Viết giúp" vào mọi ô chữ. Gõ vài chữ như "mẹ 60 tuổi" là có ngay 8 câu soạn trên máy, không cần mạng. Đã nối Claude thì đường `/viet` của `may-chu/` viết thêm 6 câu và sửa được câu nhân viên tự gõ. Thêm chủ đề ở bảng `CD`, gắn vào ô mới bằng `Viet.gan('id ô', {ten, loai, dip})` ở cuối `xuong.js`.
+
+## Các bước trong hộp thoại
+
+`buoc.js` chia hộp thoại thành từng bước: bọc mỗi phần trong `<section data-buoc="Tên bước">` là có thanh bước và nút Tiếp. Nút tạo bản in chỉ hiện ở bước cuối.
 
 ## Thiệp tặng quà
 
@@ -36,7 +50,7 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 `cautranh.js` chứa 200 câu nhỏ cho tranh, chia 10 chủ đề. Đổi chữ lớn thì câu nhỏ đổi theo: lấy ngay câu có sẵn, rồi Claude (đường `/cau` của `may-chu/`) viết 5 câu mới. Câu nhân viên tự gõ thì giữ nguyên.
 
-`khomau.js` là hộp "Xem tất cả mẫu" dùng chung cho thiệp, lịch, tranh và liễn, chỉ vẽ mẫu đang hiện trên màn hình.
+`khomau.js` là hộp "Xem tất cả mẫu" dùng chung cho mọi tính năng, chỉ vẽ mẫu đang hiện trên màn hình.
 
 ## Ghép ảnh, ảnh thẻ, hàng chờ in
 
@@ -65,7 +79,7 @@ Thử với trang khác: `TRAM_THU=http://localhost:8611/Checkinphotobook/tram.h
 
 ## Ảnh nét cao
 
-`xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas.
+`xuat.js` dựng ảnh theo từng dải, `nen.js` nén ở luồng riêng, nên xuất được 8K (cạnh dài 7680) dù iPhone giới hạn cỡ canvas. In nhiều trang thì `Xuat.nhieu` dựng hai trang cùng lúc trên máy từ 4 nhân.
 
 ## Phông chữ
 

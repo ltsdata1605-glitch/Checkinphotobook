@@ -26,18 +26,27 @@ const Tranh = (() => {
   };
   /* [vân, màu sáng, màu sẫm] */
   const NEN = {
+    do: ['xuyen', '#ede1c5', '#b99b66'], diep: ['loang', '#f7eed6', '#dfcda0'], dieuc: ['kraft', '#c4382c', '#7c1a14'], mong: ['xuyen', '#f5ebcf', '#dac493'],
     co: ['giay', '#f7ecd0', '#c79a55'], cos: ['giay', '#fbf4e2', '#d9b983'], cod: ['giay', '#e9d3a0', '#9a6a2e'], hoe: ['giay', '#f3dc9e', '#b98326'], trang: ['xuyen', '#fbfaf7', '#cfccc4'], xam: ['xuyen', '#eef0ee', '#b9bfbd'], suong: ['loang', '#eef3f3', '#a9bcc0'], bang: ['loang', '#e3edf1', '#8fb0bf'], hong: ['loang', '#fdf1ee', '#eebfb8'], ngoc: ['loang', '#edf4ec', '#aecbb0'], kem: ['xuyen', '#fbf5e9', '#d8c8a8'], tia: ['loang', '#f4effa', '#c0add6'],
     go: ['go', '#ecd0a0', '#b27a3e'], gos: ['go', '#f6e6c8', '#d0a873'], god: ['go', '#7a4c2c', '#341c0e'], gog: ['go', '#a4522f', '#54200f'], gox: ['go', '#c9c0b2', '#857a6b'], van: ['van', '#e2bf8b', '#94602f'], vand: ['van', '#6e4a31', '#2b180d'], vant: ['van', '#f3eee4', '#bcae99'],
     kraft: ['kraft', '#d9b588', '#a2743f'], kraftd: ['kraft', '#c0935d', '#7e5427'], krafts: ['kraft', '#ead2b0', '#bf9762'], kraftden: ['kraft', '#3a3532', '#151312'], kraftdo: ['kraft', '#b7322b', '#74140f'], kraftx: ['kraft', '#58705a', '#2d3f30'], song: ['song', '#d6b084', '#9b6d3a'],
     dieu: ['xuyen', '#d2161f', '#8d0a12'], lua: ['lua', '#c1141d', '#6d060d'], luad: ['lua', '#8f0e17', '#470308'], luav: ['lua', '#f2c04a', '#b67a14'], luax: ['lua', '#12483f', '#06231e'], luan: ['lua', '#173156', '#081528'], luat: ['lua', '#5a1f4f', '#280a24'], vang: ['vang', '#ffe9a6', '#b57a16'], den: ['da', '#1d1c1c', '#5b554b'], than: ['kraft', '#232323', '#0d0d0d'], hoan: ['da', '#f5f3ef', '#a8a29a'], hongdao: ['lua', '#f6a6b4', '#d5607c'], camd: ['lua', '#e8641e', '#a5380a'],
   };
-  const nhoVan = new Map();
-  function van(ma, W, H, px) { // vẽ vân một lần rồi dùng lại; px: số điểm ảnh cạnh ngắn
-    const k = [ma, W, H, px].join(); if (nhoVan.has(k)) return nhoVan.get(k); const [f, a, b] = NEN[ma], z = px / Math.min(W, H), cv = tam(W * z, H * z), c = cv.getContext('2d'), d = c.createImageData(cv.width, cv.height), p = d.data, A = so(a), B = so(b), F = VAN[f]; let i = 0;
-    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) { const v = F(x / z, y / z, W, H)[0] + .08, t = v < 0 ? 0 : v > 1 ? 1 : v, s = v < 0 ? Math.min(.5, -v) * 90 : 0; p[i++] = A[0] + (B[0] - A[0]) * t + s; p[i++] = A[1] + (B[1] - A[1]) * t + s; p[i++] = A[2] + (B[2] - A[2]) * t + s * .8; p[i++] = 255 }
-    c.putImageData(d, 0, 0); if (/^kraft|^song|^trang|^than/.test(ma)) { const R = rng(5), n = px > 600 ? 900 : 200; for (let j = 0; j < n; j++) { const x = R() * cv.width, y = R() * cv.height, g = R() * TAU, l = (6 + R() * 16) * z; c.strokeStyle = R() < .5 ? mo(b, .4) : '#ffffff40'; c.lineWidth = .8 * z; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + C(g) * l * .6, y + S(g + .5) * l * .6, x + C(g) * l, y + S(g) * l); c.stroke() } }
-    if (nhoVan.size > 7) { const [q, v] = nhoVan.entries().next().value; v.width = v.height = 0; nhoVan.delete(q) } nhoVan.set(k, cv); return cv;
+  const nhoVan = new Map(), khoaV = (ma, W, H, px) => [ma, W, H, px].join(); let thieu = null;
+  function* dungVan(ma, W, H, px) { // vẽ vân từng khúc hàng, để chỗ nào cần thì nghỉ giữa chừng cho màn hình mượt
+    const [f, a, b] = NEN[ma], z = px / Math.min(W, H), cv = tam(W * z, H * z), c = cv.getContext('2d'), d = c.createImageData(cv.width, cv.height), p = d.data, A = so(a), B = so(b), F = VAN[f]; let i = 0;
+    for (let y = 0; y < cv.height; y++) { if (y % 12 === 11) yield; for (let x = 0; x < cv.width; x++) { const v = F(x / z, y / z, W, H)[0] + .08, t = v < 0 ? 0 : v > 1 ? 1 : v, s = v < 0 ? Math.min(.5, -v) * 90 : 0; p[i++] = A[0] + (B[0] - A[0]) * t + s; p[i++] = A[1] + (B[1] - A[1]) * t + s; p[i++] = A[2] + (B[2] - A[2]) * t + s * .8; p[i++] = 255 } }
+    c.putImageData(d, 0, 0); if (/^kraft|^song|^trang|^than|^do$/.test(ma)) { const R = rng(5), n = px > 600 ? 900 : 200; for (let j = 0; j < n; j++) { const x = R() * cv.width, y = R() * cv.height, g = R() * TAU, l = (6 + R() * 16) * z; c.strokeStyle = R() < .5 ? mo(b, .4) : '#ffffff40'; c.lineWidth = .8 * z; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + C(g) * l * .6, y + S(g + .5) * l * .6, x + C(g) * l, y + S(g) * l); c.stroke() } }
+    return cv;
   }
+  const catVan = (k, cv) => { if (nhoVan.size > 7) { const [q, v] = nhoVan.entries().next().value; v.width = v.height = 0; nhoVan.delete(q) } nhoVan.set(k, cv); return cv };
+  function van(ma, W, H, px) { // vẽ vân một lần rồi dùng lại; px: số điểm ảnh cạnh ngắn
+    const k = khoaV(ma, W, H, px); if (nhoVan.has(k)) return nhoVan.get(k); if (thieu && px > 400) { thieu.push([ma, W, H, px]); return van(ma, W, H, 300) }
+    const g = dungVan(ma, W, H, px); let r; do r = g.next(); while (!r.done); return catVan(k, r.value);
+  }
+  /* xem trước: vẽ ngay bằng vân thô, trả về các vân mịn còn thiếu. bu() dựng vân mịn từng chút một rồi vẽ lại */
+  function nhanh(f) { thieu = []; try { f(); return thieu } finally { thieu = null } }
+  async function bu(l, thoi = () => false) { for (const x of l) { const k = khoaV(...x); if (nhoVan.has(k)) continue; const g = dungVan(...x); let r, t = performance.now(); while (!(r = g.next()).done) if (performance.now() - t > 9) { await new Promise(q => setTimeout(q)); if (thoi()) return; t = performance.now() } if (!nhoVan.has(k)) catVan(k, r.value) } }
 
   /* ---- nét bút lông: nhiều sợi song song, cuối nét khô mực ---- */
   function but(c, f, w, k, { n = 42, kho = .5, s = 1, a = .9, d = t => 1 } = {}) {
@@ -206,7 +215,7 @@ const Tranh = (() => {
 
   /* ---- nền và họa tiết dựng một lần, dùng lại cho mọi dải khi xuất ---- */
   const nhoNen = new Map(); const donNen = () => { for (const m of [nhoNen, nhoVan]) { for (const v of m.values()) v.width = v.height = 0; m.clear() } if (lop) lop.width = lop.height = 1 };
-  function nenTranh(khoa, W, H, px, ma, ve) { const k = khoa + '|' + px; if (nhoNen.has(k)) return nhoNen.get(k); const z = px / Math.min(W, H), cv = tam(W * z, H * z), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(van(ma, W, H, Math.min(px, 1200)), 0, 0, cv.width, cv.height); c.scale(z, z); ve(c); if (nhoNen.size > (px > 1500 ? 0 : 3)) { const [q, v] = nhoNen.entries().next().value; v.width = v.height = 0; nhoNen.delete(q) } nhoNen.set(k, cv); return cv }
+  function nenTranh(khoa, W, H, px, ma, ve) { const k = khoa + '|' + px; if (nhoNen.has(k)) return nhoNen.get(k); if (thieu && px > 400) { const v = [ma, W, H, Math.min(px, 1200)]; if (!nhoVan.has(khoaV(...v))) { thieu.push(v); return nenTranh(khoa, W, H, 300, ma, ve) } } const z = px / Math.min(W, H), cv = tam(W * z, H * z), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(van(ma, W, H, Math.min(px, 1200)), 0, 0, cv.width, cv.height); c.scale(z, z); ve(c); if (nhoNen.size > (px > 1500 ? 0 : 3)) { const [q, v] = nhoNen.entries().next().value; v.width = v.height = 0; nhoNen.delete(q) } nhoNen.set(k, cv); return cv }
   const mucNen = n => n < 400 ? 300 : n < 1500 ? 1000 : 2400;
   const W0 = 1000, H0 = 1414;
   /* o: {mau, chu, cau, lac (lạc khoản), dau (chữ trên dấu), font, logo, muc, cat: [x, y, w, h] phần cần vẽ khi ghép nhiều tờ} */
@@ -288,5 +297,5 @@ const Tranh = (() => {
   const CHU_LIEN = ['Phúc', 'Lộc', 'Thọ', 'Tết', 'Xuân', 'An', 'Tài', 'Phát', 'Đức', 'Tâm', 'Hỷ', 'Cát Tường', 'Như Ý', 'Phú Quý', 'Bình An', 'Vạn Sự Như Ý', 'Cung Chúc Tân Xuân', 'An Khang Thịnh Vượng', 'Tấn Tài Tấn Lộc', 'Mã Đáo Thành Công', 'Tân Niên Hạnh Phúc'];
   const CAU_DOI = ['Phúc Thọ An Khang Thịnh Vượng\nLộc Tài Như Ý Cát Tường', 'Tân Niên Hạnh Phúc Bình An Tiến\nXuân Nhật Vinh Hoa Phú Quý Lai', 'Phúc Mãn Đường Niên Tăng Phú Quý\nĐức Lưu Quang Nhật Tiến Vinh Hoa', 'Xuân Sang Hạnh Phúc Bình An Đến\nTết Tới Vinh Hoa Phú Quý Về', 'Cung Chúc Tân Xuân\nVạn Sự Như Ý'];
   const CHU_TRANH = ['Phúc', 'Lộc', 'Thọ', 'Tâm', 'Đức', 'Nhẫn', 'An', 'Hiếu', 'Trí', 'Tín', 'Nghĩa', 'Thiện', 'Bình An', 'An Nhiên', 'Gia Đình', 'Cha Mẹ', 'Tri Ân', 'Cát Tường', 'Như Ý', 'Thành Công', 'Tân Gia', 'Hạnh Phúc'];
-  return { MAU, NHOM, HINH, KIEU, LIEN, CHU_LIEN, CAU_DOI, CHU_TRANH, NEN, van, ve, veLien, veTuong, veTreo, coLien, dauDo, donNen, canPhong, GIONG, co: () => [W0, H0], coPhong(l) { coRieng = new Set(l) }, HT };
+  return { MAU, NHOM, HINH, KIEU, LIEN, CHU_LIEN, CAU_DOI, CHU_TRANH, NEN, van, nhanh, bu, ve, veLien, veTuong, veTreo, coLien, dauDo, donNen, canPhong, GIONG, co: () => [W0, H0], coPhong(l) { coRieng = new Set(l) }, HT };
 })();

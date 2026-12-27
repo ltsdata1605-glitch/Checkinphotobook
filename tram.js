@@ -29,12 +29,47 @@
     $('cho').replaceChildren(...hang.map(v => { const g = v.bo.giay, khac = khoCua(g) !== khay, dang = dangIn === v.id;
       return dong(v.ten || 'Khách', mo(g, v.bo.trang.length, v.bo.loai, v.tao), dang ? '' : loiIn.get(v.id) || (v.ban ? 'Laptop khác đang in bản này.' : khac ? `Cần giấy ${tenKho(g)}. Đổi giấy trong khay rồi chọn khổ ở trên.` : ''), dang ? [Object.assign(document.createElement('em'), { textContent: 'Đang in' })] : [nut('In', () => { choIn.add(v.id); loiIn.delete(v.id); lam() }, 'phu'), nut('Xóa', () => xoaCho(v), 'do')]) }));
     $('trong').hidden = hang.length > 0;
-    $('xong').replaceChildren(...cu.map(b => dong(b.ten || 'Khách', mo(b.trang.giay, b.trang.trang.length, b.loai, b.luc), b.do ? 'Laptop tắt giữa chừng. Xem máy in đã ra bản này chưa.' : '', [nut('In lại', () => inLai(b), 'phu')], xemTruoc(b)))); $('xongTrong').hidden = cu.length > 0; $('donCu').hidden = !cu.length;
+    $('xong').replaceChildren(...cu.map(b => dong(b.ten || 'Khách', mo(b.trang.giay, b.trang.trang.length, b.loai, b.luc) + (b.may ? ' · ' + b.may : ''), b.do ? 'Laptop tắt giữa chừng. Xem máy in đã ra bản này chưa.' : '', [nut('In lại', () => inLai(b), 'phu')], xemTruoc(b)))); $('xongTrong').hidden = cu.length > 0; $('donCu').hidden = !cu.length;
   }
 
   /* ---- in ---- */
-  const LOI_IN = { 'chưa có máy in': 'Laptop chưa cài máy in nào.', 'không thấy máy in đã chọn': 'Không thấy máy in đã chọn. Vào Cài đặt để chọn lại.' }, daBao = new Set();
+  const LOI_IN = { 'chưa có máy in': 'Laptop chưa cài máy in nào.', 'không thấy máy in đã chọn': 'Không thấy máy in đã chọn. Chọn lại ở ô Máy in mặc định của trạm.' }, daBao = new Set();
+  /* Máy in mặc định của Windows hay là máy in ảo (WPS, PDF): nhận bản in, báo xong mà không ra giấy. Nên luôn in vào một máy in thật đã chọn. */
+  const MAY_AO = /pdf|xps|onenote|fax|wps|kingsoft|foxit|virtual|image writer|snagit|anydesk|teamviewer|ultraviewer/i; let tenMay = '';
+  const laAo = m => MAY_AO.test(m.ten + ' ' + m.ma);
+  let veMayCu = '';
+  function veMay(c, loi = '') { // danh sách máy in ở màn hình chính, chỉ vẽ lại khi có thay đổi
+    const m = c.dsMay.find(m => m.ma === c.mayIn), k = JSON.stringify([c.mayIn, c.dsMay, loi]); if (k === veMayCu) return; veMayCu = k; tenMay = m?.ten || '';
+    const nhom = (t, l) => { if (!l.length) return ''; const g = document.createElement('optgroup'); g.label = t; g.append(...l.map(m => new Option(m.ten, m.ma))); return g };
+    $('mayIn').replaceChildren(...(c.mayIn ? m ? [] : [new Option('Không thấy: ' + c.mayIn, c.mayIn)] : [new Option('Chưa chọn máy in', '')]), nhom('Máy in', c.dsMay.filter(m => !laAo(m))), nhom('Máy in ảo, không ra giấy', c.dsMay.filter(laAo))); $('mayIn').value = c.mayIn;
+    const xau = loi || (c.mayIn && !m ? 'Không thấy máy in này. Kiểm tra máy in đã bật và cắm dây, hoặc chọn máy khác.' : m && laAo(m) ? 'Đây là máy in ảo, không ra giấy. Chọn máy in khác.' : '');
+    $('mayMo').textContent = xau || 'Mọi bản in chỉ gửi tới máy này, kể cả khi Windows đổi máy in mặc định.'; $('mayMo').dataset.t = xau ? 'xau' : '';
+  }
+  async function mayDung() {
+    if (!APP) return; const c = await APP.cai();
+    if (!c.mayIn) { const that = c.dsMay.filter(m => !laAo(m)); if (that.length === 1) await APP.dat({ mayIn: c.mayIn = that[0].ma }); else { const loi = that.length ? 'Laptop có nhiều máy in. Chọn máy in ảnh ở đây.' : 'Không thấy máy in thật nào. Kiểm tra máy in đã cài trên laptop.'; veMay(c, loi); throw Object.assign(Error('may'), { k: 'in', loi: that.length ? 'Chưa chọn máy in. Chọn ở ô Máy in mặc định của trạm.' : loi }) } }
+    veMay(c);
+  }
+  /* Hiệu ứng ảnh chạy ra từ máy in. Chỉ chạy ra khi máy in đã nhận, không làm chậm việc in. Nằm trong #app nên không lọt vào giấy in. */
+  const THE = (l, ...c) => { const d = document.createElement('div'); d.className = l; d.append(...c); return d }; let canh = null;
+  function dongCanh(c, nhanh) { if (!c || c.het) return; c.het = true; if (canh === c) canh = null; const x = () => { c.o.remove(); c.u.forEach(v => URL.revokeObjectURL(v)) }; if (nhanh) return x(); c.o.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' }); setTimeout(x, 350) }
+  function moCanh(b) {
+    const g = b.trang.giay, u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
+    const to = THE('toRa', ...b.trang.trang[0].map(q => Xuat.oAnh(q, url(q.x), g)), THE('loang')), chu = document.createElement('p'), o = THE('mayChay', THE('mayHinh', THE('den')), THE('khe', to), chu); o.style.setProperty('--ti', g[0] / g[1]); to.style.aspectRatio = g.join('/'); chu.textContent = `Đang gửi máy in: ${b.ten || 'Khách'}`;
+    const c = { b, o, to, chu, u, ten: b.ten || 'Khách' }; o.onclick = () => dongCanh(c); return c;
+  }
+  function batDauCanh(b) { if (canh?.ra) return; dongCanh(canh, true); canh = moCanh(b); $('app').append(canh.o) } // tờ trước còn đang chạy ra thì để chạy nốt
+  function anhRa(b) {
+    if (!canh || canh.ra || canh.b !== b) { dongCanh(canh, true); canh = moCanh(b); $('app').append(canh.o) }
+    const c = canh; c.ra = true; c.o.classList.add('ra'); c.chu.textContent = `Đã gửi máy in: ${c.ten}`; const it = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (it) c.to.style.transform = 'none'; else {
+      c.to.animate([0, .16, .19, .38, .41, .62, .65, 1].map((v, i) => ({ transform: `translateY(${-101 + 101 * v}%)`, offset: [0, .14, .2, .36, .42, .6, .66, 1][i] })), { duration: 2600, fill: 'forwards', easing: 'linear' });
+      c.to.lastChild.animate({ transform: ['translateX(-130%) skewX(-18deg)', 'translateX(230%) skewX(-18deg)'] }, { duration: 900, delay: 2600, fill: 'both', easing: 'ease-in-out' });
+    }
+    setTimeout(() => dongCanh(c), it ? 2000 : 4400);
+  }
   async function inRa({ giay, trang, vien }) {
+    await mayDung();
     const o = $('print'), u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
     $('trangIn').textContent = `@page{size:${giay[0]}mm ${giay[1]}mm;margin:0}@media print{#print .to{width:${giay[0]}mm;height:${giay[1] - .3}mm}}`; o.classList.toggle('vien', !!vien);
     try { o.replaceChildren(...trang.map(tr => { const d = document.createElement('div'); d.className = 'to'; d.append(...tr.map(q => Xuat.oAnh(q, url(q.x), giay))); return d })); await Promise.all([...o.querySelectorAll('img')].map(i => i.decode()));
@@ -43,9 +78,10 @@
   }
   async function thuNho(x) { const im = await createImageBitmap(x.b, { resizeWidth: 160, resizeQuality: 'medium' }), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close(); return c.convertToBlob({ type: 'image/jpeg', quality: .8 }) }
   async function inViec(v) { // cất vào laptop trước khi in, nên tắt máy giữa chừng cũng không in trùng
+    await mayDung();
     await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3); const trang = await Cau.nhan(v, k => tt(`Đang tải bản in của ${v.ten || 'khách'}: ${Math.round(k * 100)}%`, 'tot'));
     const anh = [...new Set(trang.trang.flat().map(q => q.x))], nho = []; for (const x of anh) nho.push(await thuNho(x)); await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3);
-    const b = { id: v.id, ten: v.ten, loai: v.bo.loai, luc: Date.now(), trang, anh, nho, do: true }; await luu(b); cu.unshift(b); tt(`Đang gửi máy in: ${v.ten || 'Khách'}`, 'tot'); try { await inRa(trang) } catch (e) { cu = cu.filter(x => x !== b); await bo(b.id); throw e } b.do = false; b.luc = Date.now(); await luu(b);
+    const b = { id: v.id, ten: v.ten, loai: v.bo.loai, luc: Date.now(), trang, anh, nho, do: true }; await luu(b); cu.unshift(b); batDauCanh(b); tt(`Đang gửi máy in: ${v.ten || 'Khách'}`, 'tot'); try { await inRa(trang) } catch (e) { if (!canh?.ra) dongCanh(canh, true); cu = cu.filter(x => x !== b); await bo(b.id); throw e } anhRa(b); b.do = false; b.luc = Date.now(); b.may = tenMay; await luu(b);
     await Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 6).catch(() => 0); hang = hang.filter(x => x.id !== v.id);
   }
   async function lam() {
@@ -58,11 +94,11 @@
       }
     } finally { chay = false; dangIn = ''; ve(); sanSang(); if (coMoi) location.reload() }
   }
-  async function inLai(b) { if (chay) return tt('Đang in bản khác. Chờ xong rồi bấm In lại.'); chay = true; tt(`Đang in lại: ${b.ten || 'Khách'}`, 'tot'); try { await inRa(b.trang); if (b.do) { b.do = false; await luu(b) } } catch (e) { tt(e.loi || 'Chưa in lại được. Bấm lại lần nữa.', 'xau'); await cho(3500) } chay = false; ve(); sanSang(); lam() }
+  async function inLai(b) { if (chay) return tt('Đang in bản khác. Chờ xong rồi bấm In lại.'); chay = true; tt(`Đang in lại: ${b.ten || 'Khách'}`, 'tot'); batDauCanh(b); try { await inRa(b.trang); anhRa(b); b.do = false; b.may = tenMay; await luu(b) } catch (e) { if (!canh?.ra) dongCanh(canh, true); tt(e.loi || 'Chưa in lại được. Bấm lại lần nữa.', 'xau'); await cho(3500) } chay = false; ve(); sanSang(); lam() }
   async function xoaCho(v) { if (!confirm(`Bỏ bản in của ${v.ten || 'Khách'}? Bản này sẽ không được in.`)) return; try { await Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 3); hang = hang.filter(x => x !== v); ve() } catch (e) { if (e.k !== 404) alert('Chưa xóa được. Kiểm tra mạng.') } }
 
   /* ---- nối máy chủ ---- */
-  const sanSang = () => { if (!chay && ws?.readyState === 1) tt('Sẵn sàng nhận bản in', 'tot') };
+  const sanSang = () => { if (!chay && ws?.readyState === 1) MAY_AO.test(tenMay) ? tt('Đang chọn máy in ảo, không ra giấy', 'xau') : tt(tenMay ? `Sẵn sàng in ra ${tenMay}` : 'Sẵn sàng nhận bản in', 'tot') };
   async function layHang() { const d = await (await Cau.goi('/viec', {}, 2)).json(); hang = d.viec; ve(); lam() }
   async function noi() {
     clearTimeout(tNoi); if (!ma) return; if (ws && ws.readyState < 2) return;
@@ -75,18 +111,18 @@
     } catch (e) { ws = null; if (e.k === 401) return hoiMa('Mã nhân viên chưa đúng. Nhập lại.'); mat() }
   }
   function mat() { if (!ma) return; if (!chay) tt('Mất kết nối, đang nối lại', 'xau'); clearTimeout(tNoi); tNoi = setTimeout(noi, Math.min(20000, 1000 * thuLai)); thuLai *= 2 }
-  setInterval(() => { if (ws?.readyState === 1) { for (const k of [...loiIn.keys()]) loiIn.delete(k); layHang().catch(() => 0) } docCu().then(ve).catch(() => 0) }, 60000); // phòng khi lỡ tin báo
+  setInterval(() => { if (APP && ma) mayDung().then(sanSang).catch(() => 0); if (ws?.readyState === 1) { for (const k of [...loiIn.keys()]) loiIn.delete(k); layHang().catch(() => 0) } docCu().then(ve).catch(() => 0) }, 60000); // phòng khi lỡ tin báo
   addEventListener('online', () => { thuLai = 1; noi() });
 
   /* ---- mã nhân viên và cài đặt ---- */
   function hoiMa(t = '') { ma = ''; ghi('ma', ''); $('chinh').hidden = true; $('nhap').hidden = false; $('nhapLoi').textContent = t; tt('Chưa kết nối'); $('ma').value = ''; $('ma').focus() }
   $('nhap').onsubmit = async e => { e.preventDefault(); const b = $('nhap').querySelector('button'); ma = $('ma').value.trim(); if (!ma) return; b.disabled = true; $('nhapLoi').textContent = ''; try { await Cau.goi('/tt'); ghi('ma', ma); vao() } catch (l) { ma = ''; $('nhapLoi').textContent = l.k === 401 ? 'Mã nhân viên chưa đúng.' : 'Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.' } b.disabled = false };
-  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); noi() }
+  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); mayDung().catch(() => 0).then(noi) }
   $('tuIn').onchange = e => { tu = e.target.checked; ghi('tu', tu); lam() };
   $('donCu').onclick = async () => { if (!confirm('Xóa danh sách đã in? Các bản này sẽ không in lại được.')) return; for (const b of cu) await bo(b.id); cu = []; ve() };
-  async function docApp() { const c = await APP.cai(); $('mayIn').replaceChildren(new Option('Máy in mặc định của Windows', ''), ...c.dsMay.map(m => new Option(m.ten, m.ma))); if (c.mayIn && !c.dsMay.some(m => m.ma === c.mayIn)) $('mayIn').append(new Option('Không thấy: ' + c.mayIn, c.mayIn)); $('mayIn').value = c.mayIn; $('khoIn').value = c.kho; $('tuChay').checked = c.tuChay; $('phienApp').textContent = `App Trạm in ${c.phienBan}` }
+  async function docApp() { const c = await APP.cai(); $('khoIn').value = c.kho; $('tuChay').checked = c.tuChay; $('phienApp').textContent = `App Trạm in ${c.phienBan}` }
   if (!APP && CAU_HINH.taiTram && /Windows NT/.test(navigator.userAgent)) { $('taiApp').hidden = false; $('taiApp').querySelector('a').href = CAU_HINH.taiTram }
-  if (APP) { $('caiApp').hidden = false; $('caiWeb').hidden = true; $('mayIn').onchange = e => APP.dat({ mayIn: e.target.value }); $('khoIn').onchange = e => APP.dat({ kho: e.target.value }); $('tuChay').onchange = e => APP.dat({ tuChay: e.target.checked }) }
+  if (APP) { $('caiApp').hidden = $('mayO').hidden = false; $('caiWeb').hidden = true; addEventListener('focus', () => { if (ma) mayDung().then(sanSang).catch(() => 0) }); $('mayIn').onchange = async e => { await APP.dat({ mayIn: e.target.value }); await mayDung().catch(() => 0); loiIn.clear(); sanSang(); lam() }; $('khoIn').onchange = e => APP.dat({ kho: e.target.value }); $('tuChay').onchange = e => APP.dat({ tuChay: e.target.checked }) }
   $('moCai').onclick = () => { if (APP) docApp().catch(() => 0); $('dCai').showModal() }; $('dongCai').onclick = () => $('dCai').close();
   $('thoat').onclick = () => { if (!confirm('Xóa mã nhân viên trên laptop này? Trạm in ngừng nhận bản in cho tới khi nhập lại mã.')) return; $('dCai').close(); const w = ws; ws = null; w?.close(); hoiMa() };
   $('thu').onclick = async () => { // tờ thử: khung cách mép 1 cm và thước 10 cm để đo

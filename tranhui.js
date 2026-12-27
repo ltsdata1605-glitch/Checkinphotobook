@@ -33,23 +33,45 @@
   function dayMau(cuon) { const l = (D === 'tranh' ? Tranh.MAU : Tranh.LIEN).filter(m => m.nhom === nhomP); $('pMau').replaceChildren(...l.map(m => KhoMau.the(m, coHinh(m), m.id === P().mau, () => chon(m)))); if (cuon) $('pMau').scrollLeft = 0; phongP().then(() => $('dTranh').open && KhoMau.dan($('pMau'), veHinh)) }
   function chon(m) { const p = P(); p.mau = m.id; if (D === 'tranh' && !p.tay) { p.chu = m.chu; p.cau = m.cau } if (m.nhom !== nhomP) { nhomP = m.nhom; dayMau(1) } doiP() }
   function doiP(o, hinh) { Object.assign(P(), o || {}); pSan = null; luot++; dongP(); henP(); clearTimeout(tGhi); tGhi = setTimeout(() => { try { localStorage.setItem('anhxuan-' + D, JSON.stringify(P())) } catch { } }, 400); if (hinh) { clearTimeout(tHen); tHen = setTimeout(dayMau, 700) } }
+  /* ---- câu nhỏ hợp với chữ lớn: có sẵn ngay trong máy, Claude viết thêm khi có mạng ---- */
+  const khoa = t => t.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(), nhoCau = new Map(); let chuNay = null, cdP = CAU_TRANH[0].id, luotC = 0, tC = 0, hinhCau = '';
+  const cdCua = t => { const k = khoa(t); return k && (CAU_TRANH.find(c => c.chu.some(x => khoa(x) === k)) || CAU_TRANH.find(c => c.chu.some(x => ` ${k} `.includes(` ${khoa(x)} `)))) };
+  const cauSan = t => { const k = khoa(t), rieng = Tranh.MAU.filter(m => khoa(m.chu) === k).map(m => m.cau).filter(x => x && x.length <= 60 && !x.includes('\n')), l = (rieng.length ? rieng : cdCua(t)?.cau || []).filter(x => x !== P().cau); return l.length ? l[Math.random() * l.length | 0] : '' };
+  function dongCauP() {
+    if (D !== 'tranh') return; const p = P(), k = khoa(p.chu); if (k !== chuNay) { chuNay = k; luotC++; $('pCauMoi').disabled = false; $('pCauMsg').textContent = ''; cdP = cdCua(p.chu)?.id || cdP }
+    const moi = nhoCau.get(k) || [], h = JSON.stringify([k, cdP, moi]), co = App.coClaude(); $('pCauMoi').hidden = !co;
+    const cau = t => { const b = nut(t, () => doiP({ cau: t, tay: true, cauTay: false }, 1)); b._v = t; return b };
+    if (h !== hinhCau) { hinhCau = h; $('pCauC').replaceChildren(...moi.map(cau)); $('pCauDs').replaceChildren(...CAU_TRANH.find(c => c.id === cdP).cau.map(cau)); $('pCauDs').scrollTop = 0; day('pCd', CAU_TRANH.map(c => [c.id, c.ten]), cdP, v => { cdP = v; dongCauP() }); const n = $('pCd').querySelector('[aria-pressed=true]'); if (n && $('dTranh').open) $('pCd').scrollLeft = n.offsetLeft - ($('pCd').clientWidth - n.offsetWidth) / 2 }
+    for (const b of [...$('pCauC').children, ...$('pCauDs').children]) b.setAttribute('aria-pressed', b._v === p.cau);
+  }
+  async function claudeCau(them) { // them: bấm viết câu khác. Không thì chỉ thay câu máy vừa chọn, không đụng câu tự gõ
+    const p = P(), t = p.chu.trim(), k = khoa(t); if (!t || D !== 'tranh' || !App.coClaude()) return; const cu = nhoCau.get(k), truoc = p.cau, dat = l => { if ((them || !p.cauTay) && p.cau === truoc && !$('pTao').hidden) doiP({ cau: l[0], tay: true, cauTay: false }, 1); else dongCauP() };
+    if (cu && !them) return dat(cu); const me = ++luotC; $('pCauMsg').textContent = `Claude đang viết câu cho chữ "${t.replace(/\n/g, ' ')}"...`; $('pCauMoi').disabled = true; let loi = '';
+    try { const r = await App.hoiCau(t, [...new Set([...(cu || []), truoc])].filter(Boolean)), l = [...new Set((Array.isArray(r.cau) ? r.cau : []).filter(x => typeof x === 'string').map(x => x.trim().replace(/\s+/g, ' ')).filter(x => x && x.length <= 120))].slice(0, 5); if (!l.length) throw Error('rong'); nhoCau.set(k, l); if (me !== luotC || D !== 'tranh' || !$('dTranh').open) return; $('pCauMsg').textContent = ''; dat(l) }
+    catch (e) { loi = e.ma === 401 ? App.loiClaude(401) : 'Claude chưa viết được. Chọn câu có sẵn ở dưới, hoặc bấm viết lại.' } finally { if (me === luotC) { $('pCauMoi').disabled = false; $('pCauMsg').textContent = loi } }
+  }
+  function doiChu(chu, cho = 0) { // chữ lớn vừa đổi: câu nhỏ đổi theo
+    clearTimeout(tC); doiP({ chu, tay: true }, 1); const lam = () => { if (D !== 'tranh' || P().chu !== chu) return; if (!P().cauTay) doiP({ cau: cauSan(chu) }, 1); claudeCau() }; cho ? tC = setTimeout(lam, cho) : lam();
+  }
+  $('pCauMoi').onclick = () => claudeCau(true);
   function dongP() {
     const p = P(), tr = D === 'tranh', doi = laDoi(); $('pTen').textContent = tr ? 'Tranh thư pháp' : 'Liễn Tết thư pháp'; $('pNhomT').textContent = tr ? 'Loại tranh' : 'Hình dáng'; $('pChuT').textContent = doi ? 'Hai vế câu đối, mỗi dòng một vế' : 'Chữ lớn'; $('pCauT').textContent = tr ? 'Câu nhỏ' : 'Dòng nhỏ';
     day('pXem', [['treo', tr ? 'Treo trên tường' : 'Khi treo lên'], ['in', 'Bản in']], xem, v => { xem = v; dongP(); henP() }); day('pNhom', dsNhom(), nhomP, v => { nhomP = v; if (!tr) { const c = p.mau.split('-')[1], cu = laDoi(); p.mau = v + '-' + c; if (cu !== laDoi() && laDoi() && p.kho === '1') p.kho = '2'; doiP() } else dongP(); dayMau(1) });
     for (const b of $('pMau').children) b.setAttribute('aria-pressed', b._v === p.mau); $('pTatCa').textContent = `Xem tất cả ${(tr ? Tranh.MAU : Tranh.LIEN).length} mẫu`;
-    const G = doi ? Tranh.CAU_DOI.map(t => [t, t.split('\n')[0]]) : (tr ? Tranh.CHU_TRANH : Tranh.CHU_LIEN).map(t => [t, t]); day('pGoi', G, doi ? p.doi : p.chu, v => doiP(doi ? { doi: v } : { chu: v, tay: true }, 1));
-    for (const [id, v] of [['pChu', doi ? p.doi : p.chu], ['pCau', p.cau], ['pLac', p.lac ?? ''], ['pDau', p.dau ?? '']]) if ($(id).value !== v) $(id).value = v; $('pCauO').hidden = doi; $('pLacO').hidden = !tr; $('pLoO').hidden = tr; $('pLogo').checked = p.logo; $('pLo').checked = !!p.lo;
+    const G = doi ? Tranh.CAU_DOI.map(t => [t, t.split('\n')[0]]) : (tr ? Tranh.CHU_TRANH : Tranh.CHU_LIEN).map(t => [t, t]); day('pGoi', G, doi ? p.doi : p.chu, v => tr ? doiChu(v) : doiP(doi ? { doi: v } : { chu: v, tay: true }, 1));
+    for (const [id, v] of [['pChu', doi ? p.doi : p.chu], ['pCau', p.cau], ['pLac', p.lac ?? ''], ['pDau', p.dau ?? '']]) if ($(id).value !== v) $(id).value = v; $('pCauO').hidden = doi; $('pCauG').hidden = !tr; dongCauP(); $('pLacO').hidden = !tr; $('pLoO').hidden = tr; $('pLogo').checked = p.logo; $('pLo').checked = !!p.lo;
     [...$('pFont').children].forEach(b => b.setAttribute('aria-pressed', b._v === p.font)); const K = tr ? Object.entries(KHO_TR).map(([k, v]) => [k, v[0]]) : khoL(); if (!K.some(k => k[0] === p.kho)) p.kho = K[0][0]; day('pKho', K, p.kho, v => doiP({ kho: v })); $('pSo').textContent = p.so;
     if (!pSan) { const { g } = cach(); $('pMsg').textContent = `${p.so} ${tr ? 'bức' : doi ? 'cặp' : 'tấm'}, in trên ${soTo()} tờ A4${g ? ', cắt mép rồi dán ghép' : ''}.`; $('pTao').hidden = false; $('pXong').hidden = true }
   }
   function dayPhong() { $('pFont').replaceChildren(...[['', 700, 'Theo mẫu'], ...F_CHUC.slice(1)].map((f, i) => { const b = nut(i ? chuP(f, 'Chúc Xuân') : f[2], () => doiP({ font: f[0] }, 1)); b._v = f[0]; if (i) { b.style.fontFamily = `"${f[0]}","Charm",cursive`; b.style.fontWeight = f[1]; b.setAttribute('aria-label', f[2] || f[0]) } return b })) }
-  $('pChu').oninput = e => doiP(laDoi() ? { doi: e.target.value } : { chu: e.target.value, tay: true }, 1); $('pCau').oninput = e => doiP({ cau: e.target.value, tay: true }, 1); $('pLac').oninput = e => doiP({ lac: e.target.value }, 1); $('pDau').oninput = e => doiP({ dau: e.target.value }, 1);
+  $('pChu').oninput = e => D === 'tranh' ? doiChu(e.target.value, 1000) : doiP(laDoi() ? { doi: e.target.value } : { chu: e.target.value, tay: true }, 1); $('pCau').oninput = e => doiP({ cau: e.target.value, tay: true, cauTay: true }, 1); $('pLac').oninput = e => doiP({ lac: e.target.value }, 1); $('pDau').oninput = e => doiP({ dau: e.target.value }, 1);
   $('pLogo').onchange = e => doiP({ logo: e.target.checked }, 1); $('pLo').onchange = e => doiP({ lo: e.target.checked }); $('pBot').onclick = () => doiP({ so: Math.max(1, P().so - 1) }); $('pThem').onclick = () => doiP({ so: Math.min(50, P().so + 1) });
   $('pTatCa').onclick = async () => { await phongP(); const tr = D === 'tranh'; KhoMau.mo({ ten: tr ? 'Mẫu tranh thư pháp' : 'Mẫu liễn Tết', nhom: dsNhom(), mau: tr ? Tranh.MAU : Tranh.LIEN, co: coHinh, ve: veHinh, chon: P().mau, nhomNay: '', dat: chon }) };
   $('pDatLai').onclick = async () => { if (!await hoi('Làm lại từ đầu?', 'Chữ, mẫu và khổ in trở về mặc định.', [['Làm lại', 'do', true], ['Giữ nguyên', 'phu', false]])) return; nho[D] = GOC[D](); nhomP = mauP().nhom; dayMau(1); doiP() };
   new ResizeObserver(henP).observe($('pSan'));
-  function mo(k) { D = k; pSan = null; nhomP = mauP().nhom; dayPhong(); $('dTranh').showModal(); document.activeElement?.blur(); dongP(); veP(); dayMau(1); for (const id of ['pNhom', 'pMau']) $(id).querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('dTranh').querySelector('.than').scrollTop = 0 }
-  $('dTranh').onclose = () => { luot++; luotVe++; pSan = null; KhoMau.thoi($('pMau')); $('pMau').replaceChildren(); Tranh.donNen() };
+  function mo(k) { D = k; pSan = null; nhomP = mauP().nhom; dayPhong(); $('dTranh').showModal(); document.activeElement?.blur(); dongP(); veP(); dayMau(1); for (const id of ['pNhom', 'pMau']) $(id).querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('dTranh').querySelector('.than').scrollTop = 0;
+    const p = P(); if (k === 'tranh' && p.tay && p.cauTay === undefined && Tranh.MAU.some(m => m.cau === p.cau) && !Tranh.MAU.some(m => m.cau === p.cau && khoa(m.chu) === khoa(p.chu))) doiChu(p.chu) } // bản cũ để sót câu của chữ khác
+  $('dTranh').onclose = () => { clearTimeout(tC); luotC++; luot++; luotVe++; pSan = null; KhoMau.thoi($('pMau')); $('pMau').replaceChildren(); Tranh.donNen() };
 
   /* ---- bản in ---- */
   $('pTao').onclick = async () => {

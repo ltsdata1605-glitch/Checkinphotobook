@@ -34,6 +34,8 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 `tranh.js` vẽ tất cả bằng canvas, không dùng ảnh có sẵn: 100 mẫu tranh (`MAU`, chia theo `NHOM`) và 13 hình liễn (`HINH`) nhân 12 chất liệu (`KIEU`). `tranhui.js` là màn hình làm và in. Tranh in từ A6 tới A2, liễn in 1, 2, 4 tấm mỗi tờ hoặc khổ lớn. Khổ lớn chia thành nhiều tờ A4 để cắt rồi dán ghép. Nạp phông thư pháp của cửa hàng trong Cài đặt thì mẫu tự dùng phông đó.
 
+`cautranh.js` chứa 200 câu nhỏ cho tranh, chia 10 chủ đề. Đổi chữ lớn thì câu nhỏ đổi theo: lấy ngay câu có sẵn, rồi Claude (đường `/cau` của `may-chu/`) viết 5 câu mới. Câu nhân viên tự gõ thì giữ nguyên.
+
 `khomau.js` là hộp "Xem tất cả mẫu" dùng chung cho thiệp, lịch, tranh và liễn, chỉ vẽ mẫu đang hiện trên màn hình.
 
 ## Ghép ảnh, ảnh thẻ, hàng chờ in
@@ -53,7 +55,7 @@ Trên điện thoại: Cài đặt > In qua laptop.
 
 ### App Trạm in cho Windows (`tram-in-app/`)
 
-App Electron mở trang `tram.html`, thêm phần in thẳng (chọn máy in, khổ giấy theo từng bản in, báo khi máy in lỗi), nằm cạnh đồng hồ và tự chạy khi mở máy. Sửa giao diện thì sửa `tram.html`, `tram.js` như thường, laptop tự nhận bản mới. Chỉ cần đóng gói lại khi sửa `main.js` hoặc `preload.js`.
+App Electron mở trang `tram.html`, thêm phần in thẳng (tự chọn máy in thật, bỏ qua máy in ảo như WPS PDF; có nhiều máy thì chọn ở màn hình chính, khổ giấy theo từng bản in, báo khi máy in lỗi), nằm cạnh đồng hồ và tự chạy khi mở máy. Sửa giao diện thì sửa `tram.html`, `tram.js` như thường, laptop tự nhận bản mới. Chỉ cần đóng gói lại khi sửa `main.js` hoặc `preload.js`.
 
 Đóng gói: `cd tram-in-app && npm install && npm run build` (cần `makensis` 3), ra tệp trong `tram-in-app/dist/`. Chép tệp đó vào `tai/` rồi sửa `taiTram` trong `cauhinh.js`. Mỗi bản nặng gần 100 MB và nằm mãi trong lịch sử kho mã, nên chỉ đóng gói lại khi thật cần.
 

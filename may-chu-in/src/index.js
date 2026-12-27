@@ -7,6 +7,7 @@ const PHAN = 1.5 * 1048576, TOI_DA = 120 * 1048576, KHO = 1024 * 1048576, SO_VIE
 const chu = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', so = (x, a, b) => typeof x === 'number' && x >= a && x <= b;
 const tra = (o, status = 200) => Response.json(o, { status });
 
+// Kho nằm mãi ở nơi nó được gọi lần đầu. Kho cũ 'cua-hang' lỡ nằm ở Mỹ nên bản in đi vòng rất chậm; kho này đặt ở châu Á.
 export default {
   async fetch(req, env) {
     const nguon = env.NGUON_THU || NGUON, dau = { 'access-control-allow-origin': nguon, 'access-control-allow-headers': 'content-type,x-ma,x-may', 'access-control-allow-methods': 'GET,POST,PUT,DELETE', 'access-control-max-age': '86400', 'cache-control': 'no-store', vary: 'origin' };
@@ -15,7 +16,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: dau });
     const ip = req.headers.get('cf-connecting-ip') || '-'; if (!(await env.GIOI_HAN.limit({ key: ip })).success) return gan(tra({ loi: 'qua nhanh' }, 429));
     if (+(req.headers.get('content-length') || 0) > PHAN + 1024) return gan(tra({ loi: 'qua lon' }, 413));
-    return gan(await env.TRAM.get(env.TRAM.idFromName('cua-hang')).fetch(req));
+    return gan(await env.TRAM.get(env.TRAM.idFromName('cua-hang-a'), { locationHint: 'apac' }).fetch(req));
   },
 };
 

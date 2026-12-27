@@ -20,7 +20,7 @@ class_name = "Tram"
 tag = "v1"
 new_sqlite_classes = ["Tram"]
 
-# mỗi địa chỉ mạng tối đa 600 lần mỗi phút (một bản in chừng 20 lần)
+# mỗi địa chỉ mạng tối đa 600 lần mỗi phút (một bản in chừng 10 lần)
 [[ratelimits]]
 name = "GIOI_HAN"
 namespace_id = "1002"

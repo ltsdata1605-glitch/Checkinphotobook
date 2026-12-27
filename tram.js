@@ -23,13 +23,14 @@
   function xemTruoc(b) { if (!hinh.has(b.id)) hinh.set(b.id, new Map()); const m = hinh.get(b.id), d = document.createElement('div'), g = b.trang.giay; d.className = 'hinh'; d.style.aspectRatio = g.join('/'); d.append(...b.trang.trang[0].map(q => { const x = b.nho?.[b.anh.indexOf(q.x)]; if (!x) return ''; if (!m.has(x)) m.set(x, URL.createObjectURL(x)); return Xuat.oAnh(q, m.get(x), g) })); return d }
   function dong(ten, mo, loi, nuts, h) { const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('strong'), p = document.createElement('span'); d.className = 'ten'; s.textContent = ten; p.textContent = mo; d.append(s, p); if (loi) { const l = document.createElement('span'); l.className = 'do'; l.textContent = loi; d.append(l) } if (h) li.append(h); li.append(d, ...nuts); return li }
   const mo = (g, n, loai, luc) => [loai, `${n} tờ ${tenKho(g)}`, gio(luc)].filter(Boolean).join(' · ');
+  const so1 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
   function ve() {
     $('giay').replaceChildren(...Object.entries(KHAY).map(([k, t]) => { const b = nut(t, () => { khay = k; ghi('khay', k); ve(); lam() }); b.setAttribute('aria-pressed', k === khay); return b }));
     $('khayMo').textContent = `Bản in khổ ${KHAY[khay]} được in. Khổ khác nằm chờ.${APP ? '' : ' Đổi giấy thì đổi cả khổ mặc định của máy in.'}`;
     $('cho').replaceChildren(...hang.map(v => { const g = v.bo.giay, khac = khoCua(g) !== khay, dang = dangIn === v.id;
       return dong(v.ten || 'Khách', mo(g, v.bo.trang.length, v.bo.loai, v.tao), dang ? '' : loiIn.get(v.id) || (v.ban ? 'Laptop khác đang in bản này.' : khac ? `Cần giấy ${tenKho(g)}. Đổi giấy trong khay rồi chọn khổ ở trên.` : ''), dang ? [Object.assign(document.createElement('em'), { textContent: 'Đang in' })] : [nut('In', () => { choIn.add(v.id); loiIn.delete(v.id); lam() }, 'phu'), nut('Xóa', () => xoaCho(v), 'do')]) }));
     $('trong').hidden = hang.length > 0;
-    $('xong').replaceChildren(...cu.map(b => dong(b.ten || 'Khách', mo(b.trang.giay, b.trang.trang.length, b.loai, b.luc) + (b.may ? ' · ' + b.may : ''), b.do ? 'Laptop tắt giữa chừng. Xem máy in đã ra bản này chưa.' : '', [nut('In lại', () => inLai(b), 'phu')], xemTruoc(b)))); $('xongTrong').hidden = cu.length > 0; $('donCu').hidden = !cu.length;
+    $('xong').replaceChildren(...cu.map(b => dong(b.ten || 'Khách', mo(b.trang.giay, b.trang.trang.length, b.loai, b.luc) + (b.may ? ' · ' + b.may : '') + (b.giay ? ` · tải ${so1(b.giay[0])} giây, gửi máy in ${so1(b.giay[1])} giây` : ''), b.do ? 'Laptop tắt giữa chừng. Xem máy in đã ra bản này chưa.' : '', [nut('In lại', () => inLai(b), 'phu')], xemTruoc(b)))); $('xongTrong').hidden = cu.length > 0; $('donCu').hidden = !cu.length;
   }
 
   /* ---- in ---- */
@@ -45,10 +46,11 @@
     const xau = loi || (c.mayIn && !m ? 'Không thấy máy in này. Kiểm tra máy in đã bật và cắm dây, hoặc chọn máy khác.' : m && laAo(m) ? 'Đây là máy in ảo, không ra giấy. Chọn máy in khác.' : '');
     $('mayMo').textContent = xau || 'Mọi bản in chỉ gửi tới máy này, kể cả khi Windows đổi máy in mặc định.'; $('mayMo').dataset.t = xau ? 'xau' : '';
   }
+  let mayLuc = 0; const mayMoi = () => Date.now() - mayLuc < 20000 ? 0 : mayDung(); // hỏi danh sách máy in của Windows có khi mất vài giây, nên không hỏi lại ngay
   async function mayDung() {
-    if (!APP) return; const c = await APP.cai();
+    if (!APP) return; mayLuc = 0; const c = await APP.cai();
     if (!c.mayIn) { const that = c.dsMay.filter(m => !laAo(m)); if (that.length === 1) await APP.dat({ mayIn: c.mayIn = that[0].ma }); else { const loi = that.length ? 'Laptop có nhiều máy in. Chọn máy in ảnh ở đây.' : 'Không thấy máy in thật nào. Kiểm tra máy in đã cài trên laptop.'; veMay(c, loi); throw Object.assign(Error('may'), { k: 'in', loi: that.length ? 'Chưa chọn máy in. Chọn ở ô Máy in mặc định của trạm.' : loi }) } }
-    veMay(c);
+    veMay(c); mayLuc = Date.now();
   }
   /* Hiệu ứng ảnh chạy ra từ máy in. Chỉ chạy ra khi máy in đã nhận, không làm chậm việc in. Nằm trong #app nên không lọt vào giấy in. */
   const THE = (l, ...c) => { const d = document.createElement('div'); d.className = l; d.append(...c); return d }; let canh = null;
@@ -69,7 +71,7 @@
     setTimeout(() => dongCanh(c), it ? 2000 : 4400);
   }
   async function inRa({ giay, trang, vien }) {
-    await mayDung();
+    await mayMoi();
     const o = $('print'), u = new Map(), url = x => { if (!u.has(x)) u.set(x, URL.createObjectURL(x.b)); return u.get(x) };
     $('trangIn').textContent = `@page{size:${giay[0]}mm ${giay[1]}mm;margin:0}@media print{#print .to{width:${giay[0]}mm;height:${giay[1] - .3}mm}}`; o.classList.toggle('vien', !!vien);
     try { o.replaceChildren(...trang.map(tr => { const d = document.createElement('div'); d.className = 'to'; d.append(...tr.map(q => Xuat.oAnh(q, url(q.x), giay))); return d })); await Promise.all([...o.querySelectorAll('img')].map(i => i.decode()));
@@ -78,10 +80,10 @@
   }
   async function thuNho(x) { const im = await createImageBitmap(x.b, { resizeWidth: 160, resizeQuality: 'medium' }), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close(); return c.convertToBlob({ type: 'image/jpeg', quality: .8 }) }
   async function inViec(v) { // cất vào laptop trước khi in, nên tắt máy giữa chừng cũng không in trùng
-    await mayDung();
+    await mayMoi(); const t0 = performance.now(), giayTu = t => (performance.now() - t) / 1000;
     await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3); const trang = await Cau.nhan(v, k => tt(`Đang tải bản in của ${v.ten || 'khách'}: ${Math.round(k * 100)}%`, 'tot'));
-    const anh = [...new Set(trang.trang.flat().map(q => q.x))], nho = []; for (const x of anh) nho.push(await thuNho(x)); await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3);
-    const b = { id: v.id, ten: v.ten, loai: v.bo.loai, luc: Date.now(), trang, anh, nho, do: true }; await luu(b); cu.unshift(b); batDauCanh(b); tt(`Đang gửi máy in: ${v.ten || 'Khách'}`, 'tot'); try { await inRa(trang) } catch (e) { if (!canh?.ra) dongCanh(canh, true); cu = cu.filter(x => x !== b); await bo(b.id); throw e } anhRa(b); b.do = false; b.luc = Date.now(); b.may = tenMay; await luu(b);
+    const anh = [...new Set(trang.trang.flat().map(q => q.x))], nho = []; for (const x of anh) nho.push(await thuNho(x)); if (giayTu(t0) > 60) await Cau.goi(`/viec/${v.id}/nhan`, { method: 'POST' }, 3); const tai = giayTu(t0), t1 = performance.now();
+    const b = { id: v.id, ten: v.ten, loai: v.bo.loai, luc: Date.now(), trang, anh, nho, do: true }; await luu(b); cu.unshift(b); batDauCanh(b); tt(`Đang gửi máy in: ${v.ten || 'Khách'}`, 'tot'); try { await inRa(trang) } catch (e) { if (!canh?.ra) dongCanh(canh, true); cu = cu.filter(x => x !== b); await bo(b.id); throw e } anhRa(b); b.do = false; b.luc = Date.now(); b.may = tenMay; b.giay = [tai, giayTu(t1)]; await luu(b);
     await Cau.goi('/viec/' + v.id, { method: 'DELETE' }, 6).catch(() => 0); hang = hang.filter(x => x.id !== v.id);
   }
   async function lam() {

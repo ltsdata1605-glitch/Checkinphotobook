@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '3.0.0';
+  const PHIEN = '3.0.1';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -51,8 +51,9 @@ const App = {}; // phần dùng chung cho tienich.js
     const u = URL.createObjectURL(b), im = new Image(); try { im.src = u; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, dai / Math.max(W, H), Math.sqrt(16.7e6 / W / H)), c = ve2d(Math.floor(W * k), Math.floor(H * k)), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); c.goc = [W, H]; return c } finally { URL.revokeObjectURL(u) }
   }
   const jpg = async (c, q) => (await new Promise((ok, k) => c.toBlob(b => b ? ok(b) : k(Error('canvas')), 'image/jpeg', q))).arrayBuffer();
+  const jpgNho = c => { const [l, t] = c.toDataURL('image/jpeg', .85).split(','); if (!/jpeg/.test(l)) throw Error('canvas'); const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u.buffer }; // ảnh nhỏ nén ngay, toBlob của Chrome chờ máy rảnh mới chạy
   const uNho = new Map(); // địa chỉ ảnh nhỏ
-  const urlNho = a => { const o = uNho.get(a.id); if (o?.n === a.nho) return o.u; if (o) URL.revokeObjectURL(o.u); const u = a.nho ? URL.createObjectURL(new Blob([a.nho], { type: 'image/jpeg' })) : ''; uNho.set(a.id, { n: a.nho, u }); return u };
+  const urlNho = a => { const o = uNho.get(a.id); if (o && o.n === a.nho) return o.u; if (o) URL.revokeObjectURL(o.u); const u = a.nho ? URL.createObjectURL(new Blob([a.nho], { type: 'image/jpeg' })) : ''; uNho.set(a.id, { n: a.nho, u }); return u };
 
   const phongCua = (l, n) => { const f = l.find(f => f[0] === n) || l[0]; return { n: f[0], w: f[1], vni: f[3], nap: f[4] } };
   const ptr = (s, photo) => ({ ...s, photo, fontChuc: s.fontChuc === 'theo' ? null : phongCua(F_CHUC, s.fontChuc), sign: { kieu: s.kieu, ten: s.ten, font: phongCua(F_KY, s.fKy), net: s.net, goc: s.goc, mau: s.mauKy, co: s.co } });
@@ -74,11 +75,12 @@ const App = {}; // phần dùng chung cho tienich.js
 
   /* ---- vẽ xem trước ---- */
   let raf = 0, tLuu = 0, tKhung = 0, tChu = 0, tDep = 0;
-  /* ảnh bìa màn hình trống: vẽ lại mỗi lần màn hình trống hiện ra (mở app, xóa hết ảnh, khách mới) */
-  let coBia; const veBia = () => coBia ||= (async () => { const m = Ve.mau(), s = { ...cai, khung: 'mai', zoom: 1, px: 0, py: 0, rot: 0, seed: 3, chuc: LOICHUC.giadinh[1][0], kieu: 'go', ten: 'Gia đình Đăng Khoa', net: [], ngang: false }; await chu(s); Ve.draw($('biaMau'), ptr(s, m)); bo(m) })().catch(() => 0).finally(() => { coBia = null });
   /* vẽ ngay bằng vân giấy thô, dựng vân mịn từng chút một rồi vẽ lại */
   const veMin = async (v, thoi) => { const l = Tranh.nhanh(v); if (l.length) { await Tranh.bu(l, thoi); if (!thoi()) v() } }; let luotCv = 0;
-  function ve() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!xuly) return; const me = ++luotCv; const s = S(), [W, H] = Xuat.co(chung.kho, s.ngang), k = 860 / Math.min(W, H), w = Math.round(W * k), h = Math.round(H * k), c = $('cv'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; xepCv() } veMin(() => { slack = veDung(c, A(), xemGoc ? vua : xuly) }, () => me !== luotCv || !xuly) }) }
+  function coCv() { const [W, H] = Xuat.co(chung.kho, S().ngang), k = 860 / Math.min(W, H), w = Math.round(W * k), h = Math.round(H * k), c = $('cv'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; xepCv() } return c }
+  /* mở ảnh: hiện ngay ảnh nhỏ đã lưu, bản nét vẽ xong thì thay vào */
+  async function hienTam(a, me) { if (!a.nho) return; const im = new Image(); im.src = urlNho(a); try { await im.decode() } catch { return } if (me !== luot || xuly) return; const c = coCv(); if (Math.abs(im.naturalWidth / im.naturalHeight - c.width / c.height) < .03) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) }
+  function ve() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!xuly) return; const me = ++luotCv, c = coCv(); veMin(() => { slack = veDung(c, A(), xemGoc ? vua : xuly) }, () => me !== luotCv || !xuly) }) }
   function xepCv() { // ảnh luôn nằm giữa
     const c = $('cv'), r = $('san').getBoundingClientRect(), ti = c.width / c.height, h0 = Math.min((r.width - 28) / ti, r.height - 16), h = h0, w = h * ti; if (h <= 0) return; c.style.cssText = `width:${w}px;height:${h}px;left:${(r.width - w) / 2}px;top:${(r.height - h) / 2}px` }
   new ResizeObserver(xepCv).observe($('san'));
@@ -91,7 +93,7 @@ const App = {}; // phần dùng chung cho tienich.js
   async function luuNgay() { // cất ảnh đang mở và ảnh nhỏ của nó
     clearTimeout(tLuu); const a = A(); if (!a || a.ban !== false || !xuly) return; a.ban = true;
     await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), k = 300 / Math.max(W, H), c = ve2d(W * k * 1.5, H * k * 1.5); if (a !== A() || !xuly) { a.ban = false; return } veDung(c, a, xuly);
-    a.nho = await jpg(c, .85); bo(c); const im = $('cuon').querySelector(`[data-v="${a.id}"] img`); if (im) im.src = urlNho(a);
+    a.nho = jpgNho(c); bo(c); const im = $('cuon').querySelector(`[data-v="${a.id}"] img`); if (im) im.src = urlNho(a);
     try { khach.sua = Date.now(); await Kho.luuAnh(sach(a)); await Kho.luuKhach(khach) } catch { bao('Chưa lưu được. Kiểm tra dung lượng trống của điện thoại.') }
   }
   const sach = ({ ban, ...a }) => a;
@@ -131,8 +133,8 @@ const App = {}; // phần dùng chung cho tienich.js
   async function chon(i) {
     if (cur >= 0 && cur !== i) await luuNgay();
     const me = ++luot; cur = i; for (const c of new Set([daLam, xuly])) if (c !== vua) bo(c); if (vua && ![...nhoVua.values()].includes(vua)) bo(vua); vua = daLam = xuly = null;
-    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) { veBia(); return }
-    const a = A(); xemNhom(a.st.hop?.includes(a.st.khung) ? 'hop' : nhomCua(a.st.khung), true); veDang(); dongBo(); veGoiY(); vePad();
+    const co = ds.length > 0; $('trong').hidden = co; $('cv').hidden = $('duoi').hidden = !co; dang(''); veDau(); veCuon(); if (!co) return;
+    const a = A(); hienTam(a, me); xemNhom(a.st.hop?.includes(a.st.khung) ? 'hop' : nhomCua(a.st.khung), true); veDang(); dongBo(); veGoiY(); vePad();
     try { const c = await layVua(a); if (me !== luot) return; vua = c } catch { if (me === luot) bao('Không mở được ảnh này.'); return }
     $('cuon').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     await chu(a.st); if (me !== luot) return; if (!a.mat && depOn(a.st.dep)) toMau(); await tinhDep(); ve(); sanKe();
@@ -196,20 +198,38 @@ const App = {}; // phần dùng chung cho tienich.js
   let viec = 0; // việc đang chạy nền: thêm ảnh, hỏi Claude
   const nhan = async fs => { viec++; try { return await nhanAnh(fs) } finally { viec--; dungApp() } };
   const chuyen = new Map(); // khách bị gộp hoặc xóa trong lúc ảnh của họ còn đang thêm: mã khách → khách mới, hoặc null
+  /* mở ảnh ở luồng riêng (moanh.js), lấy trước một hai ảnh. Ảnh to hoặc máy ít nhân thì chỉ một luồng để không hết bộ nhớ */
+  function moSan(fs) {
+    const cho2 = new Map(), ds2 = [], hong = () => { for (const h of cho2.values()) h.hinh(null), h.tep(null); cho2.clear(); tho.splice(0).forEach(w => w.terminate()) }, tho = [];
+    if (typeof OffscreenCanvas === 'function') try { for (let n = fs.length < 2 || (navigator.hardwareConcurrency || 2) < 4 || fs.some(f => f.size > 9e6) ? 1 : 2; n--;) { const w = new Worker('moanh.js'); tho.push(w); w.onerror = hong; w.onmessage = ({ data: d }) => { const h = cho2.get(d.i); if (!h) return; if (!d.loi && !d.xong) return h.hinh(d); if (d.loi) h.hinh(null); h.tep(d.loi ? null : d); cho2.delete(d.i) } } } catch { hong() }
+    const dat = i => { if (i >= fs.length || ds2[i]) return; const h = {}, l = ['hinh', 'tep'].map(k => new Promise(r => h[k] = r)); ds2[i] = { hinh: l[0], tep: l[1] }; if (!tho.length || fs[i].type !== 'image/jpeg' || fs[i].size > 4e7) { h.hinh(null); h.tep(null) } else { cho2.set(i, h); tho[i % tho.length].postMessage({ i, f: fs[i], giu: i < 3 }) } };
+    return { lay: i => { for (let k = i; k <= i + 2 * tho.length; k++) dat(k); const x = ds2[i]; ds2[i] = 1; return x }, thoi: hong };
+  }
+  const khungHinh = () => Promise.race([new Promise(r => requestAnimationFrame(() => setTimeout(r))), cho(120)]), nutCua = a => $('cuon').querySelector(`[data-v="${a.id}"] img`); // chờ hình lên màn hình
+  const veRa = b => { const c = ve2d(b.width, b.height); c.getContext('2d', { willReadFrequently: true }).drawImage(b, 0, 0); b.close(); return c };
+  async function moChinh(f) { // mở ngay trên luồng chính: ảnh không phải JPEG, hoặc máy không có luồng riêng
+    const c = await moAnh(f, 1600), giu = /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) && f.size < 4e7, k = 640 / Math.max(c.width, c.height), n = ve2d(c.width * k, c.height * k); n.getContext('2d').drawImage(c, 0, 0, n.width, n.height);
+    return { goc: c.goc, co: [c.width, c.height], c, n, tep: { b: giu ? await f.arrayBuffer() : await jpg(await moAnh(f, 8192), .97), kieu: giu ? f.type : 'image/jpeg', xem: Math.max(...c.goc) > 1600 ? await jpg(c, .9) : null } };
+  }
+  async function moMot(s, f) { const h = await s.hinh; return h ? { goc: h.goc, co: h.co, c: h.lon && veRa(h.lon), n: veRa(h.nho), tep: s.tep } : moChinh(f) }
   async function nhanAnh(fs) { // ảnh đầu hiện ngay để làm trước, các ảnh sau thêm dần phía sau
     fs = fs.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)); if (!fs.length) return; let k = khach, loi = 0, da = 0; const con = () => { while (k && chuyen.has(k.id)) k = chuyen.get(k.id); return k }, dayLa = () => con()?.id === khach.id;
-    await luuNgay();
+    const san = moSan(fs), dau = san.lay(0); await luuNgay();
     for (const [i, f] of fs.entries()) {
-      if (!con()) break; if (fs.length > 1 && dayLa()) dang(`Đang thêm ảnh ${i + 1}/${fs.length}`);
+      if (!con()) break; if (fs.length > 1 && dayLa()) dang(`Đang thêm ảnh ${i + 1}/${fs.length}`); let a = null, som = false, cat1 = null;
       try {
-        const c = await moAnh(f, 1600), giu = /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) && f.size < 4e7, b = giu ? await f.arrayBuffer() : await jpg(await moAnh(f, 8192), .97), xem = Math.max(...c.goc) > 1600 ? await jpg(c, .9) : null, q0 = 640 / Math.max(c.width, c.height), n = ve2d(c.width * q0, c.height * q0); if (!con()) break;
-        const l = dayLa() ? ds : await Kho.dsAnh(k.id), a = { id: Kho.id(), khach: k.id, tt: (l.at(-1)?.tt || 0) + 1, w: c.goc[0], h: c.goc[1], mat: null, mun: null, st: kieuMoi(c.width, c.height, l, dayLa() ? S() : l.at(-1)?.st) };
-        n.getContext('2d').drawImage(c, 0, 0, n.width, n.height); await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), q = 450 / Math.max(W, H), v = ve2d(W * q, H * q), t = Ve.tone(n, a.st.mau, 0); Ve.draw(v, ptr(a.st, t)); a.nho = await jpg(v, .85); [n, t, v].forEach(bo);
-        if (!con()) break; a.khach = k.id; await Kho.themAnh(k, a, b, giu ? f.type : 'image/jpeg', xem); if (!con()) break; if (!dayLa()) { bo(c); continue }
-        ds.push(a); nhoMo(); if (da++) { bo(c); $('cuon').insertBefore(nutCuon(a), $('cuon').lastChild); veDau() } else { cat(a.id, c); await chon(ds.length - 1) } tuDong([a]);
-      } catch (e) { loi++; if (e?.name === 'QuotaExceededError') { bao('Điện thoại hết chỗ lưu. Xóa bớt khách cũ rồi thử lại.'); break } }
+        const m = await moMot(i ? san.lay(i) : dau, f), { c, n } = m; if (!con()) break;
+        const l = dayLa() ? ds : await Kho.dsAnh(k.id); a = { id: Kho.id(), khach: k.id, tt: (l.at(-1)?.tt || 0) + 1, w: m.goc[0], h: m.goc[1], mat: null, mun: null, st: kieuMoi(...m.co, l, dayLa() ? S() : l.at(-1)?.st) };
+        if (!da && c && dayLa()) { som = true; Kho.hen(a.id, new Promise(r => cat1 = r)); ds.push(a); cat(a.id, c); await chon(ds.length - 1); await khungHinh(); if (!con()) break; if (fs.length > 1 && dayLa()) dang(`Đang thêm ảnh ${i + 1}/${fs.length}`) } // ảnh đầu hiện trước, cất vào máy ngay sau đó
+        await chu(a.st); const [W, H] = Xuat.co(chung.kho, a.st.ngang), q = 450 / Math.max(W, H), v = ve2d(W * q, H * q), t = Ve.tone(n, a.st.mau, 0); Ve.draw(v, ptr(a.st, t)); a.nho = jpgNho(v); [n, t, v].forEach(bo);
+        let tep = await m.tep; if (!tep) { const x = await moChinh(f); tep = x.tep; bo(x.c); bo(x.n) }
+        if (!con()) break; a.khach = k.id; // khách bị xóa đúng lúc này thì xóa luôn ảnh vừa cất, không để sót
+        await Kho.themAnh(k, a, tep.b, tep.kieu || 'image/jpeg', tep.xem); cat1?.(true); if (!con()) { await Kho.xoaKhach(a.khach); break } if (!dayLa()) { if (!som) bo(c); da++; continue }
+        if (som) { const x = ds.find(x => x.id === a.id); if (!x) { await Kho.xoaAnh(a.id); continue } x.nho ||= a.nho; const im = nutCua(a); if (im) im.src = urlNho(a) } else { ds.push(a); if (c) cat(a.id, c); if (da) { $('cuon').insertBefore(nutCuon(a), $('cuon').lastChild); veDau() } else await chon(ds.length - 1) } nhoMo(); da++; tuDong([a]);
+      } catch (e) { loi++; const j = som ? ds.indexOf(a) : -1; if (j >= 0) { a.ban = true; quen(a.id); ds.splice(j, 1); cur = -1; await chon(Math.min(j, ds.length - 1)) } // chưa cất được thì gỡ khỏi màn hình
+        if (e?.name === 'QuotaExceededError') { bao('Điện thoại hết chỗ lưu. Xóa bớt khách cũ rồi thử lại.'); loi = 0; break } } finally { cat1?.(false) }
     }
-    if (dayLa()) { dang(''); veDang(); sanKe() } if (loi) bao(`${loi} ảnh không mở được`);
+    san.thoi(); if (dayLa()) { dang(''); veDang(); sanKe() } if (loi) bao(`${loi} ảnh không mở được`);
   }
   /* ---- Claude xem ảnh: chọn mẫu, viết lời chúc, chỉnh màu ---- */
   const coClaude = () => !!(CAU_HINH.mayChu && chung.claude && chung.ma);
@@ -239,7 +259,7 @@ const App = {}; // phần dùng chung cho tienich.js
   let hang = Promise.resolve(); // xử lý ảnh vừa thêm: Claude, vẽ lại ảnh nhỏ
   function tuDong(l) {
     const hoi = l.map((a, i) => cho(i * 400).then(() => ds.includes(a) && goiClaude(a)));
-    l.forEach((a, i) => { hang = hang.then(async () => { await hoi[i]; if (a === A() || !ds.includes(a)) return; await veLaiNho(a); if (ds.includes(a)) { const im = $('cuon').querySelector(`[data-v="${a.id}"] img`); if (im) im.src = urlNho(a) } else if (khach.id !== a.khach) return }).catch(() => 0) });
+    l.forEach((a, i) => { hang = hang.then(async () => { if (!await hoi[i] || a === A() || !ds.includes(a)) return; await veLaiNho(a); if (ds.includes(a)) { const im = nutCua(a); if (im) im.src = urlNho(a) } else if (khach.id !== a.khach) return }).catch(() => 0) });
   }
   for (const i of document.querySelectorAll('.tep')) i.onchange = () => { const l = [...i.files]; i.value = ''; nhan(l) };
   addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); nhan([...e.dataTransfer.files]) });
@@ -313,7 +333,7 @@ const App = {}; // phần dùng chung cho tienich.js
     const s = S(), KIEU = ['khung', 'fx', 'fxN', 'fontChuc', 'cuoi', 'fKy', 'goc', 'mauKy', 'co', 'vien', 'logo', 'logoO', 'logoCo', 'mau', 'dep', 'kieu', 'ten', 'net', 'tua']; if (ds.length < 2) return bao('Khách này mới có một ảnh');
     await luuNgay(); const giu = cur; for (const a of ds) if (a !== A()) { for (const k of KIEU) a.st[k] = structuredClone(s[k]); const d = dipCua(s.khung); if (d !== 'tet' ? a.st.dip !== d : !laTet(a.st.dip)) { a.st.dip = d === 'tet' ? 'chung' : d; a.st.chuc = cauMoi(a.st.dip) } await Kho.luuAnh(sach(a)); await veLaiNho(a) } if (giu === cur) veCuon(); bao(`Đã áp dụng cho ${ds.length} ảnh`);
   };
-  async function veLaiNho(a) { const c = await dungAnh(a, 450, 700); a.nho = await jpg(c, .85); bo(c); if (ds.includes(a)) await Kho.luuAnh(sach(a)) }
+  async function veLaiNho(a) { const c = await dungAnh(a, 450, 700); a.nho = jpgNho(c); bo(c); if (ds.includes(a)) await Kho.luuAnh(sach(a)) }
 
   let tenKy = null;
   function dongBo() {
@@ -648,7 +668,6 @@ const App = {}; // phần dùng chung cho tienich.js
     dungPhong(); moThe('mau'); napPhong(); const roi = matchMedia('(display-mode:standalone)').matches || navigator.standalone; $('nhacCai').hidden = !Xuat.iOS || !!roi; khach = taoKhach();
     try { await Kho.dsKhach() } catch { bao('Máy đang chặn lưu dữ liệu. Tắt chế độ duyệt riêng tư rồi mở lại.') }
     let k = null; try { const id = localStorage.getItem('anhxuan-mo'); if (id) k = (await Kho.dsKhach()).find(x => x.id === id) } catch { } await moKhach(k || khach); // mở lại đúng khách đang làm dở
-    if (!ds.length) await veBia();
     tuCapNhat();
   })();
 }

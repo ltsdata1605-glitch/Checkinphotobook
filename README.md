@@ -8,6 +8,8 @@ Settings > Pages > Source: "Deploy from a branch" > chọn nhánh mặc định,
 
 Mỗi lần sửa file nào, tăng `BAN` trong `sw.js`, nếu không máy nhân viên vẫn dùng bản cũ. Phông, thư viện và biểu tượng nằm ở kho riêng (`BEN`), không tải lại khi cập nhật. Thay nội dung một file trong `BEN` mà giữ nguyên tên thì tăng thêm `LAN`.
 
+Lúc cài, `sw.js` gộp mọi file mã trong `index.html` thành một file `gop.js` ngay trên máy (hàm `gop`) để mở app nhanh. Kho mã vẫn để từng file riêng. Thêm file mã mới thì thêm thẻ `<script src="ten.js"></script>` trong `index.html` và tên file vào `TEP`.
+
 ## Claude tự động
 
 Khi thêm ảnh, Claude xem ảnh thu nhỏ rồi chọn mẫu, viết lời chúc và chỉnh màu. Trang tĩnh không giữ được khóa API nên cần máy chủ nhỏ trong `may-chu/` (Cloudflare Worker).
@@ -99,6 +101,8 @@ Phông trong `fonts/` là phông mở (SIL OFL), trừ Thiên An (tác giả ghi
 | `dep.js` | Xóa khuyết điểm, mịn da, sáng da, giảm quầng thâm |
 | `chunhu.js` | Vá lỗi Safari cắt cụt chữ tô màu chuyển |
 | `kho.js` | Lưu khách và ảnh trên máy |
+| `moanh.js` | Mở, xoay đúng chiều, thu nhỏ ảnh khách ở luồng riêng khi thêm ảnh |
+| `icons/bia-1.webp` | Ảnh bìa màn hình trống, chụp sẵn từ mẫu Mai vàng. Đổi ảnh thì đặt tên mới và sửa trong `index.html`, `sw.js` |
 | `xuat.js` | Khổ giấy, ghép A4, PDF, chia sẻ, in |
 | `loichuc.js` | Câu chúc có sẵn |
 | `cauhinh.js`, `may-chu/` | Nối với Claude |

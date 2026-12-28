@@ -136,10 +136,10 @@ const Ve = (() => {
     v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); ve(v.getContext('2d')); lopTinh.set(k, v); return v;
   }
   const setFont = (c, f, px) => { c.font = `${f.w} ${px}px "${f.n}", ${f.n.startsWith('TP ') ? '"Charm", ' : ''}"Be Vietnam Pro", sans-serif` };
-  function wrap(c, text, w) {
+  function wrap(c, text, w, do_ = t => c.measureText(t).width) {
     const out = [];
     for (const para of text.split('\n')) {
-      let line = ''; for (const word of para.trim().split(/\s+/)) { const t = line ? line + ' ' + word : word; if (line && c.measureText(t).width > w) { out.push(line); line = word } else line = t }
+      let line = ''; for (const word of para.trim().split(/\s+/)) { const t = line ? line + ' ' + word : word; if (line && do_(t) > w) { out.push(line); line = word } else line = t }
       out.push(line);
     }
     return out;
@@ -150,9 +150,13 @@ const Ve = (() => {
     // thư pháp có nét bay cao thấp khác nhau: đo nét mực thật để vừa khung và canh giữa
     const muc = () => { let a = 1e9, z = -1e9; c.textBaseline = 'middle'; lines.forEach((l, i) => { const m = c.measureText(l), y = (i - (lines.length - 1) / 2) * px * lh; a = Math.min(a, y - m.actualBoundingBoxAscent); z = Math.max(z, y + m.actualBoundingBoxDescent) }); return [a, z] };
     let px = b.max * (tp ? 1.35 : 1), lines, dy = 0; const khoa = [f.n, f.w, text, b.w, b.h, b.max, o.tren ? 1 : 0].join('|'), cu = nhoChu.get(khoa); if (cu) { [px, lines, dy] = cu; setFont(c, f, px) } else {
-    for (; px > b.max * .25; px *= .95) { setFont(c, f, px); lines = wrap(c, text, b.w); if ((tp ? (([a, z]) => z - a <= b.h * 1.04)(muc()) : lines.length * px * lh <= b.h) && lines.every(l => c.measureText(l).width <= b.w)) break }
+    // đo một lần để biết trước cỡ chữ nào chắc chắn không vừa thì bỏ qua (chừa sai số), còn lại đo thật từng dòng
+    const rong = new Map(), do_ = t => { let w = rong.get(t); if (w === undefined) rong.set(t, w = c.measureText(t).width); return w }; setFont(c, f, px); const tu = text.split(/\s+/), W1 = c.measureText(tu.join(' ')).width / px, K1 = c.measureText(' ').width / px, M1 = Math.max(...tu.map(t => c.measureText(t).width)) / px, tru = px => px < 14 ? .85 : .96; let bo = 0;
+    const lon = px => { const e = tru(px), n = Math.ceil(W1 * px * e / (b.w + K1 * px)); return M1 * px * e > b.w || (tp ? (n - 1) * px * lh > b.h * 1.04 : n * px * lh > b.h) };
+    for (; px > b.max * .25; px *= .95) { if (lon(px)) { bo = px; continue } bo = 0; setFont(c, f, px); rong.clear(); lines = wrap(c, text, b.w, do_); if ((tp ? (([a, z]) => z - a <= b.h * 1.04)(muc()) : lines.length * px * lh <= b.h) && lines.every(l => do_(l) <= b.w)) break }
+    if (bo) { setFont(c, f, bo); rong.clear(); lines = wrap(c, text, b.w, do_) }
     // cân độ dài các dòng
-    if (lines.length > 1 && !text.includes('\n')) { let lo = b.w * .4, hi = b.w; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, t = wrap(c, text, m); if (t.length <= lines.length && t.every(l => c.measureText(l).width <= m)) hi = m; else lo = m } lines = wrap(c, text, hi) }
+    if (lines.length > 1 && !text.includes('\n')) { let lo = b.w * .4, hi = b.w; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, t = wrap(c, text, m, do_); if (t.length <= lines.length && t.every(l => do_(l) <= m)) hi = m; else lo = m } lines = wrap(c, text, hi, do_) }
     if (tp) { const [a, z] = muc(); dy = -(a + z) / 2 }
     if (o.tren) dy = -b.h / 2 + (tp ? -muc()[0] : lines.length * px * lh / 2); if (nhoChu.size > 500) nhoChu.clear(); nhoChu.set(khoa, [px, lines, dy]) }
     const a = o.a || 'center';

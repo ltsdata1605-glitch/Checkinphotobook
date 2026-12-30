@@ -63,9 +63,9 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 ## Trạm in: điện thoại gửi, laptop in
 
 - `tram.html`, `tram.js`, `tram.css`: trang mở trên laptop nối với máy in. Nhận bản in, in lần lượt, giữ 12 giờ để in lại.
-- `cau.js`: gửi và nhận bản in theo từng phần 1,5 MB, tự gửi lại khi mạng rớt.
+- `cau.js`: gửi và nhận bản in theo từng phần, tự gửi lại khi mạng rớt. Bản in vừa dựng xong là gửi sẵn (`som`), bấm In (`gui`) chỉ còn báo máy chủ một tiếng. Đóng màn hoặc đổi ảnh thì xóa ảnh gửi sẵn (`thoi`). Máy đang bật tiết kiệm dữ liệu thì không gửi sẵn.
 - `tram-in.bat`: mở trạm in bằng Chrome hoặc Edge ở chế độ in thẳng (`--kiosk-printing`). Ở chế độ này khổ giấy lấy theo mặc định của máy in, không theo `@page`.
-- `may-chu-in/`: Worker `tram-in` (Durable Object). Bản in bị xóa khi laptop in xong, chưa in thì xóa sau 12 giờ. Mã nhân viên do Worker `anh-xuan` kiểm tra nên không có bí mật riêng. Đưa lên: `cd may-chu-in && npm install && npx wrangler deploy`.
+- `may-chu-in/`: Worker `tram-in` (Durable Object). Bản in bị xóa khi laptop in xong, chưa in thì xóa sau 12 giờ; ảnh gửi sẵn mà không bấm In thì xóa sau 30 đến 45 phút. Máy chủ báo từng phần vừa tới (`co`) và báo bản mới kèm cả nội dung (`moi`, `viec`), nên laptop tải song song với lúc điện thoại gửi. Mã nhân viên do Worker `anh-xuan` kiểm tra nên không có bí mật riêng. Đưa lên: `cd may-chu-in && npm install && npx wrangler deploy`.
 
 Trên điện thoại: Cài đặt > In qua laptop.
 
@@ -93,7 +93,7 @@ Phông trong `fonts/` là phông mở (SIL OFL), trừ Thiên An (tác giả ghi
 
 ## Dữ liệu
 
-- Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không; máy chủ Claude không lưu ảnh. Khi bật in qua laptop, bản in và tên khách nằm tạm trên máy chủ trạm in tới lúc in xong.
+- Ảnh, tên, số điện thoại lưu trong IndexedDB của máy đang dùng. Chỉ ảnh thu nhỏ được gửi tới Claude, tên và số điện thoại thì không; máy chủ Claude không lưu ảnh. Khi bật in qua laptop, bản in và tên khách nằm tạm trên máy chủ trạm in tới lúc in xong; ảnh lên máy chủ ngay khi bản in dựng xong, trước cả lúc bấm In.
 - Kho mã này công khai: không đưa ảnh khách, khóa API hay mã nhân viên vào đây.
 
 ## Các file

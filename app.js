@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '3.0.1';
+  const PHIEN = '3.0.3';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -461,7 +461,7 @@ const App = {}; // phần dùng chung cho tienich.js
       const thoi = () => me !== luotX, cat = Xuat.KHO[chung.kho][0] + (/^\d/.test(chung.kho) ? ' cm' : ''), a4 = chung.cach === 'a4', nho = a4 && chung.n > 1, daiIn = Math.round((a4 ? 297 / Math.sqrt(chung.n) : Xuat.KHO[chung.kho][4]) / 25.4 * Cau.NET); sanSang = {}; // dựng đúng cỡ in trước cho nhanh và nhẹ, ảnh 8K để lưu dựng sau
       const dungHet = async (dai, ten) => { const r = new Map(); for (const [i, a] of l.entries()) { const k = khoaX(a) + dai, c = `${a.id}|${dai}`; if (xuatCu.get(c)?.k !== k) { xMsg(`${ten} ${i + 1}/${l.length}...`); await cho(20); if (thoi()) return null; const x = await anhNet(a, dai, thoi); if (!x || thoi()) return null; xuatCu.set(c, { ...x, k: khoaX(a) + dai }) } r.set(a.id, xuatCu.get(c)) } return r };
       const o = await dungHet(daiIn, 'Đang dựng bản in'); if (!o) return; const day = l.flatMap(a => Array(dem.get(a.id)).fill(o.get(a.id))), trang = a4 ? Xuat.xepA4(day, chung.n) : Xuat.roi(day, chung.kho);
-      const inF = a4 ? [new File([await Xuat.pdf(trang)], 'photogif-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang, giay: a4 ? 'A4' : Xuat.KHO[chung.kho][0] }); $('xIn').disabled = false;
+      const inF = a4 ? [new File([await Xuat.pdf(trang)], 'photogif-A4.pdf', { type: 'application/pdf' })] : day.map((x, i) => new File([x.b], tenTep(i), { type: 'image/jpeg' })); if (thoi()) return; Object.assign(sanSang, { inF, trang, giay: a4 ? 'A4' : Xuat.KHO[chung.kho][0] }); $('xIn').disabled = false; App.somTram(sanSang, $('dXuat'));
       const o1 = trang.trang[0][0], cm = v => (v / 10).toLocaleString('vi-VN', { maximumFractionDigits: 1 }), sl = a4 ? `${trang.trang.length} tờ A4, ${day.length} ảnh, mỗi ảnh in ra ${cm(Math.min(o1.w, o1.h))} × ${cm(Math.max(o1.w, o1.h))} cm` : `${day.length} bản ${cat}`; // cỡ in thật sau khi ghép
       if (nho && day.length > 1) { // đã chọn ghép thì lưu cả tờ, không lưu từng tấm
         xMsg('In được rồi. Đang ghép tờ A4 để lưu...'); await cho(20); const to = await Xuat.anhTo(trang, thoi); if (!to || thoi()) return;
@@ -558,7 +558,7 @@ const App = {}; // phần dùng chung cho tienich.js
       }
       const day = Array.from({ length: L.so }, () => r).flat(), trang = Xuat.xepA4(Xuat.chong(day, L.n), L.n), air = Xuat.iOS ? await Xuat.toAir(trang, thoi) : 0, ten = (t, i) => `lich-${L.nam}-${t === 'nam' ? 'ca-nam' : t ? 'thang-' + String(t).padStart(2, '0') : '00-bia'}.jpg`;
       lSan = { luu: r.map((x, i) => new File([x.b], ten(tr[i]), { type: 'image/jpeg' })), inF: air ? air.map((b, i) => new File([b], `lich-${L.nam}-A4-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })) : [new File([await Xuat.pdf(trang)], `lich-${L.nam}-A4.pdf`, { type: 'application/pdf' })], trang }; if (thoi()) return lSan = null;
-      $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false;
+      $('lMsg').textContent = `Xong: ${trang.trang.length} tờ A4${L.n > 1 && day.length > 1 ? '. Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự' : ''}.`; $('lXong').hidden = false; App.somTram(lSan, $('dLich'));
     } catch { if (!thoi()) { ttLich(); $('lMsg').textContent = 'Chưa dựng được. Đóng bớt app khác hoặc chọn khổ nhỏ hơn rồi thử lại.' } }
   };
   /* gửi bản in tới laptop. Trả về 'tram' nếu đã gửi */
@@ -569,6 +569,9 @@ const App = {}; // phần dùng chung cho tienich.js
     try { const r = await Cau.gui(s.trang, loai === 'Hàng chờ' ? 'Nhiều khách' : ten, loai, msg); const c = r.mo ? r.cho > 1 ? `Đã gửi tới laptop. Còn ${r.cho - 1} bản in trước.` : 'Đã gửi tới laptop, đang in.' : 'Đã gửi. Laptop chưa mở Trạm in, mở lên là in.'; msg(c); bao(c); return 'tram' }
     catch (e) { const c = Cau.loi(e); msg(c); bao(c); return false } finally { dangGui.delete(s) }
   }
+  /* gọi khi bản in vừa dựng xong: gửi sẵn ảnh trong lúc người dùng còn xem, bấm In là laptop in ngay. man: màn của bản in, đóng màn thì xoá ảnh gửi sẵn. */
+  let noiSom = null; App.somTram = (s, man) => { if (!s?.trang || !man.open || !quaTram() || !chung.ma) return; noiSom = man; Cau.som(s.trang).catch(() => 0) };
+  document.addEventListener('close', e => { if (noiSom && e.target === noiSom) { noiSom = null; Cau.thoi() } }, true);
   /* gửi tới bảng Chia sẻ hoặc hộp thoại in. Trả về true nếu đã gửi */
   async function gui(s, k, msg, nhac) {
     if (!s?.[k]) return false; if (k === 'inF' && quaTram()) return guiTram(s, msg);
@@ -620,7 +623,7 @@ const App = {}; // phần dùng chung cho tienich.js
       await phongThiep([mauT()]); const dung = (o, dai) => { const [W, H] = Thiep.co(o), k = dai / Math.max(W, H); return Xuat.dung(Math.round(W * k), Math.round(H * k), Math.round(Xuat.K8 / 297 * 25.4), c => Thiep.ve(c, o), thoi) }, luu = [], ten = (i, x) => `thiep-${T.dip}-${String(i + 1).padStart(2, '0')}${x}.jpg`;
       for (const [i, t] of ng.entries()) { msg(`Đang dựng thiệp ${i + 1}/${ng.length}...`); await cho(20); if (thoi()) return; const x = await dung(oThiep(t, 2), dai); if (!x || thoi()) return; r.push(x); if (gap) for (const [j, n] of [[0, '-bia'], [1, '-trong']]) { const y = await dung(oThiep(t, j), 3840); if (!y || thoi()) return; luu.push(new File([y.b], ten(i, n), { type: 'image/jpeg' })) } else luu.push(new File([x.b], ten(i, ''), { type: 'image/jpeg' })) }
       const trang = Xuat.xepA4(r.flatMap(x => Array(T.so).fill(x)), T.n), f = new File([await Xuat.pdf(trang)], `thiep-${T.dip}-A4.pdf`, { type: 'application/pdf' }); const chn = []; if (!gap) for (const [i, x] of r.entries()) { const [W, H] = Thiep.co(oThiep(ng[i])), q = Xuat.xepA4([{ w: W, h: H }], T.n).trang[0][0], c = ve2d(W * .4, H * .4); Thiep.ve(c, oThiep(ng[i], 0)); chn.push({ loai: `${T.khuon === 'treo' ? 'Thẻ treo quà' : 'Thiệp'} ${Thiep.DIP.find(d => d[0] === T.dip)[1].toLowerCase()}`, w: q.xoay ? q.h : q.w, h: q.xoay ? q.w : q.h, x, nho: await jpg(c, .85), so: T.so, ten: ng[i] }); bo(c) } if (thoi()) return; tSan = { luu, inF: [f], trang, cho: chn }; $('tCho').hidden = gap;
-      msg(`Xong: ${trang.trang.length} tờ A4. ${gap ? 'Gấp đôi theo chiều ngang, mặt in ra ngoài, rồi gấp đôi lần nữa để bìa ở trước.' : T.khuon === 'treo' ? 'Cắt theo viền, bấm lỗ ở chấm tròn rồi xỏ dây.' : 'Cắt theo viền mảnh.'}`); $('tXong').hidden = false;
+      msg(`Xong: ${trang.trang.length} tờ A4. ${gap ? 'Gấp đôi theo chiều ngang, mặt in ra ngoài, rồi gấp đôi lần nữa để bìa ở trước.' : T.khuon === 'treo' ? 'Cắt theo viền, bấm lỗ ở chấm tròn rồi xỏ dây.' : 'Cắt theo viền mảnh.'}`); $('tXong').hidden = false; App.somTram(tSan, $('dThiep'));
     } catch { if (!thoi()) { dongThiep(); msg('Chưa dựng được. Đóng bớt app khác rồi thử lại.') } }
   };
   $('tCho').onclick = () => App.vaoCho(tSan?.cho, $('tCho'), t => $('tMsg').textContent = t); $('tIn').onclick = () => gui(tSan, 'inF', t => $('tMsg').textContent = t, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); $('tLuu').onclick = () => gui(tSan, 'luu', t => $('tMsg').textContent = t, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.');

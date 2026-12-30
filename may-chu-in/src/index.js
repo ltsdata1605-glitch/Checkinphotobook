@@ -3,9 +3,18 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const NGUON = 'https://ltsdata1605-glitch.github.io';
-const PHAN = 1.5 * 1048576, TOI_DA = 120 * 1048576, KHO = 1024 * 1048576, SO_VIEC = 80, HAN = 12 * 36e5, HAN_DO = 30 * 6e4, GIU = 3 * 6e4;
+const PHAN = 1.5 * 1048576, NHO = 524288, VUA = 24 * 1048576, TOI_DA = 120 * 1048576, KHO = 1024 * 1048576, SO_VIEC = 80, HAN = 12 * 36e5, HAN_DO = 30 * 6e4, NHUONG = 10 * 6e4, GIU = 3 * 6e4;
 const chu = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', so = (x, a, b) => typeof x === 'number' && x >= a && x <= b;
+/* Bản vừa và nhỏ chia phần nhỏ để laptop tải kịp theo lúc điện thoại đang gửi; bản lớn chia phần to cho đỡ số lần gọi. */
+const coPhan = v => v.phan === Math.ceil(v.dai / PHAN) ? PHAN : NHO;
 const tra = (o, status = 200) => Response.json(o, { status });
+
+/* bo: khổ giấy, các trang, kích thước từng ảnh. Sai thì trả null. */
+function boIn(o) {
+  const g = o?.giay, A = Array.isArray(o?.anh) ? o.anh : [], T = Array.isArray(o?.trang) ? o.trang : [];
+  const dung = Array.isArray(g) && g.length === 2 && g.every(x => so(x, 40, 500)) && A.length > 0 && A.length <= 100 && A.every(x => so(x?.w, 1, 3e4) && so(x?.h, 1, 3e4) && Number.isInteger(x?.dai) && so(x.dai, 1, TOI_DA)) && T.length > 0 && T.length <= 100 && T.every(t => Array.isArray(t) && t.length > 0 && t.length <= 100 && t.every(q => Number.isInteger(q?.x) && so(q.x, 0, A.length - 1) && ['l', 't', 'w', 'h'].every(k => so(q[k], -50, 600))));
+  return dung ? { giay: g, vien: !!o.vien, loai: chu(o.loai, 40), anh: A.map(({ w, h, dai }) => ({ w, h, dai })), trang: T.map(t => t.map(q => ({ x: q.x, l: q.l, t: q.t, w: q.w, h: q.h, xoay: !!q.xoay }))) } : null;
+}
 
 // Kho nằm mãi ở nơi nó được gọi lần đầu. Kho cũ 'cua-hang' lỡ nằm ở Mỹ nên bản in đi vòng rất chậm; kho này đặt ở châu Á.
 export default {
@@ -58,22 +67,25 @@ export class Tram extends DurableObject {
     const v = id && this.mot('SELECT id,phan,dai,du,may,luc FROM viec WHERE id=?', id); if (!v) return tra({ loi: 'khong thay' }, 404);
     if (i === undefined && g === 'DELETE') { this.xoa(id); this.bao({ xoa: id }); return tra({ ok: true }) }
     if (i === 'xong' && g === 'POST') {
+      const o = /json/.test(req.headers.get('content-type')) ? await req.json().catch(() => null) : undefined, w = this.mot('SELECT ten,bo,du FROM viec WHERE id=?', id); if (!w) return tra({ loi: 'khong thay' }, 404);
       const d = this.mot('SELECT count(*) n, coalesce(sum(length(b)),0) s FROM manh WHERE viec=?', id); if (d.n !== v.phan || d.s !== v.dai) return tra({ loi: 'thieu', co: d.n }, 409);
-      if (!v.du) { this.q.exec('UPDATE viec SET du=1 WHERE id=?', id); this.bao({ moi: id }) } return tra({ ok: true, ...this.tt() });
+      if (!w.du) { // ảnh gửi sẵn trước khi bấm In thì cách xếp trang, tên khách và giờ gửi lấy lúc bấm; tin báo kèm cả bản in để laptop khỏi hỏi lại
+        const bo = o === undefined ? JSON.parse(w.bo) : boIn({ ...o, anh: JSON.parse(w.bo).anh }); if (!bo) return tra({ loi: 'du lieu' }, 400); const ten = o ? chu(o.ten, 60) : w.ten;
+        this.q.exec('UPDATE viec SET du=1,tao=?,ten=?,bo=? WHERE id=?', n, ten, JSON.stringify(bo), id); this.bao({ moi: id, viec: { id, tao: n, ten, bo, phan: v.phan, dai: v.dai, ban: false } });
+      } return tra({ ok: true, ...this.tt() });
     }
     if (i === 'nhan' && g === 'POST') { if (v.may && v.may !== may && n - v.luc < GIU) return tra({ loi: 'may khac' }, 409); this.q.exec('UPDATE viec SET may=?,luc=? WHERE id=?', may, n, id); return tra({ ok: true }) }
     const k = +i; if (!Number.isInteger(k) || k < 0 || k >= v.phan) return tra({ loi: 'phan' }, 400);
-    if (g === 'PUT') { const b = await req.arrayBuffer(), can = Math.min(PHAN, v.dai - k * PHAN); if (v.du || b.byteLength !== can) return tra({ loi: 'phan' }, 400); this.q.exec('INSERT OR REPLACE INTO manh VALUES(?,?,?)', id, k, b); return tra({ ok: true }) }
+    if (g === 'PUT') { const b = await req.arrayBuffer(), co = coPhan(v), can = Math.min(co, v.dai - k * co); if (v.du || b.byteLength !== can) return tra({ loi: 'phan' }, 400); this.q.exec('INSERT OR REPLACE INTO manh VALUES(?,?,?)', id, k, b); this.bao({ co: [id, k] }); return tra({ ok: true }) }
     if (g === 'GET') { const r = this.mot('SELECT b FROM manh WHERE viec=? AND i=?', id, k); return r ? new Response(r.b, { headers: { 'content-type': 'application/octet-stream' } }) : tra({ loi: 'phan' }, 404) }
     return tra({ loi: 'khong co' }, 404);
   }
-  async taoViec(o, n) { // bo: khổ giấy, các trang, kích thước từng ảnh; ảnh nối liền nhau thành một dải byte
-    this.don(); const g = o?.giay, A = Array.isArray(o?.anh) ? o.anh : [], T = Array.isArray(o?.trang) ? o.trang : [];
-    const dung = Array.isArray(g) && g.length === 2 && g.every(x => so(x, 40, 500)) && A.length > 0 && A.length <= 100 && A.every(x => so(x?.w, 1, 3e4) && so(x?.h, 1, 3e4) && Number.isInteger(x?.dai) && so(x.dai, 1, TOI_DA)) && T.length > 0 && T.length <= 100 && T.every(t => Array.isArray(t) && t.length > 0 && t.length <= 100 && t.every(q => Number.isInteger(q?.x) && so(q.x, 0, A.length - 1) && ['l', 't', 'w', 'h'].every(k => so(q[k], -50, 600))));
-    if (!dung) return tra({ loi: 'du lieu' }, 400);
-    const dai = A.reduce((s, x) => s + x.dai, 0), co = this.mot('SELECT count(*) n, coalesce(sum(dai),0) s FROM viec'); if (dai > TOI_DA) return tra({ loi: 'qua lon' }, 413); if (co.n >= SO_VIEC || co.s + dai > KHO) return tra({ loi: 'day' }, 507);
-    const bo = { giay: g, vien: !!o.vien, loai: chu(o.loai, 40), anh: A.map(({ w, h, dai }) => ({ w, h, dai })), trang: T.map(t => t.map(q => ({ x: q.x, l: q.l, t: q.t, w: q.w, h: q.h, xoay: !!q.xoay }))) }, id = crypto.randomUUID(), phan = Math.ceil(dai / PHAN);
-    this.q.exec('INSERT INTO viec(id,tao,ten,bo,phan,dai) VALUES(?,?,?,?,?,?)', id, n, chu(o.ten, 60), JSON.stringify(bo), phan, dai); if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(n + 15 * 6e4); return tra({ id, phan, co: PHAN });
+  async taoViec(o, n) { // các ảnh nối liền nhau thành một dải byte
+    this.don(); const bo = boIn(o); if (!bo) return tra({ loi: 'du lieu' }, 400);
+    const dai = bo.anh.reduce((s, x) => s + x.dai, 0), day = () => { const co = this.mot('SELECT count(*) n, coalesce(sum(dai),0) s FROM viec'); return co.n >= SO_VIEC || co.s + dai > KHO }; if (dai > TOI_DA) return tra({ loi: 'qua lon' }, 413);
+    if (day()) for (const v of this.q.exec('SELECT id FROM viec WHERE du=0 AND tao<?', n - NHUONG).toArray()) this.xoa(v.id); if (day()) return tra({ loi: 'day' }, 507); // ảnh gửi sẵn mà lâu chưa bấm In thì nhường chỗ
+    const id = crypto.randomUUID(), co = dai > VUA ? PHAN : NHO, phan = Math.ceil(dai / co);
+    this.q.exec('INSERT INTO viec(id,tao,ten,bo,phan,dai) VALUES(?,?,?,?,?,?)', id, n, chu(o.ten, 60), JSON.stringify(bo), phan, dai); if (!await this.ctx.storage.getAlarm()) await this.ctx.storage.setAlarm(n + 15 * 6e4); return tra({ id, phan, co, som: true });
   }
   webSocketMessage() { }
   webSocketClose(w, m) { try { w.close(m === 1006 || m === 1005 ? 1000 : m) } catch { } }

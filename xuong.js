@@ -49,7 +49,7 @@
       const me = ++luot, thoi = () => me !== luot, msg = t => { id('Msg').textContent = t }; id('Tao').hidden = true; let net = null;
       try {
         msg('Đang chuẩn bị...'); await nap(); const q = await hinh(); if (q) { q.im = net = Ve.net(await App.anhSach(anhNay(), 5000), .6); if (thoi()) return } const r = await k.dung(T, them => dau(q, them), thoi, msg); if (!r || thoi()) return; const inF = [await App.tepPdf(r.trang, k.tep + '-A4.pdf')]; if (thoi()) return;
-        san = { ...r, inF }; Tranh.donNen(); hen(); msg(r.xong); id('Cho').hidden = !r.cho; id('Xong').hidden = false;
+        san = { ...r, inF }; Tranh.donNen(); hen(); msg(r.xong); id('Cho').hidden = !r.cho; id('Xong').hidden = false; App.somTram(san, D);
       } catch (e) { console.warn(e); if (!thoi()) { dong(); msg('Chưa dựng được. Đóng bớt app khác rồi thử lại.') } } finally { if (net) bo(net); if (thoi() && !san) id('Tao').hidden = false }
     };
     const msg = t => { id('Msg').textContent = t }; id('Luu').onclick = () => App.gui(san, 'luu', msg, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.'); id('In').onclick = () => App.gui(san, 'inF', msg, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); id('Cho').onclick = () => App.vaoCho(san?.cho, id('Cho'), msg);

@@ -148,10 +148,10 @@
   /* ---- mã nhân viên và cài đặt ---- */
   function hoiMa(t = '') { ma = ''; ghi('ma', ''); $('chinh').hidden = true; $('nhap').hidden = false; $('nhapLoi').textContent = t; tt('Chưa kết nối'); $('ma').value = ''; $('ma').focus() }
   $('nhap').onsubmit = async e => { e.preventDefault(); const b = $('nhap').querySelector('button'); ma = $('ma').value.trim(); if (!ma) return; b.disabled = true; $('nhapLoi').textContent = ''; try { await Cau.goi('/tt'); ghi('ma', ma); vao() } catch (l) { ma = ''; $('nhapLoi').textContent = l.k === 401 ? 'Mã nhân viên chưa đúng.' : 'Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại.' } b.disabled = false };
-  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); mayDung().catch(() => 0).then(() => { hoiGiu('doc'); return noi() }); banMoi() }
-  async function banMoi() { // app cài trên laptop cũ hơn bản đang có trên trang
-    if (!APP || !CAU_HINH.banTram) return; const so = v => v.split('.').reduce((s, x) => s * 1000 + +x, 0), { phienBan } = await APP.cai(); if (so(phienBan) >= so(CAU_HINH.banTram)) return;
-    const o = $('taiApp'); o.querySelector('h2').textContent = `Có app Trạm in mới ${CAU_HINH.banTram}`; o.querySelector('p').textContent = `Laptop đang dùng bản ${phienBan}. Bản mới chọn được loại giấy, chất lượng và giữ nguyên cho mọi lần in. Tải về rồi mở tệp để cài đè, mã nhân viên và máy in giữ nguyên.`; o.querySelector('a').textContent = 'Tải bản mới'; o.querySelector('a').href = CAU_HINH.taiTram; o.hidden = false;
+  function vao() { $('nhap').hidden = true; $('chinh').hidden = false; tt('Đang kết nối'); ve(); mayDung().catch(() => 0).then(() => { hoiGiu('doc'); return noi() }); chuyenTools() }
+  function chuyenTools() { // app Trạm in cũ không ra bản mới nữa, chức năng này nay nằm trong app Tools
+    if (!APP || !CAU_HINH.taiTram) return;
+    const o = $('taiApp'); o.querySelector('p').textContent = 'App Trạm in này vẫn dùng được nhưng không có bản mới nữa. Tải Tools, vào Trạm in và nhập mã nhân viên, rồi gỡ app này để hai app không cùng nhận bản in.'; o.querySelector('a').href = CAU_HINH.taiTram; o.hidden = false;
   }
   $('tuIn').onchange = e => { tu = e.target.checked; ghi('tu', tu); lam() };
   $('donCu').onclick = async () => { if (!confirm('Xóa danh sách đã in? Các bản này sẽ không in lại được.')) return; for (const b of cu) await bo(b.id); cu = []; ve() };

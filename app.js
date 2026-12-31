@@ -1,7 +1,7 @@
 /* Điều khiển app: khách, ảnh, chỉnh sửa, in và lưu */
 const App = {}; // phần dùng chung cho tienich.js
 {
-  const PHIEN = '3.0.4';
+  const PHIEN = '3.1.0';
   const $ = i => document.getElementById(i), cho = ms => new Promise(r => setTimeout(r, ms)), kep = (v, a, b) => Math.min(b, Math.max(a, v));
   const XUAN = 'Xuân Đinh Mùi 2027', VAL = 'Valentine 14.2.2027';
   const CUOI = `Điện Máy Xanh 99 Hùng Vương · ${XUAN}\nCảm ơn Anh/Chị đã lựa chọn chúng em giữa muôn vàn lựa chọn ngoài kia`;
@@ -104,7 +104,7 @@ const App = {}; // phần dùng chung cho tienich.js
   const mauHop = s => s.mauTay ? s.mau : mauCua(s.khung).mau || cai.mau;
   function toMau() { const s = S(); if (xuly && xuly !== daLam && xuly !== vua) bo(xuly); xuly = Ve.tone(daLam || vua, s.mau, s.sangAnh); ve(); henKhung() }
   const dangTim = new WeakMap(); // tránh dò hai lần cùng một ảnh
-  /* chỉ chạy khi nhân viên bật làm đẹp hoặc mở Ảnh thẻ. Không bao giờ tự chạy lúc mở ảnh vì làm iPhone đứng máy */
+  /* chỉ chạy khi nhân viên bật làm đẹp, mở Ảnh thẻ hoặc bấm Canh mặt ở Lịch nghệ thuật. Không bao giờ tự chạy lúc mở ảnh vì làm iPhone đứng máy */
   async function timMat(a, src, co) {
     if (a.mat) return; if (!dangTim.has(a)) dangTim.set(a, (async () => { const mat = await Dep.tim(src, co); a.mun = Dep.timMun(src, mat); a.mat = mat })().finally(() => dangTim.delete(a)));
     await dangTim.get(a);

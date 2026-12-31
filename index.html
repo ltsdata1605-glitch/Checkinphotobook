@@ -38,6 +38,7 @@
 <symbol id="i-luu" viewBox="0 0 24 24"><path d="M12 3.500v11M7.8 10.500L12 14.700l4.2-4.200M4 16.500v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
 <symbol id="i-dat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.800v.2"/></symbol>
 <symbol id="i-lai" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10A7.300 7.300 0 1 1 4.800 14"/></symbol>
+<symbol id="i-nghe" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="2.500"/><path d="M4 11.500h16M6.500 11.200l3.400-3.900 2.600 2.600 1.900-1.700 3.200 3M16 6.300h.1M8 15h.1M12 15h.1M16 15h.1M8 17.800h.1M12 17.800h.1"/></symbol>
 <symbol id="i-lich" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.5 9.800h17M8 3v4M16 3v4M8 13.500h.1M12 13.500h.1M16 13.500h.1M8 17h.1M12 17h.1"/></symbol>
 <symbol id="i-qua" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6 7 4.600 7 2.500 11 2.500 12 7.500c1-5 5-5 5-2.900 0 1.400-2 2.900-5 2.900"/></symbol>
 <symbol id="i-ghep" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M12.500 3.500v17M12.500 11h8M3.500 14.500h9"/></symbol>
@@ -67,7 +68,7 @@
       <p>Chọn một hoặc nhiều ảnh. App tự chọn mẫu và viết lời chúc.</p>
       <label class="nut chinh"><svg><use href="#i-mau"/></svg>Chọn ảnh<input type="file" class="tep" accept="image/*" multiple></label>
       <label class="nut phu"><svg><use href="#i-chup"/></svg>Chụp ảnh<input type="file" class="tep" accept="image/*" capture="environment"></label>
-      <div class="bon" id="hai"><label class="nut phu"><svg><use href="#i-ghep"/></svg>Ghép ảnh<input type="file" id="tepGhep" accept="image/*" multiple></label><label class="nut phu"><svg><use href="#i-the"/></svg>Ảnh thẻ<input type="file" id="tepThe" accept="image/*"></label><label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch<input type="file" id="tepLich" accept="image/*" multiple></label><button type="button" class="nut phu" id="moBloc"><svg><use href="#i-bloc"/></svg>Lịch bloc</button><button type="button" class="nut phu" id="moLixi"><svg><use href="#i-lixi"/></svg>Bao lì xì</button><button type="button" class="nut phu" id="moThiep"><svg><use href="#i-qua"/></svg>Làm thiệp</button><button type="button" class="nut phu" id="moTranh"><svg><use href="#i-tranh"/></svg>Tranh chữ</button><button type="button" class="nut phu" id="moLien"><svg><use href="#i-lien"/></svg>Liễn Tết</button><button type="button" class="nut phu" id="moViet"><svg><use href="#i-chuc"/></svg>Viết lời</button></div>
+      <div class="bon" id="hai"><button type="button" class="nut phu" id="moNghe"><svg><use href="#i-nghe"/></svg>Lịch nghệ thuật, hình nền</button><label class="nut phu"><svg><use href="#i-ghep"/></svg>Ghép ảnh<input type="file" id="tepGhep" accept="image/*" multiple></label><label class="nut phu"><svg><use href="#i-the"/></svg>Ảnh thẻ<input type="file" id="tepThe" accept="image/*"></label><label class="nut phu"><svg><use href="#i-lich"/></svg>Làm lịch<input type="file" id="tepLich" accept="image/*" multiple></label><button type="button" class="nut phu" id="moBloc"><svg><use href="#i-bloc"/></svg>Lịch bloc</button><button type="button" class="nut phu" id="moLixi"><svg><use href="#i-lixi"/></svg>Bao lì xì</button><button type="button" class="nut phu" id="moThiep"><svg><use href="#i-qua"/></svg>Làm thiệp</button><button type="button" class="nut phu" id="moTranh"><svg><use href="#i-tranh"/></svg>Tranh chữ</button><button type="button" class="nut phu" id="moLien"><svg><use href="#i-lien"/></svg>Liễn Tết</button><button type="button" class="nut phu" id="moViet"><svg><use href="#i-chuc"/></svg>Viết lời</button></div>
       <button type="button" class="nut phu" id="choBia" hidden><svg><use href="#i-cho"/></svg><span></span></button>
       <div id="taiTram" hidden><strong>Laptop này nối với máy in?</strong><p>Mở Trạm in trong app Tools để nhận và in ảnh từ các điện thoại. Không cần cài đặt, tự cập nhật.</p><a class="nut phu" target="_blank" rel="noopener">Tải app Tools</a><button type="button" class="chu">Đã có rồi, ẩn đi</button></div>
       <button type="button" class="chu" id="nhacCai" hidden>Thêm app vào màn hình chính</button>
@@ -138,6 +139,7 @@
         <button type="button" data-mo="ghep"><svg><use href="#i-ghep"/></svg><b>Ghép ảnh</b><span>2 đến 9 ảnh một khung</span></button>
         <button type="button" data-mo="the"><svg><use href="#i-the"/></svg><b>Ảnh thẻ</b><span>3 × 4, 4 × 6, đổi nền</span></button>
         <button type="button" data-mo="lich"><svg><use href="#i-lich"/></svg><b>Lịch</b><span>Lịch năm 2027</span></button>
+        <button type="button" data-mo="nghe"><svg><use href="#i-nghe"/></svg><b>Lịch nghệ thuật</b><span>Có hình nền</span></button>
         <button type="button" data-mo="bloc"><svg><use href="#i-bloc"/></svg><b>Lịch bloc</b><span>Tờ mỏng 1990</span></button>
         <button type="button" data-mo="lixi"><svg><use href="#i-lixi"/></svg><b>Bao lì xì</b><span>In, cắt, dán</span></button>
         <button type="button" data-mo="thiep"><svg><use href="#i-qua"/></svg><b>Thiệp</b><span>Kèm quà tặng</span></button>
@@ -326,6 +328,36 @@
   <div class="chan"><p id="bMsg" role="status"></p><button type="button" class="nut chinh" id="bTao">Tạo bản in nét cao</button><div id="bXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="bLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="bIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="bCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
 </dialog>
 
+<dialog id="dNghe" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Lịch nghệ thuật</h2><button type="button" class="chu" id="nDatLai">Làm lại</button></div>
+  <div id="nSan" class="sanX"><canvas id="nCv" aria-label="Tờ lịch xem trước. Kéo để dời ảnh, chụm hai ngón để phóng."></canvas></div>
+  <div class="than">
+    <section data-buoc="Mẫu">
+    <h3>Mẫu lịch<button type="button" class="tatCa" id="nTatCa"></button></h3><div class="cuon dayMau" id="nMau" role="group" aria-label="Mẫu lịch"></div>
+    <div id="nAnhO"><h3>Ảnh của khách</h3><div class="cuon dayAnh" id="nAnh"></div><div class="hang"><button type="button" class="nut phu nho" id="nCanh">Canh mặt vào giữa</button></div><div class="nhomO caoLen"><label class="dong"><span>Giữ nguyên ảnh gốc</span><input type="checkbox" role="switch" id="nGoc"></label></div></div>
+    <div id="nThangO"><h3>Tháng</h3><div class="hang cuon" id="nThang" role="group" aria-label="Tháng trên lịch"></div></div>
+    <div class="nhomO caoLen"><div class="dong"><span>Năm</span><div class="buocSo"><button type="button" id="nNamB" aria-label="Lùi một năm">−</button><b id="nNam"></b><button type="button" id="nNamT" aria-label="Tới một năm">+</button></div></div><label class="dong"><span>Ngày âm lịch</span><input type="checkbox" role="switch" id="nAm"></label></div>
+    <p class="nhe" id="nNgayM"></p>
+    </section>
+    <section data-buoc="Chữ">
+    <div id="nShopO"><h3>Tên shop</h3><input type="text" id="nShop" maxlength="48" placeholder="Ví dụ: Tiệm bánh Cô Ba" autocomplete="off" aria-label="Tên shop"><h3>Ngành hàng</h3><input type="text" id="nNghe" maxlength="60" placeholder="Ví dụ: Bánh kem, bánh mì" autocomplete="off" aria-label="Ngành hàng">
+    <h3>Hai màu của shop</h3><div class="hang cuon" id="nCap" role="group" aria-label="Cặp màu có sẵn"></div><div class="nhomO"><label class="dong"><span>Màu chính</span><input type="color" id="nM1"></label><label class="dong"><span>Màu phụ</span><input type="color" id="nM2"></label></div></div>
+    <div id="nMucO"><h3>3 mục tiêu trong tháng</h3><textarea id="nMuc" rows="3" maxlength="180" placeholder="Mỗi dòng một mục tiêu. Để trống thì in ra viết tay" aria-label="3 mục tiêu trong tháng, mỗi dòng một mục tiêu"></textarea></div>
+    <div id="nKhungO"><h3>Tên hai khung</h3><input type="text" id="nK1" maxlength="24" placeholder="Việc cần làm" autocomplete="off" aria-label="Tên khung bên trái"><input type="text" id="nK2" maxlength="24" placeholder="Tài liệu hay dùng" autocomplete="off" aria-label="Tên khung ở giữa"></div>
+    <h3>Câu trên lịch</h3><textarea id="nCau" rows="2" maxlength="110" placeholder="Để trống nếu không cần" aria-label="Câu trên lịch"></textarea>
+    <div id="nTenO"><h3>Tên khách</h3><input type="text" id="nTen" maxlength="48" placeholder="Ví dụ: Gia đình anh Long, chị Thảo" autocomplete="off" aria-label="Tên khách trên lịch"></div>
+    <h3>Kiểu chữ của câu</h3><div class="hang cuon hPhong" id="nFont" role="group" aria-label="Kiểu chữ"></div>
+    <div id="nLogoO"><div class="nhomO caoLen"><label class="dong"><span id="nLogoT">Logo Điện Máy Xanh</span><input type="checkbox" role="switch" id="nLogo"></label></div><div class="hang"><label class="nut phu nho">Dùng logo khác<input type="file" id="nLogoTep" accept="image/*"></label><button type="button" class="nut phu nho" id="nLogoBo">Về logo Điện Máy Xanh</button></div></div>
+    </section>
+    <section data-buoc="In, lưu">
+    <div id="nPhamO"><h3>Làm mấy tháng</h3><div class="doan" id="nPham" role="group" aria-label="Làm mấy tháng"></div></div>
+    <div id="nKhoO"><h3>Khổ in</h3><div class="hang cuon" id="nKho" role="group" aria-label="Khổ in"></div>
+    <div class="nhomO caoLen"><div class="dong"><span>Số bản</span><div class="buocSo"><button type="button" id="nBot" aria-label="Bớt một bản">−</button><b id="nSo">1</b><button type="button" id="nThem" aria-label="Thêm một bản">+</button></div></div></div></div>
+    <p class="nhe" id="nGhi"></p>
+    </section>
+  </div>
+  <div class="chan"><p id="nMsg" role="status"></p><button type="button" class="nut chinh" id="nTao">Tạo bản in nét cao</button><div id="nXong" class="xong" hidden><div class="doi"><button type="button" class="nut phu" id="nLuu"><svg><use href="#i-luu"/></svg>Lưu ảnh</button><button type="button" class="nut chinh" id="nIn"><svg><use href="#i-in"/></svg>In ngay</button></div><button type="button" class="nut phu" id="nCho"><svg><use href="#i-cho"/></svg>Để vào hàng chờ in</button></div></div>
+</dialog>
+
 <dialog id="dLixi" class="day xuong"><div class="dau"><button type="button" class="tron dongLai" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button><h2>Bao lì xì</h2><button type="button" class="chu" id="qDatLai">Làm lại</button></div>
   <div id="qSan" class="sanX"><canvas id="qCv" aria-label="Bao lì xì xem trước"></canvas><div class="doan noi" id="qXem" role="group" aria-label="Cách xem trước"></div></div>
   <div class="than">
@@ -418,6 +450,7 @@
 <script src="bloc.js"></script>
 <script src="mauxua.js"></script>
 <script src="lixi.js"></script>
+<script src="nghe.js"></script>
 <script src="phongchu.js"></script>
 <script src="kho.js"></script>
 <script src="cau.js"></script><script src="xuat.js"></script>

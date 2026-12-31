@@ -28,11 +28,19 @@ Chưa nối máy chủ, hoặc máy chủ lỗi, app vẫn tự chọn mẫu và
 
 `mau.js` và `ve.js` chứa mẫu Tết, Valentine, ông bà. `maumoi.js` chứa 50 kiểu dàn trang hiện đại (`KIEU`) và 15 thể loại đời sống (`LOAI`), mỗi thể loại 50 mẫu. `mauxua.js` thêm 134 mẫu: Lịch bloc xưa, Tết xưa, Cổ điển, Cổ xưa, Màu ảnh xưa, Hiện đại mới.
 
+## Lịch nghệ thuật và hình nền
+
+- `nghe.js` vẽ 10 mẫu lịch tháng (`MAU`, mỗi mẫu một hàm cùng tên trong `VE`): Bắc Âu, Tết đỏ vàng kim, ảnh gia đình, tranh màu nước, doanh nhân có ô 3 mục tiêu, cả năm một tờ, nền điện thoại 2160 x 3840, nền máy tính 3840 x 2160, thương hiệu shop, dê đất sét.
+- Thứ, ngày âm và ngày nghỉ lễ lấy từ `lich.js`, không gõ tay trong mẫu nào. Câu có sẵn chứa `{n}` thì đổi theo năm đang chọn.
+- Mẫu thương hiệu: đổi tên shop, ngành hàng, hai màu, logo. Chữ tự đổi trắng hoặc đậm theo màu nền cho dễ đọc.
+- Mẫu ảnh gia đình mặc định giữ nguyên ảnh gốc: không làm đẹp, không chỉnh màu, không làm nét thêm. Nút Canh mặt chỉ dò khuôn mặt khi bấm.
+- Hai tranh `icons/lich-cafe.webp`, `icons/lich-de.webp` do mã trong `nguon-hinh/` tự dựng, không lấy từ nơi khác. App không tải thư mục này. Đổi tranh thì đặt tên mới và sửa trong `nghe.js`, `sw.js`.
+
 ## Lịch bloc xưa và bao lì xì
 
 - `bloc.js` vẽ tờ lịch bloc giấy mỏng kiểu 1990, 1992 cho bất kỳ ngày nào: 14 mẫu (`MAU`), ba kiểu là một tờ, tờ có ảnh khách, cả cuốn treo trên bìa. Mỗi ngày một câu ca dao, tục ngữ (`CAU`).
 - `lixi.js` vẽ bao lì xì 12 mẫu. Bản in là tờ trải phẳng 100 x 283 mm, mỗi tờ A4 được 2 bao: cắt theo viền, gấp theo nét đứt, dán hai tai.
-- `xuong.js` là khung chung cho hai màn hình này: xem trước, chọn mẫu, chữ, dựng bản in. Lựa chọn lần trước nằm trong localStorage.
+- `xuong.js` là khung chung cho hai màn hình này và Lịch nghệ thuật: xem trước, chọn mẫu, chữ, dựng bản in. Lựa chọn lần trước nằm trong localStorage.
 
 ## Viết giúp
 

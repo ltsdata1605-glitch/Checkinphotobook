@@ -1,29 +1,30 @@
-/* Lịch bloc xưa, bao lì xì và bộ viết lời chúc. Nét vẽ ở bloc.js, lixi.js. Hai màn hình dùng chung một khung: xem trước, mẫu, chữ, bản in */
+/* Lịch nghệ thuật, lịch bloc xưa, bao lì xì và bộ viết lời chúc. Nét vẽ ở nghe.js, bloc.js, lixi.js. Ba màn hình dùng chung một khung: xem trước, mẫu, chữ, bản in */
 {
   const { $, cho, kep, hoi, jpg, bo, ve2d, F_CHUC, phongCua, chung } = App, DS = App.ds;
   const nut = (t, f, bat) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (bat !== undefined) b.setAttribute('aria-pressed', !!bat); b.onclick = f; return b };
   const day = (id, l, nay, dat) => { const g = $(id), x = g.scrollLeft; g.replaceChildren(...l.map(([v, t]) => nut(t, () => dat(v), v === nay))); g.scrollLeft = x };
 
-  /* k: {p: tiền tố id, d: hộp thoại, khoa: nơi nhớ, goc(): giá trị đầu, mau, co(o), hinh: cỡ hình mẫu, o(): đầu vào cho hàm vẽ, ve(cv, o), nap(): chờ phông, dong(): cập nhật nút, dung(o, thoi, msg): dựng bản in, chu: {ô: khóa}} */
+  /* k: {p: tiền tố id, d: hộp thoại, khoa: nơi nhớ, goc(): giá trị đầu, mau, co(o), hinh: cỡ hình mẫu, o(): đầu vào cho hàm vẽ, ve(cv, o), nap(): chờ phông, dong(): cập nhật nút, dung(o, thoi, msg): dựng bản in, chu: {ô: khóa}}
+     Tùy chọn: hinh có thể là hàm theo mẫu, doiMau(T, mẫu cũ, phần vừa đổi): mỗi mẫu giữ chữ riêng, suaAnh(T, ảnh): ảnh dùng để vẽ, giuAnh(T): không làm nét thêm, canMat: có nút canh mặt vào giữa khung, anhMau: hình mẫu luôn dùng ảnh khách, dongLai(): dọn khi đóng */
   function xuong(k) {
     const { p } = k, id = x => $(p + x), D = $(k.d); let T = k.goc(), san = null, luot = 0, luotVe = 0, raf = 0, tGhi = 0, tHen = 0, oAnh = null; const A = { id: '', keo: null, tat: false }, nhoAnh = new Map();
-    try { const x = JSON.parse(localStorage.getItem(k.khoa)); if (x && k.mau.some(m => m.id === x.mau)) T = { ...T, ...x } } catch { }
+    try { const x = JSON.parse(localStorage.getItem(k.khoa)); if (x && k.mau.some(m => m.id === x.mau)) T = { ...T, ...x } } catch { } k.doiMau?.(T, T.mau, {}); const coM = m => typeof k.hinh === 'function' ? k.hinh(m) : k.hinh, sua = a => k.suaAnh?.(T, a) || a;
     const anhNay = () => A.tat ? null : DS().find(a => a.id === A.id) || (k.anhSan ? DS()[0] : null) || null, coAnh = () => k.coAnh(T) && !!anhNay();
     const phong = () => T.font && F_CHUC.some(f => f[0] === T.font) ? phongCua(F_CHUC, T.font) : null;
-    async function hinh() { const a = coAnh() && anhNay(); if (!a) return null; const im = await App.hinhCua(a); return { im, rot: a.st.rot, mat: a.mat, keo: A.keo } }
+    async function hinh(ep) { const a = (ep && k.anhMau || coAnh()) && anhNay(); if (!a) return null; const im = await App.hinhCua(sua(a)); return { im, rot: a.st.rot, mat: a.mat, keo: A.keo } }
     /* hàm vẽ ảnh khách vào ô, nhớ lại vị trí ô để kéo và chụm */
     const veAnh = (q, nho) => q && (c => (x, y, w, h) => { Ghep.anh(c, q, { x, y, w, h }); if (nho) { const t = c.getTransform(); oAnh = { q, w, h, z: Math.hypot(t.a, t.b), lech: q.lech } } });
     const dau = (q, them, nho) => ({ ...k.o(T), font: phong(), anh: veAnh(q, nho), ...them });
-    const nap = () => { const f = phong(); return Promise.all([k.nap(T), f && document.fonts.load(`${f.w} 40px "${f.n}"`, 'Chúc ợửữấ' + Object.values(T).filter(v => typeof v === 'string').join(' ')).catch(() => 0)]) };
+    const nap = het => { const f = phong(); return Promise.all([k.nap(T, het), f && document.fonts.load(`${f.w} 40px "${f.n}"`, 'Chúc ợửữấ' + Object.values(T).filter(v => typeof v === 'string').join(' ')).catch(() => 0)]) };
     async function ve() {
       if (!D.open) return; const me = ++luotVe; let q = null; try { [q] = await Promise.all([hinh(), nap()]) } catch { id('Msg').textContent = 'Không mở được ảnh này. Chọn ảnh khác.' } if (me !== luotVe || !D.open) return;
       oAnh = null; const o = dau(q, k.xem?.(T), 1), [W, H] = k.co(o), r = id('San').getBoundingClientRect(), c = id('Cv'), z = 1240 / Math.max(W, H), w = Math.round(W * z), h = Math.round(H * z); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } App.canKhung(c, W, H, r.width - 24, r.height - 16);
       const v = () => k.ve(c, o), l = Tranh.nhanh(v); if (l.length) { await Tranh.bu(l, () => me !== luotVe); if (me === luotVe && D.open) v() }
     }
     const hen = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(ve) };
-    const veHinh = (c, m) => k.ve(c, dau(nhoAnh.get('q') || null, { ...k.hinhO, mau: m.id })), coHinh = () => k.hinh;
-    async function dayMau() { id('Mau').replaceChildren(...k.mau.map(m => KhoMau.the(m, k.hinh, m.id === T.mau, () => doi({ mau: m.id })))); await nap(); try { nhoAnh.set('q', await hinh()) } catch { } if (D.open) KhoMau.dan(id('Mau'), veHinh) }
-    function doi(o, lai) { Object.assign(T, o || {}); san = null; luot++; dong(); hen(); clearTimeout(tGhi); tGhi = setTimeout(() => { try { localStorage.setItem(k.khoa, JSON.stringify(T)) } catch { } }, 400); if (lai) { clearTimeout(tHen); tHen = setTimeout(dayMau, 600) } }
+    const veHinh = (c, m) => k.ve(c, dau(nhoAnh.get('q') || null, { ...k.hinhO, mau: m.id })), coHinh = coM;
+    async function dayMau() { id('Mau').replaceChildren(...k.mau.map(m => KhoMau.the(m, coM(m), m.id === T.mau, () => doi({ mau: m.id })))); await nap(1); try { nhoAnh.set('q', await hinh(1)) } catch { } if (D.open) KhoMau.dan(id('Mau'), veHinh) }
+    function doi(o, lai) { const cu = T.mau; Object.assign(T, o || {}); k.doiMau?.(T, cu, o || {}); san = null; luot++; dong(); hen(); clearTimeout(tGhi); tGhi = setTimeout(() => { try { localStorage.setItem(k.khoa, JSON.stringify(T)) } catch { } }, 400); if (lai) { clearTimeout(tHen); tHen = setTimeout(dayMau, 600) } }
     function dayAnh() {
       App.dayAnh(p + 'Anh', anhNay()?.id, a => { A.id = a.id; A.tat = false; A.keo = null; k.chonAnh?.(T); dayAnh(); doi({}, 1) }, cu => { A.id = DS()[cu].id; A.tat = false; A.keo = null; k.chonAnh?.(T); dayAnh(); doi({}, 1) }, true);
       if (k.khongAnh) { const b = nut('Không ảnh', () => { A.tat = true; dayAnh(); doi({}, 1) }, !anhNay()); b.className = 'khong'; id('Anh').prepend(b) }
@@ -40,16 +41,20 @@
       const o = oAnh, l = o?.lech; if (!l) return; const cu = A.keo?.[2] || 1, m = kep(cu * t, 1, 4), sx = (l.sx + o.w / 2) * m / cu - o.w / 2, sy = (l.sy + o.h / 2) * m / cu - o.h / 2; o.q.keo = A.keo = [sx > .5 ? kep((l.px * m / cu + dx / o.z) / sx, -1, 1) : 0, sy > .5 ? kep((l.py * m / cu + dy / o.z) / sy, -1, 1) : 0, m];
       o.lech = { sx, sy, px: A.keo[0] * sx, py: A.keo[1] * sy }; if (san) doi({}); hen();
     }, di => { if (di && oAnh) doi({}, 1) });
+    if (k.canMat) id('Canh').onclick = async () => { // chỉ dò khuôn mặt khi nhân viên bấm, tự chạy làm iPhone đứng máy
+      const a = anhNay(); if (!a) return App.bao('Thêm ảnh của khách trước đã'); id('Canh').disabled = true; id('Msg').textContent = 'Đang canh khuôn mặt...'; await cho(40); try { await App.timMat(a, await App.hinhCua(sua(a)), [416]) } catch { }
+      id('Canh').disabled = false; if (!D.open || a !== anhNay()) return; if (!a.mat?.length) App.bao('Không thấy khuôn mặt nào. Kéo ảnh để canh tay.'); A.keo = null; doi({}, 1);
+    };
     new ResizeObserver(hen).observe(id('San'));
     async function mo(o) {
-      await App.luuNgay(); san = null; if (!DS().some(a => a.id === A.id)) { A.id = App.dangMo()?.id || ''; A.keo = null; A.tat = !!k.khongAnh } k.mo?.(T, coAnh, !!anhNay()); if (o) Object.assign(T, o); App.hangPhong(id('Font'), F_CHUC, v => doi({ font: v === 'theo' ? '' : v }, 1), T.font); dayAnh(); D.showModal(); document.activeElement?.blur(); dong(); hen(); dayMau();
+      await App.luuNgay(); san = null; if (!DS().some(a => a.id === A.id)) { A.id = App.dangMo()?.id || ''; A.keo = null; A.tat = !!k.khongAnh } k.mo?.(T, coAnh, !!anhNay()); if (o) Object.assign(T, o); k.doiMau?.(T, T.mau, o || {}); App.hangPhong(id('Font'), F_CHUC, v => doi({ font: v === 'theo' ? '' : v }, 1), T.font); dayAnh(); D.showModal(); document.activeElement?.blur(); dong(); hen(); dayMau();
     }
-    D.addEventListener('close', () => { luot++; luotVe++; san = null; nhoAnh.clear(); KhoMau.thoi(id('Mau')); id('Mau').replaceChildren(); App.donHinh(); Tranh.donNen() });
+    D.addEventListener('close', () => { luot++; luotVe++; san = null; nhoAnh.clear(); KhoMau.thoi(id('Mau')); id('Mau').replaceChildren(); App.donHinh(); Tranh.donNen(); k.dongLai?.() });
     id('Tao').onclick = async () => {
       const me = ++luot, thoi = () => me !== luot, msg = t => { id('Msg').textContent = t }; id('Tao').hidden = true; let net = null;
       try {
-        msg('Đang chuẩn bị...'); await nap(); const q = await hinh(); if (q) { q.im = net = Ve.net(await App.anhSach(anhNay(), 5000), .6); if (thoi()) return } const r = await k.dung(T, them => dau(q, them), thoi, msg); if (!r || thoi()) return; const inF = [await App.tepPdf(r.trang, k.tep + '-A4.pdf')]; if (thoi()) return;
-        san = { ...r, inF }; Tranh.donNen(); hen(); msg(r.xong); id('Cho').hidden = !r.cho; id('Xong').hidden = false; App.somTram(san, D);
+        msg('Đang chuẩn bị...'); await nap(); const q = await hinh(); if (q) { const s = await App.anhSach(sua(anhNay()), 5000); q.im = net = k.giuAnh?.(T) ? s : Ve.net(s, .6); if (thoi()) return } const r = await k.dung(T, them => dau(q, them), thoi, msg); if (!r || thoi()) return; const inF = r.trang ? [await App.tepPdf(r.trang, k.tep + '-A4.pdf')] : null; if (thoi()) return;
+        san = { ...r, inF }; Tranh.donNen(); hen(); msg(r.xong); id('Cho').hidden = !r.cho; id('In').hidden = !r.trang; id('Xong').hidden = false; App.somTram(san, D);
       } catch (e) { console.warn(e); if (!thoi()) { dong(); msg('Chưa dựng được. Đóng bớt app khác rồi thử lại.') } } finally { if (net) bo(net); if (thoi() && !san) id('Tao').hidden = false }
     };
     const msg = t => { id('Msg').textContent = t }; id('Luu').onclick = () => App.gui(san, 'luu', msg, 'Chọn "Lưu hình ảnh" để lưu vào Ảnh, hoặc gửi thẳng qua Zalo.'); id('In').onclick = () => App.gui(san, 'inF', msg, 'Trong bảng Chia sẻ, kéo xuống và chọn "In", khổ A4.'); id('Cho').onclick = () => App.vaoCho(san?.cho, id('Cho'), msg);
@@ -86,6 +91,44 @@
   });
   $('bNgay').onchange = e => { if (/^(19|20)\d\d-\d\d-\d\d$/.test(e.target.value)) bloc.doi({ ngay: e.target.value }, 1); else e.target.value = bloc.T().ngay }; $('bTrang').onchange = e => bloc.doi({ trang: e.target.checked }, 1);
 
+  /* ================= lịch nghệ thuật ================= */
+  const so2 = n => String(n).padStart(2, '0'), toi = new Date(nay[2], nay[1] - 1, nay[0] + 15), KHOA_LOGO = 'anhxuan-nghe-logo', CO_N = [1, 2, 4], TEN_KHO = ['A4', 'A5', 'A6'], NEN_CO = { dt: [2160, 3840], mt: [3840, 2160] }; let logoShop = ''; try { logoShop = localStorage.getItem(KHOA_LOGO) || '' } catch { }
+  const CAP = [['#0a6ebd', '#ffd400', 'Xanh dương, vàng'], ['#a3182a', '#f2c879', 'Đỏ đô, vàng kem'], ['#1f5c3a', '#e8c468', 'Xanh lá, vàng'], ['#f7b6c8', '#7a3b2e', 'Hồng, nâu'], ['#1b1d22', '#c9a15a', 'Đen, vàng đồng'], ['#f26a21', '#1f3a5f', 'Cam, xanh than'], ['#6a4c93', '#ffca7a', 'Tím, cam nhạt'], ['#0f8b8d', '#ffe3b3', 'Xanh ngọc, kem']];
+  const mauN = T => Nghe.mauCua(T.mau), khoN = (M, n) => { const [W, H] = M.co, a = Math.abs(Math.max(W, H) / Math.min(W, H) - Math.SQRT2) < .01; if (n === 1 && a) return { a, w: W > H ? 297 : 210, h: W > H ? 210 : 297 }; const q = Xuat.xepA4([{ w: W, h: H }], n).trang[0][0]; return { a, w: q.xoay ? q.h : q.w, h: q.xoay ? q.w : q.h } };
+  const thangN = T => mauN(T).nam || T.pham === '1' ? [T.thang] : Array.from({ length: 12 }, (_, i) => i + 1), chuKho = (M, n) => { const q = khoN(M, n); return q.a ? TEN_KHO[CO_N.indexOf(n)] : `${Math.round(q.w / 5) / 2} × ${Math.round(q.h / 5) / 2} cm`.replaceAll('.', ',') };
+  const nghe = xuong({
+    p: 'n', d: 'dNghe', khoa: 'anhxuan-nghe', tep: 'lich-nghe-thuat', tenMau: 'Mẫu lịch nghệ thuật', mau: Nghe.MAU, hinh: m => { const [W, H] = m.co, z = 330 / Math.max(W, H); return [Math.round(W * z), Math.round(H * z)] }, anhSan: true, anhMau: true, canMat: true, chu: { Cau: 'cau', Ten: 'ten', Muc: 'muc', K1: 'k1', K2: 'k2', Shop: 'shop', Nghe: 'nghe' },
+    nap: (T, het) => Nghe.nap(het ? null : T.mau, [T.cau, T.ten, T.shop, T.nghe].join(''), logoShop), coAnh: T => !!mauN(T).anh, ve: Nghe.ve, co: Nghe.co, dongLai: Nghe.don, giuAnh: T => T.goc,
+    suaAnh: (T, a) => T.goc ? { ...a, st: { ...a.st, dep: { mun: false, min: 0, sang: 0, tham: 0 }, mau: 'goc', sangAnh: 0, cham: [] } } : a,
+    goc: () => ({ mau: 'bacau', thang: toi.getMonth() + 1, nam: toi.getFullYear(), cau: '', ten: '', muc: '', k1: '', k2: '', shop: '', nghe: '', m1: CAP[0][0], m2: CAP[0][1], font: '', logo: false, am: false, goc: true, pham: '1', kho: 1, so: 1, r: {} }),
+    /* câu, logo và ngày âm nhớ riêng cho từng mẫu: r[mẫu]. Chưa sửa thì theo mẫu */
+    doiMau(T, cu, o) { const M = mauN(T), r = T.r[M.id] ||= {}; if ('mau' in o) T.daChon = true; if (T.mau === cu) for (const x of ['cau', 'logo', 'am']) if (x in o) r[x] = o[x]; T.cau = r.cau ?? Nghe.cauGoc(M.id, T.nam); T.logo = r.logo ?? !!M.logo; T.am = r.am ?? M.am },
+    mo(T, co, anh) { if (T.nam * 12 + T.thang < nay[2] * 12 + nay[1]) { T.thang = toi.getMonth() + 1; T.nam = toi.getFullYear() } if (anh && !T.daChon) T.mau = 'giadinh' },
+    o: T => ({ mau: T.mau, thang: T.thang, nam: T.nam, ten: T.ten, muc: T.muc, k1: T.k1, k2: T.k2, shop: T.shop, nghe: T.nghe, m1: T.m1, m2: T.m2, r: T.r }),
+    tt: T => { const M = mauN(T), n = thangN(T).length; return M.dan !== 'giay' ? `${n} hình nền ${NEN_CO[M.dan].join(' × ')} điểm ảnh.` : `${n * T.so} tờ ${chuKho(M, T.kho)}, in trên ${Math.ceil(n * T.so / T.kho)} tờ A4.` },
+    dong(T, { doi, day, id }) {
+      const M = mauN(T), co = x => M.o.includes(x), giay = M.dan === 'giay'; day('nThang', Array.from({ length: 12 }, (_, i) => [i + 1, `Tháng ${i + 1}`]), T.thang, v => doi({ thang: v }, 1)); id('Nam').textContent = T.nam; id('NamB').onclick = () => doi({ nam: Math.max(1900, T.nam - 1) }, 1); id('NamT').onclick = () => doi({ nam: Math.min(2099, T.nam + 1) }, 1); id('Am').checked = T.am; id('Goc').checked = T.goc;
+      id('AnhO').hidden = !M.anh; id('ThangO').hidden = !!M.nam; id('ShopO').hidden = !co('shop'); id('MucO').hidden = !co('muc'); id('KhungO').hidden = !co('khung'); id('TenO').hidden = !co('ten'); id('LogoO').hidden = !giay; id('PhamO').hidden = !!M.nam; id('KhoO').hidden = !giay; id('LogoT').textContent = logoShop ? 'Logo của shop' : 'Logo Điện Máy Xanh'; id('LogoBo').hidden = !logoShop;
+      const le = M.nam ? [] : Lich.thang(T.thang, T.nam).filter(q => q.nghi).map(q => `${q.d}/${T.thang} ${q.le.join(', ')}`); id('NgayM').textContent = M.nam ? `Đủ 12 tháng năm ${T.nam}, ${Lich.canChi(T.nam)}.` : le.length ? `Nghỉ lễ: ${le.join(', ')}.` : 'Tháng này không có ngày nghỉ lễ.';
+      day('nCap', CAP.map(x => [x[0] + x[1], x[2]]), T.m1 + T.m2, v => doi({ m1: v.slice(0, 7), m2: v.slice(7) }, 1)); id('M1').value = T.m1; id('M2').value = T.m2; day('nPham', [['1', 'Một tháng'], ['12', `12 tháng năm ${T.nam}`]], T.pham, v => doi({ pham: v })); day('nKho', CO_N.map(n => [n, n === 1 ? chuKho(M, 1) : `${chuKho(M, n)} · ${n}/tờ`]), T.kho, v => doi({ kho: v }));
+      id('Tao').textContent = giay ? 'Tạo bản in nét cao' : 'Tạo hình nền nét cao'; id('Ghi').textContent = M.nam ? 'Muốn khổ A3 dán tường: bấm Lưu ảnh rồi gửi tiệm in. Ảnh dài 7680 điểm, đủ nét cho A3.' : M.dan === 'dt' ? 'Phần trên để trống cho đồng hồ khóa màn hình. Lưu xong, mở ảnh và chọn Dùng làm hình nền.' : M.dan === 'mt' ? 'Chép ảnh sang máy tính, bấm chuột phải vào ảnh và chọn đặt làm hình nền.' : 'Giấy bìa mờ 200 đến 250 gsm hợp với lịch để bàn.';
+    },
+    async dung(T, o, thoi, msg) {
+      const M = mauN(T), l = thangN(T), nen = NEN_CO[M.dan], n = nen ? 1 : T.kho, q = nen ? null : khoN(M, n), r = l.length > 3 ? 300 / 25.4 : MM, W = nen ? nen[0] : Math.round(q.w * r / 2) * 2, H = nen ? nen[1] : Math.round(q.h * r / 2) * 2;
+      let xong = 0; const bao1 = () => msg(l.length > 1 ? `Đang dựng tháng ${Math.min(xong + 1, l.length)}/${l.length}...` : nen ? 'Đang dựng hình nền...' : 'Đang dựng bản in...'); bao1(); await cho(20); if (thoi()) return;
+      const x = await Xuat.nhieu(l.length, async (i, lan) => { const v = await Xuat.dung(W, H, nen ? 300 : Math.round(r * 25.4), c => Nghe.ve(c, o({ thang: l[i] })), thoi, lan); if (v) { xong++; bao1() } return v }, thoi); if (!x) return;
+      const luu = x.map((v, i) => new File([v.b], `lich-${M.id}-${M.nam ? '' : so2(l[i]) + '-'}${T.nam}.jpg`, { type: 'image/jpeg' })); if (nen) return { luu, trang: null, cho: null, xong: `Xong ${x.length} hình nền ${W} × ${H}. Bấm Lưu ảnh để đưa vào Ảnh.` };
+      const du = Array(T.so).fill(x).flat(), trang = n === 1 && q.a ? Xuat.roi(du, 'A4') : { ...Xuat.xepA4(l.length > 1 ? Xuat.chong(du, n) : du, n), vien: true };
+      const choIn = n > 1 && l.length === 1 ? [{ loai: `Lịch ${M.nam ? 'năm' : `tháng ${T.thang}/`}${M.nam ? ' ' : ''}${T.nam}`, w: q.w, h: q.h, x: x[0], nho: await hinhNho(Nghe.ve, o(), ...M.co), so: T.so }] : null;
+      return { luu, trang, cho: choIn, xong: `Xong: ${trang.trang.length} tờ A4. ${l.length > 1 && n > 1 ? 'Cắt cả chồng, đặt các chồng nối nhau là đúng thứ tự tháng.' : M.nam ? 'Khổ A3 thì lưu ảnh rồi gửi tiệm in.' : 'In giấy bìa mờ là đẹp nhất.'}` };
+    },
+  });
+  $('nAm').onchange = e => nghe.doi({ am: e.target.checked }, 1); $('nGoc').onchange = e => nghe.doi({ goc: e.target.checked }, 1); $('nM1').oninput = e => nghe.doi({ m1: e.target.value }, 1); $('nM2').oninput = e => nghe.doi({ m2: e.target.value }, 1);
+  const datLogo = u => { logoShop = u; try { u ? localStorage.setItem(KHOA_LOGO, u) : localStorage.removeItem(KHOA_LOGO) } catch { } nghe.doi({ logo: true }, 1) }; $('nLogoBo').onclick = () => datLogo('');
+  $('nLogoTep').onchange = async e => { // giữ nền trong suốt của logo
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = URL.createObjectURL(f), im = new Image(); try { im.src = u; await im.decode(); const rong = im.naturalWidth || 1000, cao = im.naturalHeight || 1000; for (const D of [1200, 800, 500]) { const z = Math.min(1, D / Math.max(rong, cao)), c = ve2d(Math.max(1, rong * z), Math.max(1, cao * z)), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); const t = c.toDataURL('image/png'); bo(c); if (t.length < 1.4e6 || D === 500) return datLogo(t) } } catch { App.bao('Không mở được logo này. Chọn ảnh PNG hoặc JPG.') } finally { URL.revokeObjectURL(u) }
+  };
+
   /* ================= bao lì xì ================= */
   let xemQ = 'gap';
   const lixi = xuong({
@@ -108,13 +151,14 @@
     gTua: { ten: 'Tiêu đề khung ghép', loai: 'tua', dip: dipG }, gChuc: { ten: 'Lời chúc trên khung', dip: dipG },
     pCau: { ten: 'Câu nhỏ trên tranh', loai: 'cau', dip: () => 'binhyen' }, pLac: { ten: 'Lạc khoản', loai: 'tua', dip: () => 'camon' },
     bCau: { ten: 'Câu trên tờ lịch', loai: 'cau', dip: () => 'binhyen' }, bTua: { ten: 'Tiêu đề trên bìa', loai: 'tua' },
+    nCau: { ten: 'Câu trên lịch', loai: 'cau', dip: () => ({ tet27: 'tet', thuonghieu: 'camon', giadinh: 'giadinh' })[nghe.T().mau] || 'binhyen' },
     qChu: { ten: 'Chữ lớn trên bao', loai: 'chu' }, qTua: { ten: 'Tiêu đề trên bao', loai: 'tua' }, qCau: { ten: 'Lời chúc trên bao' },
   })) Viet.gan(o, k);
   Viet.gan('pChu', () => $('pTen').textContent.startsWith('Tranh') ? { ten: 'Chữ lớn trên tranh', loai: 'chu', dip: () => 'binhyen' } : $('pCauO').hidden ? { ten: 'Câu đối', loai: 'doi' } : { ten: 'Chữ lớn trên liễn', loai: 'chu' });
   /* viết riêng rồi đưa sang tính năng khác */
   const dat = (o, t) => { $(o).value = t; $(o).dispatchEvent(new Event('input', { bubbles: true })) }, cat = (t, n) => t.length <= n ? t : t.slice(0, n + 1).replace(/\s+\S*$/, '');
-  const DUA = [['Làm thiệp', async t => { await App.moThiep(); dat('tChuc', cat(t, 260)) }], ['Lịch bloc', t => bloc.mo({ cau: cat(t, 110) })], ['Bao lì xì', t => lixi.mo({ cau: cat(t, 80) })]];
+  const DUA = [['Làm thiệp', async t => { await App.moThiep(); dat('tChuc', cat(t, 260)) }], ['Lịch nghệ thuật', t => nghe.mo({ cau: cat(t, 110) })], ['Lịch bloc', t => bloc.mo({ cau: cat(t, 110) })], ['Bao lì xì', t => lixi.mo({ cau: cat(t, 80) })]];
   $('vDua').replaceChildren(...DUA.map(([t, f]) => nut(t, async () => { const v = $('vChu').value.trim(); if (!v) return App.bao('Chọn một câu trước đã'); $('dViet').close(); await f(v.replace(/\n/g, ', ')) })));
   const moViet = () => Viet.mo({ le: true, loai: 'chuc', dai: 160, ten: 'Lời chúc', lay: () => '', dip: () => 'tet' });
-  const MO = { bloc: () => bloc.mo(), lixi: () => lixi.mo(), viet: moViet }; for (const b of document.querySelectorAll('[data-mo]')) if (MO[b.dataset.mo]) b.onclick = MO[b.dataset.mo]; $('moBloc').onclick = MO.bloc; $('moLixi').onclick = MO.lixi; $('moViet').onclick = MO.viet;
+  const MO = { nghe: () => nghe.mo(), bloc: () => bloc.mo(), lixi: () => lixi.mo(), viet: moViet }; for (const b of document.querySelectorAll('[data-mo]')) if (MO[b.dataset.mo]) b.onclick = MO[b.dataset.mo]; $('moNghe').onclick = MO.nghe; $('moBloc').onclick = MO.bloc; $('moLixi').onclick = MO.lixi; $('moViet').onclick = MO.viet;
 }
